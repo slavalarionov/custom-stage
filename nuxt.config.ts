@@ -1,0 +1,45 @@
+// https://nuxt.com/docs/api/configuration/nuxt-config
+export default defineNuxtConfig({
+  modules: [
+    [
+      '@pinia/nuxt',
+      {
+        autoImports: ['defineStore']
+      }
+    ],
+    // 'nuxt-vue-select',
+    '@nuxtjs/strapi',
+  ],
+  strapi: {
+    // Options
+    url: process.env.STRAPI_URL || 'http://localhost:1337'
+  },
+  components: [
+    {
+      path: '~/components', // will get any components nested in let's say /components/test too
+      pathPrefix: false,
+    },
+  ],
+  css: ['~/assets/scss/main.scss'],
+  vite: {
+    css: {
+      preprocessorOptions: {
+        scss: {
+          additionalData: '@use "@/assets/scss/_variables.scss" as *;'
+        }
+      }
+    },
+    plugins: []
+  },
+  runtimeConfig: {
+    public: {
+      API_BASE_URL: process.env.STRAPI_URL || 'http://localhost:1337'
+    }
+  },
+  imports: {
+    dirs: ['store']
+  },
+  build: {
+    // transpile: ['nuxt-vue-select']
+  }
+})

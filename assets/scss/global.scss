@@ -1,0 +1,11 @@
+:root {
+    font-family: 'SFProDisplay';
+    font-weight: 400;
+    color: $base-color;
+}
+.container {
+    width: calc(100% - 80px);
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
