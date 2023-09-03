@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const props = withDefaults(defineProps<{ path?: string }>(), { path: '/cart' })
+const props = withDefaults(defineProps<{ path?: string }>(), { path: '/' })
 </script>
 
 <template>

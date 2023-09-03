@@ -12,7 +12,7 @@ export default defineNuxtConfig({
   ],
   strapi: {
     // Options
-    url: process.env.STRAPI_URL || 'http://localhost:1337'
+    url: process.env.STRAPI_URL || 'https://slava-larionov-admin.onrender.com/'
   },
   components: [
     {
@@ -34,12 +34,13 @@ export default defineNuxtConfig({
   runtimeConfig: {
     public: {
       API_BASE_URL: process.env.STRAPI_URL || 'http://localhost:1337'
-    }
+    },
+    
   },
   imports: {
     dirs: ['store']
   },
   build: {
     // transpile: ['nuxt-vue-select']
-  }
+  },
 })

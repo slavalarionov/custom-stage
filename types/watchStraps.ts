@@ -1,17 +1,87 @@
-type watchStraps = {
+type strapParams = {
+    param_title: string
+    param_name: string
+    param_price: number
     choosen: boolean
+}[]
+type strapColorParam = {
+    choosen: boolean
+    color_name: string
+    color_title: string
+    color_code: string
+    view_1: {
+        data: {
+            attributes: {
+                url: string
+            }
+        }
+    }
+}
+type strapBuckleColorParam = {
+    choosen: boolean
+    color_name: string
+    color_title: string
+    color_code: string
+    view_1: {
+        data: {
+            attributes: {
+                url: string
+            }
+        }
+    }
+    preview: {
+        data: {
+            attributes: {
+                url: string
+            }
+        }
+    }
+}
+type strapViewImage = {
     main_image: {
         data: {
             attributes: {
                 url: string
             }
-        },
+        }
     }
-    strap_name: string
-    strap_title: string
-    strap_description: string
-    price: string
-}[]
+}
+type singleWatchStrap = {
+    choosen: boolean
+    attributes: {
+        watch_strap: {
+            strap_name: string
+            strap_title: string
+            strap_description: string
+            strap_full_description: string
+            price: string
+            main_image: {
+                data: {
+                    attributes: {
+                        url: string
+                    }
+                },
+            }
+            leather_colors: strapColorParam[]
+            stitching_colors: strapColorParam[]
+            edge_colors: strapColorParam[]
+            buckle_colors: strapColorParam[]
+            adapter_colors: strapBuckleColorParam[]
+            view_1: strapViewImage
+            view_2: strapViewImage
+            view_3: strapViewImage
+            strap_params: strapParams
+        }
+    }
+}
+type watchStraps = {
+    data: singleWatchStrap[]
+}
 export type {
-    watchStraps as default
+    watchStraps as default,
+    singleWatchStrap,
+    strapParams,
+    strapColorParam,
+    strapBuckleColorParam,
+    strapViewImage
 }

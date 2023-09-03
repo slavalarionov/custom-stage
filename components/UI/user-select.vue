@@ -3,10 +3,14 @@ const props = defineProps<{
     options: {
         value: string,
         text: string
-    }[]
+    }[] | null | undefined
     modelValue?: string
     value?: string
 }>()
+const value = ref(props.value) 
+watchEffect(() =>{
+    value.value = props.value
+} )
 defineEmits(['update:modelValue', 'change:modelValue'])
 </script>
 
@@ -17,7 +21,7 @@ defineEmits(['update:modelValue', 'change:modelValue'])
                 {{ option.text }}
             </option>
         </select>
-        <select class="user-select" :value="props.value" v-else-if="props.value !== (null || undefined)">
+        <select class="user-select" :value="value" v-else-if="value !== (null || undefined)">
             <option :value="option.value" v-for="(option, idx) in props.options">
                 {{ option.text }}
             </option>

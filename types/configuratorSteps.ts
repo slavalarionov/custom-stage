@@ -16,7 +16,7 @@ type configuratorSteps = {
         strapName: string | null
         strapPrice: number | null
     }
-    strapOptions: {
+    strapDesign: {
         id: number
         title: string
         queryParam: string

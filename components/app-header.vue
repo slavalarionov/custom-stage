@@ -2,7 +2,7 @@
 const generalNavItems = [
     {
         text: 'Ремешки для Apple Watch',
-        href: '/',
+        href: '/configurator',
         type: 'link'
     },
     {

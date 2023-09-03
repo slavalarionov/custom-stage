@@ -1,6 +1,7 @@
 import watchStrapsType from '@/types/watchStraps'
 import watchModelSizesType from 'types/watchModelSizes';
 import frameColorsType from 'types/frameColors';
+import watchAngles from 'types/watchAngles';
 interface watchModels {
   data: {
     attributes: {
@@ -18,6 +19,7 @@ interface watchModels {
         watch_sizes: watchModelSizesType
         frame_colors: frameColorsType
         watch_straps: watchStrapsType
+        watch_angles: watchAngles
         choosen: boolean
       }
     }
@@ -52,14 +54,130 @@ export default async function watchModelsApi() {
                 price
               }
               watch_straps {
-                strap_name
-                strap_title
-                strap_description
-                price
-                main_image {
-                  data {
-                    attributes {
-                      url
+                data {
+                  attributes {
+                    watch_strap {
+                      strap_name
+                      strap_title
+                      strap_description
+                      strap_full_description
+                      price
+                      main_image {
+                        data {
+                          attributes {
+                            url
+                          }
+                        }
+                      }
+                      leather_colors(
+                        pagination: { limit: 100 }
+                      ) {
+                        color_name
+                        color_title
+                        color_code
+                        view_1 {
+                          data {
+                            attributes {
+                              url
+                            }
+                          }
+                        }
+                      }
+                      stitching_colors(
+                        pagination: { limit: 100 }
+                      ) {
+                        color_name
+                        color_title
+                        color_code
+                        view_1 {
+                          data {
+                            attributes {
+                              url
+                            }
+                          }
+                        }
+                      }
+                      edge_colors(
+                        pagination: { limit: 100 }
+                      ) {
+                        color_name
+                        color_title
+                        color_code
+                        view_1 {
+                          data {
+                            attributes {
+                              url
+                            }
+                          }
+                        }
+                      }
+                      buckle_colors(
+                        pagination: { limit: 100 }
+                      ) {
+                        color_name
+                        color_title
+                        color_code
+                        view_1 {
+                          data {
+                            attributes {
+                              url
+                            }
+                          }
+                        }
+                      }
+                      adapter_colors(
+                        pagination: { limit: 100 }
+                      ) {
+                        color_name
+                        color_title
+                        color_code
+                        view_1 {
+                          data {
+                            attributes {
+                              url
+                            }
+                          }
+                        }
+                        preview {
+                          data {
+                            attributes {
+                              url
+                            }
+                          }
+                        }
+                      }
+                      strap_params {
+                        param_name
+                        param_title
+                        param_price
+                      }
+                      view_1 {
+                        main_image {
+                          data {
+                            attributes {
+                              url
+                            }
+                          }
+                        }
+                      }
+                      view_2 {
+                        main_image {
+                          data {
+                            attributes {
+                              url
+                            }
+                          }
+                        }
+                      }
+                      view_3 {
+                        main_image {
+                          data {
+                            attributes {
+                              url
+                            }
+                          }
+                        }
+                      }
                     }
                   }
                 }
@@ -74,6 +192,7 @@ export default async function watchModelsApi() {
       }
     }    
     `)
+    console.log(response)
     const watchModels = response.data.watchModels.data.map(item => {
       return item.attributes.watch_model
     })
@@ -84,8 +203,26 @@ export default async function watchModelsApi() {
       item.frame_colors.forEach(color=>{
         color.choosen = false
       })
-      item.watch_straps.forEach(strap=>{
+      item.watch_straps.data.forEach(strap=>{
         strap.choosen = false
+        strap.attributes.watch_strap.leather_colors.forEach(color=>{
+          color.choosen = false
+        })
+        strap.attributes.watch_strap.stitching_colors.forEach(color=>{
+          color.choosen = false
+        })
+        strap.attributes.watch_strap.edge_colors.forEach(color=>{
+          color.choosen = false
+        })
+        strap.attributes.watch_strap.buckle_colors.forEach(color=>{
+          color.choosen = false
+        })
+        strap.attributes.watch_strap.adapter_colors.forEach(color=>{
+          color.choosen = false
+        })
+        strap.attributes.watch_strap.strap_params.forEach(param=>{
+          param.choosen = false
+        })
       })
       item.choosen = false
     })

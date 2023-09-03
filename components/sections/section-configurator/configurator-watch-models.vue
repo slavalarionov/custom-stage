@@ -10,48 +10,31 @@ const watchModels = computed(() => {
 </script>
 
 <template>
-    <transition name="fade-up">
-        <div class="configurator__watch-models" v-if="configuratorStore.currentStepNum === 1">
-            <div class="configurator__watch-models_content" v-if="watchModels">
-                <div class="configurator__watch-models_inner">
-                    <div :class="['configurator__watch-models_item', { 'choosen': model.choosen }]" v-for="(model, idx) in watchModels" :key="idx" @click="!model.choosen ? configuratorStore.chooseWatchModel(idx) : ''">
-                        <img :src="$config.public.API_BASE_URL + model.main_image.data.attributes.url" alt="" class="configurator__watch-models_item_image">
-                        <div class="configurator__watch-models_item_title">
-                            <p class="configurator__watch-models_item_title_part"> {{ model.watch_model_manufacturer }} </p>
-                            <p class="configurator__watch-models_item_title_part"> {{ model.watch_model_name }} </p>
-                        </div>
-                        <div class="configurator__watch-models_item_sizes">
-                            <button type="button" :class="['configurator__watch-models_item_sizes_item', { 'choosen': item.choosen }]" v-for="(item, id) in model.watch_sizes" @click.stop="configuratorStore.chooseWatchModel(idx, id)">
-                                {{ item.watch_size }}
-                            </button>
-                        </div>
+    <div class="configurator__watch-models" v-if="configuratorStore.currentStepNum === 1">
+        <div class="configurator__watch-models_content" v-if="watchModels">
+            <div class="configurator__watch-models_inner">
+                <div :class="['configurator__watch-models_item', { 'choosen': model.choosen }]" v-for="(model, idx) in watchModels" :key="idx" @click="!model.choosen ? configuratorStore.chooseWatchModel(idx) : ''">
+                    <img :src="$config.public.API_BASE_URL + model.main_image.data.attributes.url" alt="" class="configurator__watch-models_item_image">
+                    <div class="configurator__watch-models_item_title">
+                        <p class="configurator__watch-models_item_title_part"> {{ model.watch_model_manufacturer }} </p>
+                        <p class="configurator__watch-models_item_title_part"> {{ model.watch_model_name }} </p>
+                    </div>
+                    <div class="configurator__watch-models_item_sizes">
+                        <button type="button" :class="['configurator__watch-models_item_sizes_item', { 'choosen': item.choosen }]" v-for="(item, id) in model.watch_sizes" @click.stop="configuratorStore.chooseWatchModel(idx, id)">
+                            {{ item.watch_size }}
+                        </button>
                     </div>
                 </div>
-                <configurator-frame-colors />
             </div>
+            <configurator-frame-colors />
         </div>
-    </transition>
+    </div>
 </template>
 
 <style lang="scss">
 .configurator__watch-models {
     width: 100%;
     margin-top: 44px;
-    &.fade-up-enter-active,
-    &.fade-up-leave-active {
-        position: absolute;
-        transition: opacity, transform, 0.5s ease;
-    }
-    &.fade-up-enter-from,
-    &.fade-up-leave-to {
-        opacity: 0;
-    }
-    &.fade-up-enter-from {
-        transform: translateX(-20%);
-    }
-    &.fade-up-leave-to {
-        transform: translateX(-20%);
-    }
 }
 .configurator__watch-models_inner {
     width: 100%;

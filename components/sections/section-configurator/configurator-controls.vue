@@ -2,16 +2,15 @@
 import singleWatchModelType from 'types/singleWatchModel';
 const props = defineProps<{
     selectedWatchModel: singleWatchModelType | null
+    currentStepNum: number
 }>()
-const configuratorStore = useConfiguratorStore()
-const currentStepNum = computed(() => {
-    return configuratorStore.currentStepNum
-})
 </script>
 
 <template>
     <div class="configurator__controls">
-        <configurator-params :selected-watch-model="props.selectedWatchModel" v-if="currentStepNum > 1" />
+        <transition name="fade-right">
+            <configurator-params :selected-watch-model="props.selectedWatchModel" :current-step-num="props.currentStepNum" v-if="currentStepNum > 1" />
+        </transition>
         <configurator-navigation />
     </div>
 </template>

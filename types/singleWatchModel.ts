@@ -1,6 +1,7 @@
 import watchStrapsType from './watchStraps'
 import watchModelSizes from './watchModelSizes'
 import frameColors from './frameColors'
+import watchAngles from './watchAngles'
 type watchModels = {
     model_name: string;
     watch_model_name: string;
@@ -15,6 +16,7 @@ type watchModels = {
     watch_sizes: watchModelSizes
     watch_straps: watchStrapsType
     frame_colors: frameColors
+    watch_angles: watchAngles
     choosen: boolean
 }
 export type {

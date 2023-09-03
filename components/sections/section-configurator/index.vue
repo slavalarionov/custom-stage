@@ -5,19 +5,22 @@ import configuratorNavigation from './configurator-navigation.vue';
 import configuratorWatchStraps from './configurator-watch-straps.vue';
 import type watchModelsType from '@/types/watchModels'
 import type singleWatchModelType from '@/types/singleWatchModel'
+
 const configuratorStore = useConfiguratorStore()
-configuratorStore.getWatchModels()
-const configuratorSteps = computed(()=>{
+const configuratorSteps = computed(() => {
     return configuratorStore.steps
 })
 const selectedWatchModel: ComputedRef<singleWatchModelType | null> = computed(() => {
     return configuratorStore.selectedWatchModel
 })
-const watchModels: ComputedRef<watchModelsType | null> = computed(()=>{
+const watchModels: ComputedRef<watchModelsType | null> = computed(() => {
     return configuratorStore.watchModels
 })
-const currentStepComponent = computed(()=>{
-
+const selectedStrapModel = computed(() => {
+    return configuratorStore.selectedStrapModel
+})
+const currentStepNum = computed(() => {
+    return configuratorStore.currentStepNum
 })
 const route = useRoute()
 const getCurrentStep = () => {
@@ -32,6 +35,9 @@ const getCurrentStep = () => {
             return
         }
     }
+}
+if (!configuratorStore.selectedWatchModel) {
+    configuratorStore.getWatchModels()
 }
 getCurrentStep()
 watch(() => route.query, () => {
@@ -48,12 +54,28 @@ watch(() => route.query, () => {
             </h2>
             <transition name="fade">
                 <div class="configurator__content" v-if="watchModels">
-                    <configurator-steps-nav :steps="configuratorSteps" />
-                    <configurator-controls :selected-watch-model="selectedWatchModel" />
+                    <configurator-steps-nav
+                        :steps="configuratorSteps" />
+                    <configurator-controls
+                        :selected-watch-model="selectedWatchModel"
+                        :current-step-num="currentStepNum" />
                     <div class="configurator__steps">
-                        <configurator-watch-models :watch-models="watchModels" />
-                        <transition name="fade-up">
-                            <configurator-watch-straps :watch-straps="selectedWatchModel ? selectedWatchModel.watch_straps : null" v-if="configuratorStore.currentStepNum === 2" />
+                        <transition name="fade-static">
+                            <configurator-watch-models
+                                class="configurator__steps_section"
+                                :watch-models="watchModels" />
+                        </transition>
+                        <transition name="fade-static">
+                            <configurator-watch-straps
+                                class="configurator__steps_section"
+                                :watch-straps="selectedWatchModel ? selectedWatchModel.watch_straps : null"
+                                v-if="currentStepNum === 2" />
+                        </transition>
+                        <transition name="fade-static">
+                            <configurator-design class="configurator__steps_section"
+                                :selected-watch-model="selectedWatchModel"
+                                :selected-strap-model="selectedStrapModel"
+                                v-if="currentStepNum === 3 && selectedWatchModel && selectedStrapModel" />
                         </transition>
                     </div>
                 </div>
@@ -66,7 +88,6 @@ watch(() => route.query, () => {
 <style lang="scss">
 .configurator__section {
     padding: 60px 0;
-    // min-height: 850px;
 }
 .configurator__title {
     max-width: 630px;
@@ -75,18 +96,13 @@ watch(() => route.query, () => {
     color: #333;
 }
 .configurator__content {
-    &.fade-enter-active,
-    &.fade-leave-active {
-        transition: opacity 0.5s ease;
-    }
 
-    &.fade-enter-from,
-    &.fade-leave-to {
-        opacity: 0;
-    }
 }
 .configurator__steps {
     position: relative;
     min-height: 440px;
+    &_section {
+        overflow-x: hidden;
+    }
 }
 </style>

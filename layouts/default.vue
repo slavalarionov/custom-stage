@@ -10,7 +10,6 @@
 </template>
 <style>
 .default-layout {
-    overflow: hidden;
     min-height: 100vh;
 }
 </style>

@@ -19,6 +19,6 @@ const breadcrumbs = [
 </template>
 <style lang="scss">
 .configurator-page {
-    // min-height: 400px;
+    
 }
 </style>

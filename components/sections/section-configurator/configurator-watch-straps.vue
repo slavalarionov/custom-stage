@@ -7,59 +7,47 @@ const props = defineProps<{
 </script>
 
 <template>
-    <div class="configurator__straps" v-if="props.watchStraps">
+    <transition name="fade-right">
+        <div class="configurator__straps" v-if="props.watchStraps?.data">
         <div class="configurator__straps_wrapper">
             <div
             :class="['configurator__straps_item', {'choosen': item.choosen}]"
-            v-for="(item, idx) in props.watchStraps"
-            @click="configuratorStore.chooseStrapModel(item.strap_name)"
+            v-for="(item, idx) in props.watchStraps.data"
+            @click="configuratorStore.chooseStrapModel(item.attributes.watch_strap.strap_name)"
             >
                 <div class="configurator__straps_item_image-inner">
-                    <img :src="$config.public.API_BASE_URL + item.main_image.data?.attributes.url" alt="" class="configurator__straps_item_image">
+                    <img :src="$config.public.API_BASE_URL + item.attributes.watch_strap.main_image?.data.attributes.url" alt="" class="configurator__straps_item_image">
                 </div>
-                <h4 class="configurator__straps_item_title"> {{ item.strap_title }} </h4>
+                <h4 class="configurator__straps_item_title"> {{ item.attributes.watch_strap.strap_title }} </h4>
                 <p class="configurator__straps_item_description">
-                    {{ item.strap_description }}
+                    {{ item.attributes.watch_strap.strap_description }}
                 </p>
-                <p class="configurator__straps_item_price"> {{ item.price }}₽ </p>
+                <p class="configurator__straps_item_price"> {{ item.attributes.watch_strap.price }}₽ </p>
                 <transition name="fade">
-                    <primary-btn class="configurator__straps_item_next-btn" v-if="item.choosen">
+                    <primary-btn class="configurator__straps_item_next-btn" :active="item.choosen" v-if="item.choosen" @click="$router.push({query:{step: configuratorStore.nextStepQuery}})">
                         Далее {{ configuratorStore.currentStepNum+1 + '/' + configuratorStore.stepsAmount }}
                     </primary-btn>
                 </transition>
             </div>
         </div>
     </div>
+    </transition>
 </template>
 
 <style lang="scss">
 .configurator__straps {
     width: 100%;
     margin-top: 60px;
-    &.fade-up-enter-active,
-    &.fade-up-leave-active {
-        position: absolute;
-        transition: opacity, transform, .5s ease;
-    }
-    &.fade-up-enter-from,
-    &.fade-up-leave-to {
-        opacity: 0;
-    }
-    &.fade-up-enter-from {
-        transform: translateX(20%);
-    }
-    &.fade-up-leave-to {
-        transform: translateX(20%);
-    }
     &_wrapper {
         display: flex;
-        align-items: flex-start;
         justify-content: space-between;
         flex-wrap: wrap;
     }
     &_item {
-        flex-basis: calc(16.7% - 40px);
+        flex-basis: calc(18% - 40px);
+        height: auto;
         cursor: pointer;
+        overflow: hidden;
         &.choosen {
             .configurator__straps_item_image-inner {
                 border-color: #01416D;
@@ -67,15 +55,27 @@ const props = defineProps<{
             }
         }
         &_image-inner {
+            position: relative;
             width: 100%;
+            height: 100%;
+            max-height: 260px;
             border-radius: 56px;
             background: #EFEFEF;
             min-height: 260px;
             border: 1px solid transparent;
             transition: 0.2s ease;
+            overflow: hidden;
         }
         &_image {
+            position: absolute;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            right: 0;
             width: 100%;
+            height: 100%;
+            background-position: center center;
+            object-fit: contain;
         }
         &_title {
             font-size: 24px;
@@ -89,14 +89,17 @@ const props = defineProps<{
             line-height: 18px;
             font-weight: 300;
             margin-top: 10px;
+            margin-bottom: 12px;
         }
         &_price {
             font-size: 14px;
             font-weight: 300;
             line-height: 18px;
-            margin-top: 12px;
+            margin-top: auto;
         }
         &_next-btn {
+            width: 100%;
+            max-width: 100%;
             margin-top: 30px;
             &.fade-enter-active,
             &.fade-leave-active {
