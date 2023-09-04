@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import watchModelsType from 'types/watchModels'
+import configuratorFrameColors from './configurator-frame-colors/index.vue'
 const props = defineProps<{
     watchModels: watchModelsType | null
 }>()
@@ -10,17 +11,17 @@ const watchModels = computed(() => {
 </script>
 
 <template>
-    <div class="configurator__watch-models" v-if="configuratorStore.currentStepNum === 1">
-        <div class="configurator__watch-models_content" v-if="watchModels">
-            <div class="configurator__watch-models_inner">
-                <div :class="['configurator__watch-models_item', { 'choosen': model.choosen }]" v-for="(model, idx) in watchModels" :key="idx" @click="!model.choosen ? configuratorStore.chooseWatchModel(idx) : ''">
-                    <img :src="$config.public.API_BASE_URL + model.main_image.data.attributes.url" alt="" class="configurator__watch-models_item_image">
-                    <div class="configurator__watch-models_item_title">
-                        <p class="configurator__watch-models_item_title_part"> {{ model.watch_model_manufacturer }} </p>
-                        <p class="configurator__watch-models_item_title_part"> {{ model.watch_model_name }} </p>
+    <div class="configurator__watch-model-step" v-if="configuratorStore.currentStepNum === 1">
+        <div class="configurator__watch-model-step_content" v-if="watchModels">
+            <div class="configurator__watch-model-step_inner">
+                <div :class="['configurator__watch-model-step_item', { 'choosen': model.choosen }]" v-for="(model, idx) in watchModels" :key="idx" @click="!model.choosen ? configuratorStore.chooseWatchModel(idx) : ''">
+                    <img :src="$config.public.API_BASE_URL + model.main_image.data.attributes.url" alt="" class="configurator__watch-model-step_item_image">
+                    <div class="configurator__watch-model-step_item_title">
+                        <p class="configurator__watch-model-step_item_title_part"> {{ model.watch_model_manufacturer }} </p>
+                        <p class="configurator__watch-model-step_item_title_part"> {{ model.watch_model_name }} </p>
                     </div>
-                    <div class="configurator__watch-models_item_sizes">
-                        <button type="button" :class="['configurator__watch-models_item_sizes_item', { 'choosen': item.choosen }]" v-for="(item, id) in model.watch_sizes" @click.stop="configuratorStore.chooseWatchModel(idx, id)">
+                    <div class="configurator__watch-model-step_item_sizes">
+                        <button type="button" :class="['configurator__watch-model-step_item_sizes_item', { 'choosen': item.choosen }]" v-for="(item, id) in model.watch_sizes" @click.stop="configuratorStore.chooseWatchModel(idx, id)">
                             {{ item.watch_size }}
                         </button>
                     </div>
@@ -32,17 +33,17 @@ const watchModels = computed(() => {
 </template>
 
 <style lang="scss">
-.configurator__watch-models {
+.configurator__watch-model-step {
     width: 100%;
     margin-top: 44px;
 }
-.configurator__watch-models_inner {
+.configurator__watch-model-step_inner {
     width: 100%;
     display: flex;
     align-items: stretch;
     justify-content: space-between;
 }
-.configurator__watch-models_item {
+.configurator__watch-model-step_item {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -61,20 +62,20 @@ const watchModels = computed(() => {
         background: #fff;
     }
 }
-.configurator__watch-models_item_image {
+.configurator__watch-model-step_item_image {
     pointer-events: none;
 }
-.configurator__watch-models_item_title {
+.configurator__watch-model-step_item_title {
     text-align: center;
     font-size: 16px;
     font-weight: 300;
     line-height: 24px;
     margin-top: 30px;
 }
-.configurator__watch-models_item_title_part {
+.configurator__watch-model-step_item_title_part {
     display: block;
 }
-.configurator__watch-models_item_sizes {
+.configurator__watch-model-step_item_sizes {
     width: 100%;
     max-width: 180px;
     display: flex;
@@ -107,12 +108,12 @@ const watchModels = computed(() => {
 }
 
 @media (max-width: 1400px) {
-    .configurator__watch-models_item {
+    .configurator__watch-model-step_item {
         padding: 30px;
     }
 }
 @media (max-width: 1300px) {
-    .configurator__watch-models_item {
+    .configurator__watch-model-step_item {
         padding: 30px;
         width: calc(25% - 20px);
         &_image {
@@ -120,7 +121,7 @@ const watchModels = computed(() => {
         }
         border-radius: 42px;
     }
-    .configurator__watch-models_item_sizes {
+    .configurator__watch-model-step_item_sizes {
         &_item {
             font-size: 14px;
             line-height: 18px;

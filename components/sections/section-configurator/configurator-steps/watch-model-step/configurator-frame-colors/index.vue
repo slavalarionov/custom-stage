@@ -4,28 +4,30 @@ const configuratorStore = useConfiguratorStore()
 const watchFrameColors: ComputedRef<frameColorsType | null> = computed(() => {
     return configuratorStore.selectedWatchModelFrameColors
 })
-const selectedFrameColor: ComputedRef<frameColorsType[0] | null> = computed(() => {
-    return configuratorStore.selectedFrameColor
-})
 </script>
 
 <template>
-    <div class="configurator__frame-colors">
-        <div class="configurator__frame-colors_inner">
-            <div class="configurator__frame-colors_item configurator__frame-colors_empty-item" v-if="!watchFrameColors">
-                <div class="configurator__frame-colors_item_preview"></div>
-                <p class="configurator__frame-colors_item_name"> Цвет часов </p>
+    <transition name="fade-left">
+        <div class="configurator__frame-colors" v-if="watchFrameColors === null || watchFrameColors?.length">
+            <div class="configurator__frame-colors_inner">
+                <div class="configurator__frame-colors_item configurator__frame-colors_empty-item" v-if="!watchFrameColors">
+                    <div class="configurator__frame-colors_item_preview"></div>
+                    <p class="configurator__frame-colors_item_name"> Цвет часов </p>
+                </div>
+                <transition name="fade-left">
+                    <div class="configurator__frame-colors_items-row" v-if="watchFrameColors">
+                        <button type="button" :class="['configurator__frame-colors_item', { 'choosen': color.choosen }]"
+                            v-for="(color, idx) in watchFrameColors"
+                            :key="idx"
+                            @click="configuratorStore.chooseFrameColor(color.color_name)">
+                            <div class="configurator__frame-colors_item_preview" :style="{ 'background': color.color_code }"> </div>
+                            <p class="configurator__frame-colors_item_name"> {{ color.color_name }} </p>
+                        </button>
+                    </div>
+                </transition>
             </div>
-            <button type="button" :class="['configurator__frame-colors_item', {'choosen': color.choosen}]"
-                v-for="(color, idx) in watchFrameColors"
-                :key="idx"
-                v-if="watchFrameColors"
-                @click="configuratorStore.chooseFrameColor(color.color_name)">
-                <div class="configurator__frame-colors_item_preview" :style="{ 'background': color.color_code }"> </div>
-                <p class="configurator__frame-colors_item_name"> {{ color.color_name }} </p>
-            </button>
         </div>
-    </div>
+    </transition>
 </template>
 
 <style lang="scss">
@@ -37,6 +39,10 @@ const selectedFrameColor: ComputedRef<frameColorsType[0] | null> = computed(() =
     &_inner {
         display: flex;
         justify-content: center;
+    }
+    &_items-row {
+        display: flex;
+        justify-content: space-between;
     }
     &_item {
         display: flex;

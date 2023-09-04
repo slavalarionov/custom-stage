@@ -1,6 +1,5 @@
 import watchModelsApi from '@/api/watchModelsApi'
-import watchModelsType from 'types/watchModels'
-import singleWatchModelType from 'types/singleWatchModel'
+import watchModelsType, { additionalOptionsType, singleWatchModelType } from 'types/watchModels'
 import watchModelSizesType from 'types/watchModelSizes'
 import frameColorsType from 'types/frameColors'
 import configuratorSteps from 'types/configuratorSteps'
@@ -27,7 +26,6 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
                     isChoosen: false,
                     modelName: null,
                     modelSize: null,
-                    modelPrice: null
                 },
                 strap: {
                     id: 2,
@@ -83,6 +81,10 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
                     }
                 })
                 this.steps.strap.isChoosen = this.selectedWatchModel?.watch_straps.data.find(strap => strap.choosen) ? true : false
+                if(this.selectedWatchModelFrameColors?.length === 0 || this.selectedFrameColor) {
+                    this.steps.model.isChoosen = true
+                }
+                else this.steps.model.isChoosen = false
             }
         },
         updateSelectedModel(option: string): void {
@@ -99,7 +101,9 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
                         item.choosen = false
                     }
                 }
-                this.chooseFrameColor()
+                if(this.selectedWatchModelFrameColors?.length) {
+                    this.chooseFrameColor()
+                }
                 if (this.currentStepNum > 2) this.updateSelectedStrap()
                 this.steps.strap.isChoosen = this.selectedWatchModel?.watch_straps.data.find(strap => strap.choosen) ? true : false
             }
@@ -301,6 +305,12 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
             }
             this.steps.strapDesign.isChoosen = false
             return false
+        },
+        additionalOptions(): additionalOptionsType | null {
+            if(this.selectedWatchModel) {
+                return this.selectedWatchModel.additional_options
+            }
+            return null
         },
         prevStepQuery(): string | null {
             if (this.currentStepNum - 1 > 0) {

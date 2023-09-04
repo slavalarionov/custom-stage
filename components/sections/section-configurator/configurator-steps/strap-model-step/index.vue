@@ -8,23 +8,23 @@ const props = defineProps<{
 
 <template>
     <transition name="fade-right">
-        <div class="configurator__straps" v-if="props.watchStraps?.data">
-        <div class="configurator__straps_wrapper">
+        <div class="configurator__strap-step" v-if="props.watchStraps?.data">
+        <div class="configurator__strap-step_wrapper">
             <div
-            :class="['configurator__straps_item', {'choosen': item.choosen}]"
+            :class="['configurator__strap-step_item', {'choosen': item.choosen}]"
             v-for="(item, idx) in props.watchStraps.data"
             @click="configuratorStore.chooseStrapModel(item.attributes.watch_strap.strap_name)"
             >
-                <div class="configurator__straps_item_image-inner">
-                    <img :src="$config.public.API_BASE_URL + item.attributes.watch_strap.main_image?.data.attributes.url" alt="" class="configurator__straps_item_image">
+                <div class="configurator__strap-step_item_image-inner">
+                    <img :src="$config.public.API_BASE_URL + item.attributes.watch_strap.main_image?.data.attributes.url" alt="" class="configurator__strap-step_item_image">
                 </div>
-                <h4 class="configurator__straps_item_title"> {{ item.attributes.watch_strap.strap_title }} </h4>
-                <p class="configurator__straps_item_description">
+                <h4 class="configurator__strap-step_item_title"> {{ item.attributes.watch_strap.strap_title }} </h4>
+                <p class="configurator__strap-step_item_description">
                     {{ item.attributes.watch_strap.strap_description }}
                 </p>
-                <p class="configurator__straps_item_price"> {{ item.attributes.watch_strap.price }}₽ </p>
+                <p class="configurator__strap-step_item_price"> {{ item.attributes.watch_strap.price }}₽ </p>
                 <transition name="fade">
-                    <primary-btn class="configurator__straps_item_next-btn" :active="item.choosen" v-if="item.choosen" @click="$router.push({query:{step: configuratorStore.nextStepQuery}})">
+                    <primary-btn class="configurator__strap-step_item_next-btn" :active="item.choosen" v-if="item.choosen" @click="$router.push({query:{step: configuratorStore.nextStepQuery}})">
                         Далее {{ configuratorStore.currentStepNum+1 + '/' + configuratorStore.stepsAmount }}
                     </primary-btn>
                 </transition>
@@ -35,7 +35,7 @@ const props = defineProps<{
 </template>
 
 <style lang="scss">
-.configurator__straps {
+.configurator__strap-step {
     width: 100%;
     margin-top: 60px;
     &_wrapper {
@@ -49,7 +49,7 @@ const props = defineProps<{
         cursor: pointer;
         overflow: hidden;
         &.choosen {
-            .configurator__straps_item_image-inner {
+            .configurator__strap-step_item_image-inner {
                 border-color: #01416D;
                 background: #fff;
             }

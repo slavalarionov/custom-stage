@@ -24,3 +24,12 @@
     opacity: 0;
     transform: translateX(50px);
 }
+.fade-left-enter-active,
+.fade-left-leave-active {
+    transition: opacity, transform, 0.3s ease;
+}
+.fade-left-enter-from,
+.fade-left-leave-to {
+    opacity: 0;
+    transform: translateX(-50px);
+}

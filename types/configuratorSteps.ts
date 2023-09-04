@@ -6,7 +6,6 @@ type configuratorSteps = {
         isChoosen: boolean
         modelName: string | null
         modelSize: string | null
-        modelPrice: number | null
     }
     strap: {
         id: number

@@ -2,6 +2,7 @@ import watchStrapsType from '@/types/watchStraps'
 import watchModelSizesType from 'types/watchModelSizes';
 import frameColorsType from 'types/frameColors';
 import watchAngles from 'types/watchAngles';
+import { additionalOptionsType } from '@/types/watchModels'
 interface watchModels {
   data: {
     attributes: {
@@ -20,6 +21,7 @@ interface watchModels {
         frame_colors: frameColorsType
         watch_straps: watchStrapsType
         watch_angles: watchAngles
+        additional_options: additionalOptionsType
         choosen: boolean
       }
     }
@@ -51,7 +53,6 @@ export default async function watchModelsApi() {
               }
               watch_sizes {
                 watch_size
-                price
               }
               watch_straps {
                 data {
@@ -185,6 +186,12 @@ export default async function watchModelsApi() {
               frame_colors {
                 color_name
                 color_code
+              }
+              additional_options {
+                option_name
+                option_title
+                option_price
+                choosen
               }
             }
           }

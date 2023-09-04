@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import singleWatchModelType from 'types/singleWatchModel';
+import { singleWatchModelType } from 'types/watchModels';
+import configuratorParams from './configurator-params/index.vue'
+import configuratorNavigation from './configurator-navigation/index.vue'
 const props = defineProps<{
     selectedWatchModel: singleWatchModelType | null
     currentStepNum: number

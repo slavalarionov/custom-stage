@@ -21,7 +21,7 @@ const props = defineProps<{
 
 <style lang="scss">
 .primary--btn {
-    width: fit-content;
+    width: 100%;
     display: block;
     font-size: 16px;
     text-align: center;

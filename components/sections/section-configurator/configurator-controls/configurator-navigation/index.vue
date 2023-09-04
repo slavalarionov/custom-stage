@@ -1,7 +1,6 @@
 <script setup lang="ts">
 const configuratorStore = useConfiguratorStore()
 configuratorStore.getWatchModels()
-const stepsAmount = ref(configuratorStore.stepsAmount)
 const currentStepNum = computed(() => {
     return configuratorStore.currentStepNum
 })

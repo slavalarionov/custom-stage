@@ -13,24 +13,24 @@ const stepsAmount = computed(()=>{
 </script>
 
 <template>
-    <div class="configurator__steps-nav">
-        <ul class="configurator__steps-nav_list">
-            <li :class="['configurator__steps-nav_item', { 'current': currentStepsNum === item.id }]" v-for="(item, idx) in props.steps" :key="idx">
-                <span class="configurator__steps-nav_item_num" v-if="item.id === currentStepsNum"> {{ `${item.id}/${stepsAmount}` }}</span>
+    <div class="configurator__steps-progress">
+        <ul class="configurator__steps-progress_list">
+            <li :class="['configurator__steps-progress_item', { 'current': currentStepsNum === item.id }]" v-for="(item, idx) in props.steps" :key="idx">
+                <span class="configurator__steps-progress_item_num" v-if="item.id === currentStepsNum"> {{ `${item.id}/${stepsAmount}` }}</span>
                 {{ item.title }}
             </li>
-            <div class="configurator__steps-nav_list_progress" :style="`width: ${configuratorStore.pageProgress}`"></div>
+            <div class="configurator__steps-progress_list_progress" :style="`width: ${configuratorStore.pageProgress}`"></div>
         </ul>
     </div>
 </template>
 
 
 <style lang="scss">
-.configurator__steps-nav {
+.configurator__steps-progress {
     width: 100%;
     margin-top: 56px;
 }
-.configurator__steps-nav_list {
+.configurator__steps-progress_list {
     position: relative;
     width: 100%;
     display: flex;
@@ -46,7 +46,7 @@ const stepsAmount = computed(()=>{
         transition: 0.5s ease;
     }
 }
-.configurator__steps-nav_item {
+.configurator__steps-progress_item {
     position: relative;
     display: block;
     flex: 1 1 25%;
@@ -80,14 +80,14 @@ const stepsAmount = computed(()=>{
         margin-right: 9px;
     }
 }
-.configurator__steps-nav_progress-bar {
+.configurator__steps-progress_progress-bar {
     position: relative;
     width: 100%;
     height: 2px;
     background: #E9E9E9;
     margin-top: 20px;
 }
-.configurator__steps-nav_progress-bar_line {
+.configurator__steps-progress_progress-bar_line {
     position: absolute;
     left: 0;
     top: 0;
