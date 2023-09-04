@@ -35,7 +35,10 @@ const getCurrentStep = () => {
     }
 }
 if (!configuratorStore.selectedWatchModel) {
-    configuratorStore.getWatchModels()
+    Promise.allSettled([
+        configuratorStore.getWatchModels(),
+        configuratorStore.getAdditionalOption()]
+    )
 }
 getCurrentStep()
 watch(() => route.query, () => {

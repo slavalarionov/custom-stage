@@ -39,13 +39,11 @@ const props = defineProps<{
     width: 100%;
     margin-top: 60px;
     &_wrapper {
-        display: flex;
-        justify-content: space-between;
-        flex-wrap: wrap;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        grid-gap: 40px;
     }
     &_item {
-        flex-basis: calc(18% - 40px);
-        height: auto;
         cursor: pointer;
         overflow: hidden;
         &.choosen {
@@ -109,6 +107,13 @@ const props = defineProps<{
             &.fade-leave-to {
                 opacity: 0;
             }
+        }
+    }
+}
+@media (max-width: 1450px) {
+    .configurator__strap-step {
+        &_wrapper {
+            grid-gap: 25px;
         }
     }
 }

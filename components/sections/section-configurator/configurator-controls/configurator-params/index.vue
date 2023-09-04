@@ -68,19 +68,15 @@ const selectedStrapModel = computed(() => {
 })
 const selectWatchModel = (optionValue: string) => {
     configuratorStore.updateSelectedModel(optionValue)
-    console.log(1)
 }
 const updateWatchModelSize = (optionValue: string) => {
     configuratorStore.updateWatchModelSize(optionValue)
-    console.log(2)
 }
 const updateSelectedFrameColor = (optionValue: string) => {
     configuratorStore.updateSelectedFrameColor(optionValue)
-    console.log(3)
 }
 const updateSelectedStrap = (optionValue: string) => {
     configuratorStore.updateSelectedStrap(optionValue)
-    console.log(4)
 }
 const paramsArr = computed(() => {
     return [

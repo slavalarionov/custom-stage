@@ -199,7 +199,6 @@ export default async function watchModelsApi() {
       }
     }    
     `)
-    console.log(response)
     const watchModels = response.data.watchModels.data.map(item => {
       return item.attributes.watch_model
     })

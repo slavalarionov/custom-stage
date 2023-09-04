@@ -1,4 +1,6 @@
 import watchModelsApi from '@/api/watchModelsApi'
+import additionalOptionApi from '@/api/additionalOptionApi'
+import additionalOptionType from '@/types/additionalOption'
 import watchModelsType, { additionalOptionsType, singleWatchModelType } from 'types/watchModels'
 import watchModelSizesType from 'types/watchModelSizes'
 import frameColorsType from 'types/frameColors'
@@ -9,7 +11,7 @@ interface state {
     currentStepNum: number
     stepsAmount: number
     steps: configuratorSteps
-    stepsGap: number
+    additionalOption: additionalOptionType | null,
 }
 export const useConfiguratorStore = defineStore('configuratorStore', {
     state(): state {
@@ -17,7 +19,7 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
             watchModels: null,
             currentStepNum: 1,
             stepsAmount: 4,
-            stepsGap: 40,
+            additionalOption: null,
             steps: {
                 model: {
                     id: 1,
@@ -65,6 +67,10 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
                 this.watchModels = data ? data : []
             }
         },
+        async getAdditionalOption(): Promise<void> {
+            const data = await additionalOptionApi()
+            this.additionalOption = data || null
+        },
         chooseWatchModel(modelId: number, sizeId: number = 0): void {
             if (this.watchModels) {
                 this.watchModels.forEach((item, id) => {
@@ -80,11 +86,6 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
                         item.choosen = false
                     }
                 })
-                this.steps.strap.isChoosen = this.selectedWatchModel?.watch_straps.data.find(strap => strap.choosen) ? true : false
-                if(this.selectedWatchModelFrameColors?.length === 0 || this.selectedFrameColor) {
-                    this.steps.model.isChoosen = true
-                }
-                else this.steps.model.isChoosen = false
             }
         },
         updateSelectedModel(option: string): void {
@@ -105,7 +106,6 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
                     this.chooseFrameColor()
                 }
                 if (this.currentStepNum > 2) this.updateSelectedStrap()
-                this.steps.strap.isChoosen = this.selectedWatchModel?.watch_straps.data.find(strap => strap.choosen) ? true : false
             }
         },
         updateWatchModelSize(option: string): void {

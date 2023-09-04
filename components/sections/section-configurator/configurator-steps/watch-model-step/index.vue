@@ -8,6 +8,10 @@ const configuratorStore = useConfiguratorStore()
 const watchModels = computed(() => {
     return props.watchModels
 })
+const consiguratorStore = useConfiguratorStore()
+consiguratorStore.$subscribe((mutation, state) => {
+    state.steps.model.isChoosen = configuratorStore.selectedWatchModelFrameColors?.length === 0 || configuratorStore.selectedFrameColor? true : false
+})
 </script>
 
 <template>

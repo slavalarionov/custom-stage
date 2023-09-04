@@ -35,6 +35,7 @@ const nextStepReady = computed(() => {
     align-items: center;
     margin-left: auto;
     &_btn {
+        width: fit-content;
         margin-right: 13px;
         padding: 12px 20px;
         &:last-child {
