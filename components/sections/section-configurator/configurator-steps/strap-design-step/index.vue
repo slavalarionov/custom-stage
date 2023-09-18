@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { singleWatchModelType } from 'types/watchModels';
 import { singleWatchStrap } from 'types/watchStraps';
+import { Swiper, SwiperSlide } from 'swiper/vue';
+import 'swiper/css';
 const props = defineProps<{
     selectedWatchModel: singleWatchModelType
     selectedStrapModel: singleWatchStrap
@@ -30,116 +32,301 @@ const chooseBuckleColor = (name: string) => {
 const chooseAdapterColor = (name: string) => {
     configuratorStore.chooseAdapterColor(name)
 }
+configuratorStore.$subscribe((mutation, state) => {
+    const strap = configuratorStore.selectedStrapModel?.attributes.watch_strap
+    if (strap) {
+        state.steps.strapDesign.leatherColor = strap.leather_colors.find(color => color.choosen)?.color_title || null;
+        state.steps.strapDesign.stitchingColor = strap.stitching_colors.find(color => color.choosen)?.color_title || null;
+        state.steps.strapDesign.edgeColor = strap.edge_colors.find(color => color.choosen)?.color_title || null;
+        state.steps.strapDesign.buckleColor = strap.buckle_colors.find(color => color.choosen)?.color_title || null;
+        state.steps.strapDesign.adapterColor = strap.adapter_colors.find(color => color.choosen)?.color_title || null;
+    }
+})
 </script>
 
 <template>
     <transition name="fade-right">
         <div class="configurator__design-step">
-            <div class="configurator__design-step_column configurator__design-step_preview">
-                <div class="configurator__design-step_preview_img-inner configurator__design-step_preview_view-1">
-                    <img
-                        class="configurator__design-step_preview_img"
-                        :src="$config.public.API_BASE_URL + selectedStrapModel.view_1.main_image.data.attributes.url"
-                        alt=""
-                        v-if="selectedStrapModel.view_1?.main_image">
-                    <div class="configurator__design-step_preview_constructor_image-inner"
-                        v-for="item in selectedStrapModel.leather_colors">
-                        <img
-                            :src="$config.public.API_BASE_URL + item?.view_1?.data?.attributes.url"
-                            alt=""
-                            class="configurator__design-step_preview_constructor_image"
-                            v-if="item.view_1?.data?.attributes?.url">
-                    </div>
-                </div>
-                <div class="configurator__design-step_preview_img-inner configurator__design-step_preview_view-2">
-                    <img
-                        class="configurator__design-step_preview_img"
-                        :src="$config.public.API_BASE_URL + selectedStrapModel.view_2?.main_image?.data?.attributes.url"
-                        alt=""
-                        v-if="selectedStrapModel.view_2?.main_image">
-                </div>
-                <div class="configurator__design-step_preview_img-inner configurator__design-step_preview_view-3">
-                    <img
-                        class="configurator__design-step_preview_img"
-                        :src="$config.public.API_BASE_URL + selectedStrapModel.view_3?.main_image?.data?.attributes.url"
-                        alt=""
-                        v-if="selectedStrapModel.view_3?.main_image">
-                </div>
-            </div>
-            <div class="configurator__design-step_column configurator__design-step_right-column">
-                <h3 class="configurator__design-step_strap-title">
-                    Ваш ремешок {{ selectedStrapModel.strap_title }}
-                </h3>
-                <p class="configurator__design-step_price">
-                    {{ selectedStrapModel.price }} ₽
-                </p>
-                <div class="configurator__design-step_description">
-                    <p class="configurator__design-step_description_text" v-html="selectedStrapModel.strap_full_description">
-
-                    </p>
-                </div>
-                <div class="configurator__design-step_params-inner" v-if="strapParams">
-                    <div class="configurator__design-step_param" v-for="(item, idx) in strapParams" :key="idx">
-                        <div class="configurator__design-step_param_head">
-                            <h4 class="configurator__design-step_param_title">
-                                <span class="configurator__design-step_param_title_num">{{ `${idx + 1}/${strapParams.length}` }}</span>
-                                {{ item.param_title }}
-                            </h4>
-                            <span class="configurator__design-step_param_price" v-if="item.param_price !== 0">+ {{ item.param_price }}₽</span>
-                        </div>
-                        <div class="configurator__design-step_param_content" v-if="item.param_name === 'leather_color' && selectedStrapModel.leather_colors">
-                            <div :class="['configurator__design-step_param_option', { 'choosen': option.choosen }]"
-                                v-for="option in selectedStrapModel.leather_colors"
-                                @click="chooseLeatherColor(option.color_name)">
-                                <div class="configurator__design-step_param_option_color-preview"
-                                    :style="`background-color: ${option.color_code}`"></div>
-                                {{ option.color_title }}
-                            </div>
-                        </div>
-                        <div class="configurator__design-step_param_content" v-else-if="item.param_name === 'stitching_color' && selectedStrapModel.stitching_colors">
-                            <div :class="['configurator__design-step_param_option', { 'choosen': option.choosen }]"
-                                v-for="option in selectedStrapModel.stitching_colors"
-                                @click="chooseStitchingColor(option.color_name)">
-                                <div class="configurator__design-step_param_option_color-preview" :style="`background-color: ${option.color_code}`"></div>
-                                {{ option.color_title }}
-                            </div>
-                        </div>
-                        <div class="configurator__design-step_param_content" v-else-if="item.param_name === 'edge_color' && selectedStrapModel.edge_colors">
-                            <div :class="['configurator__design-step_param_option', { 'choosen': option.choosen }]"
-                                v-for="option in selectedStrapModel.edge_colors"
-                                @click="chooseEdgeColor(option.color_name)">
-                                <div class="configurator__design-step_param_option_color-preview" :style="`background-color: ${option.color_code}`"></div>
-                                {{ option.color_title }}
-                            </div>
-                        </div>
-                        <div class="configurator__design-step_param_content" v-else-if="item.param_name === 'buckle_color' && selectedStrapModel.buckle_colors">
-                            <div :class="['configurator__design-step_param_option', { 'choosen': option.choosen }]"
-                                v-for="option in selectedStrapModel.buckle_colors"
-                                @click="chooseBuckleColor(option.color_name)">
-                                <div class="configurator__design-step_param_option_color-preview" :style="`background-color: ${option.color_code}`"></div>
-                                {{ option.color_title }}
-                            </div>
-                        </div>
-                        <div class="configurator__design-step_param_content" v-else-if="item.param_name === 'adapter_color' && selectedStrapModel.adapter_colors">
-                            <div
-                                :class="['configurator__design-step_param_option', 'configurator__design-step_adapter-param_option', { 'choosen': option.choosen }]"
-                                v-for="option in selectedStrapModel.adapter_colors"
-                                @click="chooseAdapterColor(option.color_name)">
-                                <div class="configurator__design-step_param_option_preview-img-inner">
-                                    <img :src="$config.public.API_BASE_URL + option.preview.data?.attributes?.url" alt="" class="configurator__design-step_param_option_preview-img">
+            <div class="configurator__design-step_content">
+                <div class="configurator__design-step_column configurator__design-step_left-column">
+                    <div class="configurator__design-step_preview">
+                        <div class="configurator__design-step_preview_img-inner configurator__design-step_preview_view-1">
+                            <img
+                                rel="prefetch"
+                                class="configurator__design-step_preview_img"
+                                :src="$config.public.API_BASE_URL + selectedStrapModel.view_1.main_image.data.attributes.url"
+                                alt=""
+                                v-if="selectedStrapModel.view_1?.main_image">
+                            <div class="configurator__design-step_preview_constructor_image-group">
+                                <div class="configurator__design-step_preview_constructor_image-inner"
+                                    v-for="item in selectedStrapModel.leather_colors">
+                                    <img
+                                        rel="prefetch"
+                                        :src="$config.public.API_BASE_URL + item?.view_1?.data?.attributes.url"
+                                        alt=""
+                                        class="configurator__design-step_preview_constructor_image"
+                                        v-if="item.view_1?.data?.attributes?.url && item.choosen">
                                 </div>
-                                {{ option.color_title }}
+                            </div>
+                            <div class="configurator__design-step_preview_constructor_image-group">
+                                <div class="configurator__design-step_preview_constructor_image-inner"
+                                    v-for="item in selectedStrapModel.stitching_colors">
+                                    <img
+                                        rel="prefetch"
+                                        :src="$config.public.API_BASE_URL + item?.view_1?.data?.attributes.url"
+                                        alt=""
+                                        class="configurator__design-step_preview_constructor_image"
+                                        v-if="item.view_1?.data?.attributes?.url && item.choosen">
+                                </div>
+                            </div>
+                            <div class="configurator__design-step_preview_constructor_image-group">
+                                <div class="configurator__design-step_preview_constructor_image-inner"
+                                    v-for="item in selectedStrapModel.edge_colors">
+                                    <img
+                                        rel="prefetch"
+                                        :src="$config.public.API_BASE_URL + item?.view_1?.data?.attributes.url"
+                                        alt=""
+                                        class="configurator__design-step_preview_constructor_image"
+                                        v-if="item.view_1?.data?.attributes?.url && item.choosen">
+                                </div>
+                            </div>
+                            <div class="configurator__design-step_preview_constructor_image-group">
+                                <div class="configurator__design-step_preview_constructor_image-inner"
+                                    v-for="item in selectedStrapModel.buckle_colors">
+                                    <img
+                                        rel="prefetch"
+                                        :src="$config.public.API_BASE_URL + item?.view_1?.data?.attributes.url"
+                                        alt=""
+                                        class="configurator__design-step_preview_constructor_image"
+                                        v-if="item.view_1?.data?.attributes?.url && item.choosen">
+                                </div>
+                            </div>
+                            <div class="configurator__design-step_preview_constructor_image-group">
+                                <div class="configurator__design-step_preview_constructor_image-inner"
+                                    v-for="item in selectedStrapModel.adapter_colors">
+                                    <img
+                                        rel="prefetch"
+                                        :src="$config.public.API_BASE_URL + item?.view_1?.data?.attributes.url"
+                                        alt=""
+                                        class="configurator__design-step_preview_constructor_image"
+                                        v-if="item.view_1?.data?.attributes?.url && item.choosen" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="configurator__design-step_preview_img-inner configurator__design-step_preview_view-2">
+                            <img
+                                rel="prefetch"
+                                class="configurator__design-step_preview_img"
+                                :src="$config.public.API_BASE_URL + selectedStrapModel.view_2?.main_image?.data?.attributes.url"
+                                alt=""
+                                v-if="selectedStrapModel.view_2?.main_image">
+                            <div class="configurator__design-step_preview_constructor_image-group">
+                                <div class="configurator__design-step_preview_constructor_image-inner"
+                                    v-for="item in selectedStrapModel.leather_colors">
+                                    <img
+                                        rel="prefetch"
+                                        :src="$config.public.API_BASE_URL + item?.view_2?.data?.attributes.url"
+                                        alt=""
+                                        class="configurator__design-step_preview_constructor_image"
+                                        v-if="item.view_2?.data?.attributes?.url && item.choosen">
+                                </div>
+                            </div>
+                            <div class="configurator__design-step_preview_constructor_image-group">
+                                <div class="configurator__design-step_preview_constructor_image-inner"
+                                    v-for="item in selectedStrapModel.stitching_colors">
+                                    <img
+                                        rel="prefetch"
+                                        :src="$config.public.API_BASE_URL + item?.view_2?.data?.attributes.url"
+                                        alt=""
+                                        class="configurator__design-step_preview_constructor_image"
+                                        v-if="item.view_2?.data?.attributes?.url && item.choosen">
+                                </div>
+                            </div>
+                            <div class="configurator__design-step_preview_constructor_image-group">
+                                <div class="configurator__design-step_preview_constructor_image-inner"
+                                    v-for="item in selectedStrapModel.edge_colors">
+                                    <img
+                                        rel="prefetch"
+                                        :src="$config.public.API_BASE_URL + item?.view_2?.data?.attributes.url"
+                                        alt=""
+                                        class="configurator__design-step_preview_constructor_image"
+                                        v-if="item.view_2?.data?.attributes?.url && item.choosen">
+                                </div>
+                            </div>
+                            <div class="configurator__design-step_preview_constructor_image-group">
+                                <div class="configurator__design-step_preview_constructor_image-inner"
+                                    v-for="item in selectedStrapModel.buckle_colors">
+                                    <img
+                                        rel="prefetch"
+                                        :src="$config.public.API_BASE_URL + item?.view_2?.data?.attributes.url"
+                                        alt=""
+                                        class="configurator__design-step_preview_constructor_image"
+                                        v-if="item.view_2?.data?.attributes?.url && item.choosen">
+                                </div>
+                            </div>
+                            <div class="configurator__design-step_preview_constructor_image-group">
+                                <div class="configurator__design-step_preview_constructor_image-inner"
+                                    v-for="item in selectedStrapModel.adapter_colors">
+                                    <img
+                                        rel="prefetch"
+                                        :src="$config.public.API_BASE_URL + item?.view_2?.data?.attributes.url"
+                                        alt=""
+                                        class="configurator__design-step_preview_constructor_image"
+                                        v-if="item.view_2?.data?.attributes?.url && item.choosen" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="configurator__design-step_preview_img-inner configurator__design-step_preview_view-3">
+                            <img
+                                rel="prefetch"
+                                class="configurator__design-step_preview_img"
+                                :src="$config.public.API_BASE_URL + selectedStrapModel.view_3?.main_image?.data?.attributes.url"
+                                alt=""
+                                v-if="selectedStrapModel.view_3?.main_image" />
+                            <div class="configurator__design-step_preview_constructor_image-group">
+                                <div class="configurator__design-step_preview_constructor_image-inner"
+                                    v-for="item in selectedStrapModel.leather_colors">
+                                    <img
+                                        rel="prefetch"
+                                        :src="$config.public.API_BASE_URL + item?.view_3?.data?.attributes.url"
+                                        alt=""
+                                        class="configurator__design-step_preview_constructor_image"
+                                        v-if="item.view_3?.data?.attributes?.url && item.choosen">
+                                </div>
+                            </div>
+                            <div class="configurator__design-step_preview_constructor_image-group">
+                                <div class="configurator__design-step_preview_constructor_image-inner"
+                                    v-for="item in selectedStrapModel.stitching_colors">
+                                    <img
+                                        rel="prefetch"
+                                        :src="$config.public.API_BASE_URL + item?.view_3?.data?.attributes.url"
+                                        alt=""
+                                        class="configurator__design-step_preview_constructor_image"
+                                        v-if="item.view_3?.data?.attributes?.url && item.choosen">
+                                </div>
+                            </div>
+                            <div class="configurator__design-step_preview_constructor_image-group">
+                                <div class="configurator__design-step_preview_constructor_image-inner"
+                                    v-for="item in selectedStrapModel.edge_colors">
+                                    <img
+                                        rel="prefetch"
+                                        :src="$config.public.API_BASE_URL + item?.view_3?.data?.attributes.url"
+                                        alt=""
+                                        class="configurator__design-step_preview_constructor_image"
+                                        v-if="item.view_3?.data?.attributes?.url && item.choosen">
+                                </div>
+                            </div>
+                            <div class="configurator__design-step_preview_constructor_image-group">
+                                <div class="configurator__design-step_preview_constructor_image-inner"
+                                    v-for="item in selectedStrapModel.buckle_colors">
+                                    <img
+                                        rel="prefetch"
+                                        :src="$config.public.API_BASE_URL + item?.view_3?.data?.attributes.url"
+                                        alt=""
+                                        class="configurator__design-step_preview_constructor_image"
+                                        v-if="item.view_3?.data?.attributes?.url && item.choosen">
+                                </div>
+                            </div>
+                            <div class="configurator__design-step_preview_constructor_image-group">
+                                <div class="configurator__design-step_preview_constructor_image-inner"
+                                    v-for="item in selectedStrapModel.adapter_colors">
+                                    <img
+                                        rel="prefetch"
+                                        :src="$config.public.API_BASE_URL + item?.view_3?.data?.attributes.url"
+                                        alt=""
+                                        class="configurator__design-step_preview_constructor_image"
+                                        v-if="item.view_3?.data?.attributes?.url && item.choosen" />
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
-                <primary-btn class="configurator__design-step_next-step-btn"
-                    :disabled="!configuratorStore.nextStepReady"
-                    :active="configuratorStore.isStrapParamsSelected"
-                    @click="$router.push({ query: { step: configuratorStore.nextStepQuery },  })"
-                    >
-                    Далее {{ `${configuratorStore.currentStepNum + 1}/${configuratorStore.stepsAmount}` }}
-                </primary-btn>
+                <div class="configurator__design-step_column configurator__design-step_right-column">
+                    <h3 class="configurator__design-step_strap-title">
+                        Ваш ремешок {{ selectedStrapModel.strap_title }}
+                    </h3>
+                    <p class="configurator__design-step_price">
+                        {{ selectedStrapModel.price }} ₽
+                    </p>
+                    <div class="configurator__design-step_description">
+                        <p class="configurator__design-step_description_text" v-html="selectedStrapModel.strap_full_description">
+
+                        </p>
+                    </div>
+                    <div class="configurator__design-step_params-inner" v-if="strapParams">
+                        <div class="configurator__design-step_param" v-for="(item, idx) in strapParams" :key="idx">
+                            <div class="configurator__design-step_param_head">
+                                <h4 class="configurator__design-step_param_title">
+                                    <span class="configurator__design-step_param_title_num">{{ `${idx + 1}/${strapParams.length}` }}</span>
+                                    <span class="configurator__desuign-step_param_title">{{ item.param_title }}</span>
+                                </h4>
+                                <span class="configurator__design-step_param_price" v-if="item.param_price !== 0">+ {{ item.param_price }}₽</span>
+                            </div>
+                            <div class="configurator__design-step_param_content" v-if="item.param_name === 'leather_color' && selectedStrapModel.leather_colors">
+                                <div :class="['configurator__design-step_param_option', { 'choosen': option.choosen }]"
+                                    v-for="option in selectedStrapModel.leather_colors"
+                                    @click="chooseLeatherColor(option.color_title)">
+                                    <div class="configurator__design-step_param_option_color-preview"
+                                        :style="`background-color: ${option.color_code}`"></div>
+                                    <span class="configurator__desuign-step_param_option_title">{{ option.color_title }}</span>
+                                </div>
+                            </div>
+                            <div class="configurator__design-step_param_content" v-else-if="item.param_name === 'stitching_color' && selectedStrapModel.stitching_colors">
+                                <div :class="['configurator__design-step_param_option', { 'choosen': option.choosen }]"
+                                    v-for="option in selectedStrapModel.stitching_colors"
+                                    @click="chooseStitchingColor(option.color_title)">
+                                    <div class="configurator__design-step_param_option_color-preview" :style="`background-color: ${option.color_code}`"></div>
+                                    <span class="configurator__desuign-step_param_option_title">{{ option.color_title }}</span>
+                                </div>
+                            </div>
+                            <div class="configurator__design-step_param_content" v-else-if="item.param_name === 'edge_color' && selectedStrapModel.edge_colors">
+                                <div :class="['configurator__design-step_param_option', { 'choosen': option.choosen }]"
+                                    v-for="option in selectedStrapModel.edge_colors"
+                                    @click="chooseEdgeColor(option.color_title)">
+                                    <div class="configurator__design-step_param_option_color-preview" :style="`background-color: ${option.color_code}`"></div>
+                                    <span class="configurator__desuign-step_param_option_title">{{ option.color_title }}</span>
+                                </div>
+                            </div>
+                            <div class="configurator__design-step_param_content" v-else-if="item.param_name === 'buckle_color' && selectedStrapModel.buckle_colors">
+                                <div :class="['configurator__design-step_param_option', { 'choosen': option.choosen }]"
+                                    v-for="option in selectedStrapModel.buckle_colors"
+                                    @click="chooseBuckleColor(option.color_title)">
+                                    <div class="configurator__design-step_param_option_color-preview" :style="`background-color: ${option.color_code}`"></div>
+                                    <span class="configurator__desuign-step_param_option_title">{{ option.color_title }}</span>
+                                </div>
+                            </div>
+                            <swiper
+                                class="configurator__design-step_param_content configurator__design-step_adapter-param_content"
+                                :slides-per-view="'auto'"
+                                :space-between="16"
+                                :breakpoints="{
+                                    1300: {
+                                        slidesPerView: 5
+                                    },
+                                    1200: {
+                                        slidesPerView: 4
+                                    },
+                                }"
+                                v-else-if="item.param_name === 'adapter_color' && selectedStrapModel.adapter_colors">
+                                <swiper-slide
+                                    :class="['configurator__design-step_param_option', 'configurator__design-step_adapter-param_option', { 'choosen': option.choosen }]"
+                                    v-for="option in selectedStrapModel.adapter_colors"
+                                    @click="chooseAdapterColor(option.color_title)">
+                                    <div class="configurator__design-step_param_option_preview-img-inner">
+                                        <img :src="$config.public.API_BASE_URL + option.preview.data?.attributes?.url" alt="" class="configurator__design-step_param_option_preview-img">
+                                    </div>
+                                    <span class="configurator__desuign-step_param_option_title">{{ option.color_title }}</span>
+                                </swiper-slide>
+                            </swiper>
+                        </div>
+                    </div>
+                    <primary-btn class="configurator__design-step_next-step-btn"
+                        :disabled="!configuratorStore.nextStepReady"
+                        :active="configuratorStore.isStrapParamsSelected"
+                        @click="$router.push({ query: { step: configuratorStore.nextStepQuery }, })">
+                        Далее {{ `${configuratorStore.currentStepNum + 1}/${configuratorStore.stepsAmount}` }}
+                    </primary-btn>
+                </div>
             </div>
         </div>
     </transition>
@@ -148,17 +335,26 @@ const chooseAdapterColor = (name: string) => {
 <style lang="scss">
 .configurator__design-step {
     width: 100%;
+    margin-top: 50px;
+}
+.configurator__design-step_content {
+    position: relative;
     display: flex;
-    margin-top: 90px;
 }
 .configurator__design-step_column {
-    flex: 1 1 50%;
-    width: 100%;
+    flex: 1 1 auto;
+    width: 50%;
+}
+.configurator__design-step_left-column {
+    position: relative;
+    max-width: 800px;
+    width: 60%;
+    margin-right: 40px;
 }
 .configurator__design-step_preview {
-    max-width: 800px;
-    flex-basis: 60%;
-    margin-right: 40px;
+    position: sticky;
+    top: 20px;
+    width: 100%;
     color: #333;
     display: grid;
     grid-template-columns: 1.5fr 1fr;
@@ -174,10 +370,12 @@ const chooseAdapterColor = (name: string) => {
 }
 .configurator__design-step_preview_img {
     position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 85%;
+    height: 85%;
+    margin: auto;
     object-fit: contain;
 }
 .configurator__design-step_preview_constructor_images-inner {
@@ -186,17 +384,17 @@ const chooseAdapterColor = (name: string) => {
     right: 0;
     top: 0;
     bottom: 0;
-    display: none;
+    // display: none;
 }
 .configurator__design-step_preview_constructor_image {
     position: absolute;
-    left: 0;
-    right: 0;
-    top: 0;
-    bottom: 0;
-    width: 100%;
-    height: 100%;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 85%;
+    height: 85%;
     object-fit: contain;
+    // display: none;
 }
 .configurator__design-step_preview_view-1 {
     grid-row: 1/3;
@@ -204,14 +402,15 @@ const chooseAdapterColor = (name: string) => {
 }
 .configurator__design-step_preview_view-2 {
     grid-column: 2;
-    grid-row: 1;
+    grid-row: 2;
 }
 .configurator__design-step_preview_view-3 {
     grid-column: 2;
-    grid-row: 2;
+    grid-row: 1;
 }
 .configurator__design-step_right-column {
-    flex-basis: 40%;
+    width: 40%;
+    max-width: 560px;
 }
 .configurator__design-step_strap-title {
     font-size: 36px;
@@ -282,15 +481,19 @@ const chooseAdapterColor = (name: string) => {
     transition: $base-transition;
     &.choosen {
         border-color: #01416D;
+        background: #fff;
     }
     &.configurator__design-step_adapter-param_option {
-        max-width: 100px;
+        flex: none;
         padding: 0;
         flex-direction: column;
         align-items: center;
         background: transparent;
         border-radius: 0;
         border: none;
+        & .configurator__desuign-step_param_option_title {
+            display: block;
+        }
         & .configurator__design-step_param_option_preview-img-inner {
             display: flex;
             align-items: center;
@@ -318,5 +521,72 @@ const chooseAdapterColor = (name: string) => {
 .configurator__design-step_next-step-btn {
     width: 100%;
     margin-top: 78px;
+}
+@media (max-width: 1500px) {
+    .configurator__design-step_strap-title {
+        font-size: 32px;
+    }
+    .configurator__design-step_price {
+        font-size: 22px;
+    }
+}
+@media (max-width: 1100px) {
+    .configurator__design-step_strap-title {
+        font-size: 28px;
+    }
+    .configurator__design-step_price {
+        font-size: 18px;
+    }
+    .configurator__design-step_content {
+        flex-wrap: wrap;
+        max-width: 800px;
+        margin: 0 auto;
+    }
+    .configurator__design-step_preview {
+        flex-basis: 100%;
+        grid-template-rows: 300px 300px;
+        margin: 0 auto;
+        margin-bottom: 48px;
+    }
+}
+@media (max-width: 850px) {
+    .configurator__design-step_preview {
+        grid-template-rows: 42vw 42vw;
+    }
+}
+@media (max-width: 550px) {
+    .configurator__design-step {
+        margin-top: 30px;
+    }
+    .configurator__design-step_preview {
+        grid-gap: 10px;
+    }
+    .configurator__design-step_strap-title {
+        font-size: 24px;
+    }
+    .configurator__design-step_price {
+        font-size: 16px;
+    }
+    .configurator__design-step_description {
+        margin-top: 20px;
+    }
+    .configurator__design-step_param_content {
+        gap: 10px;
+        max-width: 80%;
+    }
+    .configurator__design-step_adapter-param_content {
+        max-width: none;
+    }
+    .configurator__design-step_param_option {
+        padding: 12px;
+    }
+    .configurator__design-step_param_option_color-preview {
+        min-width: 22px;
+        min-height: 22px;
+        margin-right: 0;
+    }
+    .configurator__desuign-step_param_option_title {
+        display: none;
+    }
 }
 </style>

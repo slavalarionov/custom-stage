@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import configuratorSteps from '@/types/configuratorSteps'
+import { Swiper, SwiperSlide } from 'swiper/vue';
+import 'swiper/css';
 const props = defineProps<{
     steps: configuratorSteps
 }>()
@@ -14,13 +16,34 @@ const stepsAmount = computed(()=>{
 
 <template>
     <div class="configurator__steps-progress">
-        <ul class="configurator__steps-progress_list">
-            <li :class="['configurator__steps-progress_item', { 'current': currentStepsNum === item.id }]" v-for="(item, idx) in props.steps" :key="idx">
+        <swiper
+            class="configurator__steps-progress_list"
+            :slides-per-view="'auto'"
+            :space-between="0"
+            :breakpoints="{
+                1400: {
+                    spaceBetween: 40,
+                    slidesPerView: 4
+                },
+                1360: {
+                    spaceBetween: 30,
+                    slidesPerView:4
+                },
+                1200: {
+                    spaceBetween: 30,
+                    slidesPerView:'auto'
+                },
+                700: {
+                    spaceBetween: 30,
+                    slidesPerView:'auto'
+                }
+            }"
+        >
+            <swiper-slide :class="['configurator__steps-progress_item', { 'current': currentStepsNum === item.id, 'completed': item.id <= currentStepsNum }]" v-for="(item, idx) in props.steps" :key="idx">
                 <span class="configurator__steps-progress_item_num" v-if="item.id === currentStepsNum"> {{ `${item.id}/${stepsAmount}` }}</span>
                 {{ item.title }}
-            </li>
-            <div class="configurator__steps-progress_list_progress" :style="`width: ${configuratorStore.pageProgress}`"></div>
-        </ul>
+            </swiper-slide>
+        </swiper>
     </div>
 </template>
 
@@ -36,29 +59,19 @@ const stepsAmount = computed(()=>{
     display: flex;
     align-items: center;
     justify-content: space-between;
-    &_progress {
-        position: absolute;
-        content: "";
-        bottom: 0;
-        left: 0;
-        height: 2px;
-        background: #01416D;
-        transition: 0.5s ease;
-    }
 }
 .configurator__steps-progress_item {
     position: relative;
     display: block;
-    flex: 1 1 25%;
+    max-width: 320px;
+    width: 30%;
     font-size: 16px;
     font-style: normal;
     font-weight: 400;
     line-height: normal;
     padding-bottom: 20px;
-    margin-right: 40px;
-    &:last-of-type {
-        margin-right: 0;
-    }
+    white-space: nowrap;
+    text-align: center;
     &::before {
         position: absolute;
         content: "";
@@ -67,10 +80,19 @@ const stepsAmount = computed(()=>{
         right: 0;
         height: 2px;
         background: #E9E9E9;
-
     }
-    &:nth-child(1n+2) {
-        text-align: center;
+    &::after {
+        position: absolute;
+        content: "";
+        bottom: 0;
+        left: 0;
+        width: 0;
+        height: 2px;
+        background: #01416D;
+        transition: 0.4s ease;
+    }
+    &.completed::after {
+        width: 100%;
     }
     &.current {
         font-weight: 600;
@@ -95,5 +117,34 @@ const stepsAmount = computed(()=>{
     height: 100%;
     background: #01416D;
     transition: 0.2s ease-in-out;
+}
+@media (max-width: 1360px) {
+    .configurator__steps-progress_item {
+        width: 31%;
+        max-width: 300px;
+        padding: 0 10px 20px;
+        &:first-child {
+            padding-left: 0;
+        }
+    }
+}
+@media (max-width: 1200px) {
+    .configurator__steps-progress_item {
+        width: 31%;
+    }
+}
+@media (max-width: 1015px) {
+    .configurator__steps-progress_item {
+        width: 45%;
+        max-width: 290px;
+    }
+}
+@media (max-width: 700px) {
+    .configurator__steps-progress_item {
+        width: fit-content;
+        max-width: 300px;
+        padding: 0 25px 16px;
+        font-size: 14px;
+    }
 }
 </style>

@@ -60,84 +60,231 @@ const selectedModelStraps = computed(() => {
     }
     return null
 })
+const leatherColors = computed(() => {
+    return selectedStrapModel.value?.attributes.watch_strap.leather_colors.map(color => {
+        return {
+            value: color.color_title,
+            text: color.color_title,
+        }
+    })
+})
+const stitchingColors = computed(() => {
+    return selectedStrapModel.value?.attributes.watch_strap.stitching_colors.map(color => {
+        return {
+            value: color.color_title,
+            text: color.color_title,
+        }
+    })
+})
+const edgeColors = computed(() => {
+    return selectedStrapModel.value?.attributes.watch_strap.edge_colors.map(color => {
+        return {
+            value: color.color_title,
+            text: color.color_title,
+        }
+    })
+})
+const buckleColors = computed(() => {
+    return selectedStrapModel.value?.attributes.watch_strap.buckle_colors.map(color => {
+        return {
+            value: color.color_title,
+            text: color.color_title,
+        }
+    })
+})
+const adapterColors = computed(() => {
+    return selectedStrapModel.value?.attributes.watch_strap.adapter_colors.map(color => {
+        return {
+            value: color.color_title,
+            text: color.color_title,
+        }
+    })
+})
 const selectedStrapModel = computed(() => {
     if (configuratorStore.selectedStrapModel) {
         return configuratorStore.selectedStrapModel
     }
     return null
 })
-const selectWatchModel = (optionValue: string) => {
-    configuratorStore.updateSelectedModel(optionValue)
-}
-const updateWatchModelSize = (optionValue: string) => {
-    configuratorStore.updateWatchModelSize(optionValue)
-}
-const updateSelectedFrameColor = (optionValue: string) => {
-    configuratorStore.updateSelectedFrameColor(optionValue)
-}
-const updateSelectedStrap = (optionValue: string) => {
-    configuratorStore.updateSelectedStrap(optionValue)
-}
 const paramsArr = computed(() => {
     return [
         {
+            id: 1,
             value: props.selectedWatchModel?.watch_model_name,
             options: watchModelsNames.value,
-            changeFunc: selectWatchModel,
-            visible: Boolean(watchModelsNames.value && configuratorStore.selectedWatchModel && props.currentStepNum > 1)
+            changeFunc: configuratorStore.updateSelectedModel,
+            visible: Boolean(watchModelsNames.value && configuratorStore.selectedWatchModel && props.currentStepNum > 1),
+            preview: ''
         },
         {
+            id: 2,
             value: selectedModelSize.value?.watch_size,
             options: selectedModelSizes.value,
-            changeFunc: updateWatchModelSize,
-            visible: Boolean(selectedModelSize.value && selectedModelSizes.value && props.currentStepNum > 1)
+            changeFunc: configuratorStore.updateWatchModelSize,
+            visible: Boolean(selectedModelSize.value && selectedModelSizes.value && props.currentStepNum > 1),
+            preview: ''
         },
         {
+            id: 3,
             value: selectedFrameColor.value?.color_name,
             options: selectedModelFrameColors.value,
-            changeFunc: updateSelectedFrameColor,
-            visible: Boolean(selectedFrameColor.value && selectedModelFrameColors.value && props.currentStepNum > 1)
+            changeFunc: configuratorStore.updateSelectedFrameColor,
+            visible: Boolean(selectedFrameColor.value && selectedModelFrameColors.value && props.currentStepNum > 1),
+            preview: ''
         },
         {
+            id: 4,
             value: selectedStrapModel.value?.attributes.watch_strap.strap_title,
             options: selectedModelStraps.value,
-            changeFunc: updateSelectedStrap,
-            visible: Boolean(selectedModelStraps.value && selectedStrapModel.value && props.currentStepNum > 2)
+            changeFunc: configuratorStore.updateSelectedStrap,
+            visible: Boolean(selectedModelStraps.value && selectedStrapModel.value && props.currentStepNum > 2),
+            preview: ''
         },
+    ]
+})
+const strapParamsArr = computed(() => {
+    return [
+        {
+            id: 5,
+            value: configuratorStore.selectedLeatherColor?.color_title,
+            options: leatherColors.value,
+            changeFunc: configuratorStore.chooseStrapLeatherColor,
+            visible: Boolean(configuratorStore.selectedLeatherColor && props.currentStepNum > 3),
+            preview: configuratorStore.selectedLeatherColor?.color_code,
+            label: 'Цвет пряжки'
+        },
+        {
+            id: 6,
+            value: configuratorStore.selectedStitchingColor?.color_title,
+            options: stitchingColors.value,
+            changeFunc: configuratorStore.chooseStitchingColor,
+            visible: Boolean(selectedModelSize.value && selectedModelSizes.value && props.currentStepNum > 3),
+            preview: configuratorStore.selectedStitchingColor?.color_code,
+            label: 'Цвет пряжки'
+        },
+        {
+            id: 7,
+            value: configuratorStore.selectedEdgeColor?.color_title,
+            options: edgeColors.value,
+            changeFunc: configuratorStore.chooseEdgeColor,
+            visible: Boolean(selectedFrameColor.value && selectedModelFrameColors.value && props.currentStepNum > 3),
+            preview: configuratorStore.selectedEdgeColor?.color_code,
+            label: 'Цвет пряжки'
+        },
+        {
+            id: 8,
+            value: configuratorStore.selectedBuckleColor?.color_title,
+            options: buckleColors.value,
+            changeFunc: configuratorStore.chooseBuckleColor,
+            visible: Boolean(selectedModelStraps.value && selectedStrapModel.value && props.currentStepNum > 3),
+            preview: configuratorStore.selectedBuckleColor?.color_code,
+            label: 'Цвет пряжки'
+        },
+        {
+            id: 9,
+            value: configuratorStore.selectedAdapterColor?.color_title,
+            options: adapterColors.value,
+            changeFunc: configuratorStore.chooseAdapterColor,
+            visible: Boolean(selectedModelStraps.value && selectedStrapModel.value && props.currentStepNum > 3),
+            preview: configuratorStore.selectedAdapterColor?.color_code,
+            label: 'Цвет пряжки'
+        },
+    ]
+})
+const paramsInners = computed(() => {
+    return [
+        paramsArr.value,
+        strapParamsArr.value
     ]
 })
 </script>
 
 <template>
     <div class="configurator__params" v-if="props.selectedWatchModel">
-        <div class="configurator__params_select-wrapper" v-for="select in paramsArr">
-            <transition name="fade-right">
-                <user-select
-                    class="configurator__params_select"
-                    :value="select.value"
-                    :options="select.options"
-                    @change="select.changeFunc(($event.target as HTMLSelectElement).value)"
-                    v-if="select.visible">
-                </user-select>
-            </transition>
+        <div class="configurator__params_main configurator__params_inner" v-for="(inner, idx) in paramsInners" :key="idx">
+            <transition-group name="fade-right">
+                <div :class="['configurator__params_select-wrapper', { 'color-preview': select.preview }]" v-show="select.visible" v-for="(select, idx) in inner" :key="select.id">
+                    <div
+                        :class="['configurator__params_select_color-preview', { 'border-visible': !select.preview || select.preview === ('#FFF' || '#fff') }]"
+                        v-if="select.preview"
+                        :style="`background: ${select.preview};}`">
+                    </div>
+                        <user-select
+                            class="configurator__params_select"
+                            :value="select.value"
+                            :options="select.options"
+                            @change="select.changeFunc(($event.target as HTMLSelectElement).value)">
+                        </user-select>
+                </div>
+            </transition-group>
         </div>
+        <!-- </transition-group> -->
     </div>
 </template>
 
 <style lang="scss">
-.configurator__params {
+.configurator__params_wrapper {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
+    max-width: 920px;
+    & .fade-enter-active {
+        transition-delay: 0;
+    }
+}
+.configurator__params {
+
+    &_inner {
+        flex-basis: 100%;
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-right: 20px;
+    }
 }
 .configurator__params_select-wrapper {
+    position: relative;
     margin-right: 16px;
+    margin-bottom: 16px;
+    overflow: hidden;
     &:last-child {
         margin-right: 0;
+    }
+    &.color-preview {
+        & .configurator__params_select .user-select {
+            padding-left: 51px;
+        }
+    }
+}
+.configurator__params_select_color-preview {
+    position: absolute;
+    left: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 19px;
+    height: 19px;
+    border-radius: 50%;
+    background: #fff;
+    border: 1px solid transparent;
+    z-index: 10;
+    transition: 0.2s ease;
+    &.border-visible {
+        border-color: #9C9C9C;
     }
 }
 .configurator__params_select {
     width: fit-content;
     min-width: 110px;
     cursor: pointer;
+}
+@media (max-width: 750px) {
+    .configurator__params {
+        width: 100%;
+        &_inner {
+            &:nth-child(2) {
+                display: none;
+            }
+        }
+    }
 }
 </style>

@@ -16,6 +16,20 @@ type strapColorParam = {
             }
         }
     }
+    view_2: {
+        data: {
+            attributes: {
+                url: string
+            }
+        }
+    }
+    view_3: {
+        data: {
+            attributes: {
+                url: string
+            }
+        }
+    }
 }
 type strapBuckleColorParam = {
     choosen: boolean
@@ -23,6 +37,20 @@ type strapBuckleColorParam = {
     color_title: string
     color_code: string
     view_1: {
+        data: {
+            attributes: {
+                url: string
+            }
+        }
+    }
+    view_2: {
+        data: {
+            attributes: {
+                url: string
+            }
+        }
+    }
+    view_3: {
         data: {
             attributes: {
                 url: string
@@ -46,6 +74,13 @@ type strapViewImage = {
         }
     }
 }
+type finalView = {
+    data: {
+        attributes: {
+          url: string
+        }
+      }
+}
 type singleWatchStrap = {
     choosen: boolean
     attributes: {
@@ -54,7 +89,7 @@ type singleWatchStrap = {
             strap_title: string
             strap_description: string
             strap_full_description: string
-            price: string
+            price: number
             main_image: {
                 data: {
                     attributes: {
@@ -70,6 +105,7 @@ type singleWatchStrap = {
             view_1: strapViewImage
             view_2: strapViewImage
             view_3: strapViewImage
+            final_view: finalView
             strap_params: strapParams
         }
     }

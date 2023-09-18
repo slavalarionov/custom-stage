@@ -4,6 +4,9 @@ configuratorStore.getWatchModels()
 const currentStepNum = computed(() => {
     return configuratorStore.currentStepNum
 })
+const stepsAmount = computed(() => {
+    return configuratorStore.stepsAmount
+})
 const prevStepQuery = computed(() => {
     return configuratorStore.prevStepQuery
 })
@@ -26,6 +29,9 @@ const nextStepReady = computed(() => {
         <primary-btn type="button" :class="['configurator__navigation_btn']" :disabled="!nextStepReady" :active="nextStepReady" @click="$router.push({ query: { step: nextStepQuery },  })" v-if="nextStepQuery">
             Далее
         </primary-btn>
+        <primary-btn type="button" :class="['configurator__navigation_btn configurator__navigation_btn']" :active="currentStepNum === stepsAmount" @click="" v-if="currentStepNum === stepsAmount">
+            Оплатить
+        </primary-btn>
     </div>
 </template>
 
@@ -41,6 +47,13 @@ const nextStepReady = computed(() => {
         &:last-child {
             margin-right: 0;
         }
+    }
+}
+@media (max-width: 750px) {
+    .configurator__navigation {
+        position: absolute;
+        top: 20px;
+        right: 20px;
     }
 }
 </style>

@@ -82,4 +82,9 @@ const watchFrameColors: ComputedRef<frameColorsType | null> = computed(() => {
         line-height: 20px;
     }
 }
+@media (max-width: 1100px) {
+    .configurator__frame-colors {
+        display: none;
+    }
+}
 </style>

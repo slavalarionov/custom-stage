@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import watchModelsType from 'types/watchModels'
 import configuratorFrameColors from './configurator-frame-colors/index.vue'
+import frameColorsType from '@/types/frameColors'
 const props = defineProps<{
     watchModels: watchModelsType | null
 }>()
@@ -8,27 +9,48 @@ const configuratorStore = useConfiguratorStore()
 const watchModels = computed(() => {
     return props.watchModels
 })
-const consiguratorStore = useConfiguratorStore()
-consiguratorStore.$subscribe((mutation, state) => {
+const watchFrameColors: ComputedRef<frameColorsType | null> = computed(() => {
+    return configuratorStore.selectedWatchModelFrameColors
+})
+configuratorStore.$subscribe((mutation, state) => {
     state.steps.model.isChoosen = configuratorStore.selectedWatchModelFrameColors?.length === 0 || configuratorStore.selectedFrameColor? true : false
 })
 </script>
 
 <template>
-    <div class="configurator__watch-model-step" v-if="configuratorStore.currentStepNum === 1">
-        <div class="configurator__watch-model-step_content" v-if="watchModels">
-            <div class="configurator__watch-model-step_inner">
-                <div :class="['configurator__watch-model-step_item', { 'choosen': model.choosen }]" v-for="(model, idx) in watchModels" :key="idx" @click="!model.choosen ? configuratorStore.chooseWatchModel(idx) : ''">
-                    <img :src="$config.public.API_BASE_URL + model.main_image.data.attributes.url" alt="" class="configurator__watch-model-step_item_image">
-                    <div class="configurator__watch-model-step_item_title">
-                        <p class="configurator__watch-model-step_item_title_part"> {{ model.watch_model_manufacturer }} </p>
-                        <p class="configurator__watch-model-step_item_title_part"> {{ model.watch_model_name }} </p>
+    <div class="watch-model-step" v-if="configuratorStore.currentStepNum === 1">
+        <div class="watch-model-step__content" v-if="watchModels">
+            <div class="watch-model-step__inner">
+                <div :class="['watch-model-step__item', { 'choosen': model.choosen }]" v-for="(model, idx) in watchModels" :key="idx" @click="!model.choosen ? configuratorStore.chooseWatchModel(idx) : ''">
+                    <img rel="prefetch" :src="$config.public.API_BASE_URL + model.main_image.data.attributes.url" alt="" class="watch-model-step__item_image">
+                    <div class="watch-model-step__item_info">
+                        <div class="watch-model-step__item_title">
+                            <p class="watch-model-step__item_title_part"> {{ model.watch_model_manufacturer }} </p>
+                            <p class="watch-model-step__item_title_part"> {{ model.watch_model_name }} </p>
+                        </div>
+                        <div class="watch-model-step__item_sizes">
+                            <button type="button" :class="['watch-model-step__item_sizes_item', { 'choosen': item.choosen }]" v-for="(item, id) in model.watch_sizes" @click.stop="configuratorStore.chooseWatchModel(idx, id)">
+                                {{ item.watch_size }}
+                            </button>
+                        </div>
                     </div>
-                    <div class="configurator__watch-model-step_item_sizes">
-                        <button type="button" :class="['configurator__watch-model-step_item_sizes_item', { 'choosen': item.choosen }]" v-for="(item, id) in model.watch_sizes" @click.stop="configuratorStore.chooseWatchModel(idx, id)">
-                            {{ item.watch_size }}
-                        </button>
+                    <div class="watch-model-step__item_colors" v-if="watchFrameColors && model.choosen">
+                        <div
+                            :class="['watch-model-step__item_color', { 'choosen': color.choosen }]"
+                            v-for="(color, idx) in watchFrameColors"
+                            :key="idx"
+                            @click="configuratorStore.chooseFrameColor(color.color_name)"
+                        >
+                            <div class="watch-model-step__item_color_preview" :style="`background: ${color.color_code};`">
+
+                            </div>
+                        </div>
                     </div>
+                    <transition name="fade">
+                        <primary-btn class="watch-model-step__item_next-btn" :disabled="!configuratorStore.nextStepReady" :active="model.choosen && configuratorStore.nextStepReady" v-if="model.choosen" @click="$router.push({query:{step: configuratorStore.nextStepQuery}})">
+                            Далее {{ configuratorStore.currentStepNum+1 + '/' + configuratorStore.stepsAmount }}
+                        </primary-btn>
+                    </transition>
                 </div>
             </div>
             <configurator-frame-colors />
@@ -37,20 +59,22 @@ consiguratorStore.$subscribe((mutation, state) => {
 </template>
 
 <style lang="scss">
-.configurator__watch-model-step {
+.watch-model-step {
     width: 100%;
-    margin-top: 44px;
+    margin-top: 20px;
 }
-.configurator__watch-model-step_inner {
+.watch-model-step__inner {
     width: 100%;
     display: flex;
     align-items: stretch;
     justify-content: space-between;
 }
-.configurator__watch-model-step_item {
+.watch-model-step__item {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
+    align-content: flex-start;
     flex-basis: calc(25% - 30px);
     padding: 52px;
     border-radius: 56px;
@@ -65,70 +89,193 @@ consiguratorStore.$subscribe((mutation, state) => {
         border-color: $secondary-color;
         background: #fff;
     }
-}
-.configurator__watch-model-step_item_image {
-    pointer-events: none;
-}
-.configurator__watch-model-step_item_title {
-    text-align: center;
-    font-size: 16px;
-    font-weight: 300;
-    line-height: 24px;
-    margin-top: 30px;
-}
-.configurator__watch-model-step_item_title_part {
-    display: block;
-}
-.configurator__watch-model-step_item_sizes {
-    width: 100%;
-    max-width: 180px;
-    display: flex;
-    justify-content: center;
-    margin-top: 14px;
-    &_item {
+    &_image {
+        pointer-events: none;
+        min-height: 120px;
+    }
+    &_info {
+        margin-top: 30px;
+        width: 100%;
         display: flex;
+        flex-direction: column;
         align-items: center;
+    }
+    &_title {
+        text-align: center;
+        font-size: 16px;
+        font-weight: 300;
+        line-height: 24px;
+    }
+    &_title_part {
+        display: block;
+    }
+    &_sizes {
+        width: 100%;
+        max-width: 180px;
+        display: flex;
         justify-content: center;
-        flex: 1 1 auto;
-        max-width: 85px;
-        padding: 12px 20px;
-        margin-right: 10px;
-        border-radius: 50px;
-        background: #E9E9E9;
-        border: 1px solid transparent;
-        cursor: pointer;
-        transition: 0.2s ease;
-        &:last-child {
-            margin-right: 0;
+        margin-top: 14px;
+        &_item {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex: 1 1 auto;
+            max-width: 85px;
+            padding: 12px 20px;
+            margin-right: 10px;
+            border-radius: 50px;
+            background: #E9E9E9;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: 0.2s ease;
+            &:last-child {
+                margin-right: 0;
+            }
+            &:hover {
+                border-color: #b3b3b3;
+            }
+            &.choosen {
+                border-color: $secondary-color;
+                background: #fff;
+            }
         }
-        &:hover {
-            border-color: #b3b3b3;
-        }
-        &.choosen {
-            border-color: $secondary-color;
-            background: #fff;
-        }
+    }
+    &_colors {
+            width: 100%;
+            display: none;
+    }
+    &_color {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 46px;
+            min-height: 46px;
+            border-radius: 50%;
+            background: #F5F5F5;
+            border: 1px solid transparent;
+            margin-right: 10px;
+            padding: 12px;
+            transition: 0.2s ease;
+            &:last-child {
+                margin-right: 0;
+            }
+            &.choosen {
+                border-color: $secondary-color;
+            }
+            &_preview {
+                width: 100%;
+                height: 100%;
+                border-radius: 50%;
+                background: red;
+            }
+    }
+    &_next-btn {
+        position: absolute;
+        bottom: -16px;
+        left: 50%;
+        transform: translate(-50%, 100%);
+        width: 60%;
+        max-width: 160px;
+        display: none;
     }
 }
 
 @media (max-width: 1400px) {
-    .configurator__watch-model-step_item {
+    .watch-model-step__item {
         padding: 30px;
     }
 }
 @media (max-width: 1300px) {
-    .configurator__watch-model-step_item {
+    .watch-model-step__item {
         padding: 30px;
-        width: calc(25% - 20px);
+        flex-basis: calc(25% - 20px);
         &_image {
             max-width: 120px;
         }
         border-radius: 42px;
     }
-    .configurator__watch-model-step_item_sizes {
+    .watch-model-step__item_sizes {
         &_item {
             font-size: 14px;
             line-height: 18px;
+        }
+    }
+}
+@media (max-width: 1100px) {
+    .watch-model-step {
+        margin-top: 0;
+    }
+    .watch-model-step__inner {
+        flex-wrap: wrap;
+        max-width: 800px;
+        margin: 0 auto;
+    }
+    .watch-model-step__item {
+        flex-direction: row;
+        flex-wrap: wrap;
+        flex-basis: calc(50% - 20px);
+        &:nth-child(n+3) {
+            margin-top: 30px;
+        }
+        &_image {
+            flex-basis: 30%;
+        }
+        &_info {
+            margin: 0 0 0 12px;
+            flex-basis: 55%;
+        }
+        &_colors {
+            display: flex;
+            margin-top: 10px;
+        }
+        &_sizes_item {
+            padding: 10px 16px;
+            max-width: 80px;
+        }
+    }
+}
+@media (max-width: 850px) {
+    .watch-model-step__item {
+        flex-basis: calc(50% - 8px);
+        padding: 20px 27px 20px 27px;
+        &:nth-child(n+3) {
+            margin-top: 16px;
+        }
+        &_image {
+            max-width: 110px;
+        }
+    }
+}
+@media (max-width: 750px) {
+    .watch-model-step__item {
+        justify-content: center;
+    }
+    .watch-model-step__item_info {
+        flex-basis: 100%;
+    }
+}
+@media (max-width: 650px) {
+    .watch-model-step__inner {
+        max-width: 500px;
+    }
+    .watch-model-step__item_info {
+        flex-basis: 55%;
+        max-width: 220px;
+    }
+    .watch-model-step__item {
+        flex-basis: 100%;
+        justify-content: space-between;
+        &:nth-child(n+2) {
+            margin-top: 16px;
+        }
+        &_info {
+            width: fit-content;
+        }
+        &.choosen {
+            margin-bottom: 83px;
+        }
+        &_next-btn {
+            display: block;
         }
     }
 }

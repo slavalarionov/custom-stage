@@ -32,4 +32,9 @@ const props = defineProps<{navItems: navItems}>()
         }
     }
 }
+@media (max-width: 1100px) {
+    .nav__list_item {
+        margin-right: 20px;
+    }
+}
 </style>

@@ -14,35 +14,8 @@ const selectedWatchModel: ComputedRef<singleWatchModelType | null> = computed(()
 const watchModels: ComputedRef<watchModelsType | null> = computed(() => {
     return configuratorStore.watchModels
 })
-const selectedStrapModel = computed(() => {
-    return configuratorStore.selectedStrapModel
-})
 const currentStepNum = computed(() => {
     return configuratorStore.currentStepNum
-})
-const route = useRoute()
-const getCurrentStep = () => {
-    for (let item in configuratorStepsArr.value) {
-        const parent = configuratorStepsArr.value
-        if (parent[item as keyof typeof parent].queryParam === route.query.step) {
-            configuratorStore.currentStepNum = parent[item as keyof typeof parent].id
-            return
-        }
-        else if (parent[item as keyof typeof parent].queryParam === '' && route.query.step === undefined) {
-            configuratorStore.currentStepNum = 1
-            return
-        }
-    }
-}
-if (!configuratorStore.selectedWatchModel) {
-    Promise.allSettled([
-        configuratorStore.getWatchModels(),
-        configuratorStore.getAdditionalOption()]
-    )
-}
-getCurrentStep()
-watch(() => route.query, () => {
-    getCurrentStep()
 })
 </script>
 
@@ -53,7 +26,7 @@ watch(() => route.query, () => {
                 Создай уникальный ремешок
                 для своих Apple Watch
             </h2>
-            <transition name="fade">
+            <transition name="fade-up">
                 <div class="configurator__content" v-if="watchModels">
                     <configurator-steps-progress
                         :steps="configuratorStepsArr" />
@@ -77,5 +50,33 @@ watch(() => route.query, () => {
     font-weight: 300;
     font-size: 48px;
     color: #333;
+}
+@media (max-width: 1500px) {
+    .configurator__title {
+        font-size: 40px;
+        max-width: 550px;
+    }
+}
+@media (max-width: 1200px) {
+    .configurator__title {
+        font-size: 32px;
+        max-width: 450px;
+    }
+}
+@media (max-width: 750px) {
+    .configurator__section {
+        position: relative;
+        padding-top: 105px;
+    }
+    .configurator__title {
+        font-size: 28px;
+        max-width: 400px;
+    }
+}
+@media (max-width: 700px) {
+    .configurator__title {
+        font-size: 24px;
+        max-width: 350px;
+    }
 }
 </style>

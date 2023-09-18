@@ -9,40 +9,48 @@ const title = computed(() => {
 const description = computed(() => {
     return configuratorStore.additionalOption?.data.attributes.description
 })
+const finalViewImage = computed(() => {
+    return configuratorStore.selectedStrapModel?.attributes.watch_strap.final_view
+})
+/* configuratorStore.$subscribe((mutation, state) => {
+    state.steps.caption.
+}) */
 </script>
         
 <template>
-    <div class="configurator__caption">
-        <div class="configurator__caption_column configurator__caption_preview">
-
+    <div class="caption-step">
+        <div class="caption-step__column caption-step__preview-column">
+            <div class="caption-step__preview">
+                <img :src="$config.public.API_BASE_URL + finalViewImage?.data?.attributes.url" alt="" class="caption-step__preview_img">
+            </div>
         </div>
-        <div class="configurator__caption_column configurator__caption_additional">
-            <h3 class="configurator__caption_title">{{ title }}</h3>
-            <p class="configurator__caption_sub-title">
+        <div class="caption-step__column caption-step__additional">
+            <h3 class="caption-step__title">{{ title }}</h3>
+            <p class="caption-step__sub-title">
                 {{ description }}
             </p>
-            <div class="configurator__caption_options">
-                <div :class="['configurator__caption_option', { 'choosen': option.choosen }]" v-for="(option, idx) in additionalOptions" :key="idx" @click="option.choosen = !option.choosen">
-                    <h4 class="configurator__caption_option_name">{{ option.option_title }}</h4>
-                    <div class="configurator__caption_option_body">
+            <div class="caption-step__options">
+                <div :class="['caption-step__option', { 'choosen': option.choosen }]" v-for="(option, idx) in additionalOptions" :key="idx" @click="option.choosen = !option.choosen">
+                    <h4 class="caption-step__option_name">{{ option.option_title }}</h4>
+                    <div class="caption-step__option_body">
                         <switcher-btn
-                            class="configurator__caption_option_switcher"
+                            class="caption-step__option_switcher"
                             v-model="option.choosen">
                         </switcher-btn>
-                        <div class="configurator__caption_option_price">+ {{ option.option_price }}₽</div>
+                        <div class="caption-step__option_price">+ {{ option.option_price }}₽</div>
                     </div>
                 </div>
             </div>
-            <div class="configurator__caption_total">
-                <p class="configurator__caption_total_price"></p>
-                <primary-btn class="configurator__caption_total_pay-btn" :active="true">
+            <div class="caption-step__total">
+                <p class="caption-step__total_price"></p>
+                <primary-btn class="caption-step__total_pay-btn" :active="true">
                     Оплатить заказ
                 </primary-btn>
-                <div class="configurator__caption_pay-description">
-                    <p class="configurator__caption_pay-description_ready-date">
+                <div class="caption-step__pay-description">
+                    <p class="caption-step__pay-description_ready-date">
                         Примерная дата готовности 15 сентября.
                     </p>
-                    <p class="configurator__caption_pay-description_text">
+                    <p class="caption-step__pay-description_text">
                         Перед отправкой мы пришлём Вам подробный видеообзор вашего ремешка.
                     </p>
                 </div>
@@ -53,35 +61,45 @@ const description = computed(() => {
 
 
 <style lang="scss">
-.configurator__caption {
+.caption-step {
+    position: relative;
     width: 100%;
     display: flex;
-    align-items: flex-start;
+    flex-wrap: wrap;
     margin-top: 50px;
 }
-.configurator__caption_preview {
-    flex-basis: 60%;
+.caption-step__preview-column {
+    position: relative;
+    width: 55%;
     max-width: 800px;
 }
-.configurator__caption_additional {
-    flex-basis: 40%;
+.caption-step__preview {
+    position: sticky;
+    top: 20px;
+    left: 0;
+    background: #f5f5f5;
+    min-height: 750px;
+    margin-right: 40px;
+}
+.caption-step__additional {
+    width: 40%;
     max-width: 560px;
 }
-.configurator__caption_title {
+.caption-step__title {
     color: #333;
     font-size: 36px;
     font-weight: 300;
     line-height: 1.4em;
 }
-.configurator__caption_sub-title {
+.caption-step__sub-title {
     font-weight: 300;
     line-height: 1.5em;
     margin-top: 12px;
 }
-.configurator__caption_options {
+.caption-step__options {
     margin-top: 66px;
 }
-.configurator__caption_option {
+.caption-step__option {
     width: 100%;
     margin-top: 30px;
     padding: 40px;
@@ -98,6 +116,7 @@ const description = computed(() => {
     }
     &_name {
         font-size: 24px;
+        line-height: normal;
         font-weight: 300;
     }
     &_body {
@@ -109,30 +128,86 @@ const description = computed(() => {
     }
     &_switcher {}
     &_price {
-        font-size: 1.5em;
+        font-size: 24px;
+        line-height: normal;
         font-weight: 300;
     }
 }
-.configurator__caption_total {
+.caption-step__total {
     margin-top: 85px;
 }
-.configurator__caption_total_price {
+.caption-step__total_price {
     margin-left: auto;
     font-size: 28px;
     line-height: 1.3em;
     font-weight: 300;
 }
-.configurator__caption_total_pay-btn {
+.caption-step__total_pay-btn {
     margin-top: 32px;
 
 }
-.configurator__caption_pay-description {
+.caption-step__pay-description {
     margin-top: 18px;
     font-weight: 300;
     text-align: center;
 }
-.configurator__caption_pay-description_ready-date {}
-.configurator__caption_pay-description_text {
+.caption-step__pay-description_ready-date {}
+.caption-step__pay-description_text {
     margin-top: 4px;
+}
+@media (max-width: 1400px) {
+    .caption-step__option {
+        &_name {
+            font-size: 22px;
+        }
+    }
+}
+@media (max-width: 1200px) {
+    .caption-step__option {
+        padding: 35px;
+        border-radius: 45px;
+    }
+}
+@media (max-width: 1100px) {
+    .caption-step {
+        justify-content: center;
+    }
+    .caption-step__additional {
+        flex-basis: 100%;
+        max-width: 700px;
+        margin-top: 48px;
+    }
+    .caption-step__preview-column {
+        flex-basis: 100%;
+        max-width: 700px;
+    }
+    .caption-step__preview {
+        min-height: auto;
+        width: 100%;
+    }
+    .caption-step__option {
+        &_name,
+        &_price {
+            font-size: 20px;
+        }
+    }
+}
+@media (max-width: 750px) {
+    .caption-step__option {
+        padding: 30px;
+        border-radius: 35px;
+        &_name {
+            font-size: 18px;
+        }
+    }
+}
+@media (max-width: 550px) {
+    .caption-step__option {
+        padding: 20px;
+        border-radius: 28px;
+        &_name {
+            font-size: 18px;
+        }
+    }
 }
 </style>

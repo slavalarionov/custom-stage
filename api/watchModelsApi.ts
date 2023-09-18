@@ -83,6 +83,20 @@ export default async function watchModelsApi() {
                             }
                           }
                         }
+                        view_2 {
+                          data {
+                            attributes {
+                              url
+                            }
+                          }
+                        }
+                        view_3 {
+                          data {
+                            attributes {
+                              url
+                            }
+                          }
+                        }
                       }
                       stitching_colors(
                         pagination: { limit: 100 }
@@ -91,6 +105,20 @@ export default async function watchModelsApi() {
                         color_title
                         color_code
                         view_1 {
+                          data {
+                            attributes {
+                              url
+                            }
+                          }
+                        }
+                        view_2 {
+                          data {
+                            attributes {
+                              url
+                            }
+                          }
+                        }
+                        view_3 {
                           data {
                             attributes {
                               url
@@ -111,6 +139,20 @@ export default async function watchModelsApi() {
                             }
                           }
                         }
+                        view_2 {
+                          data {
+                            attributes {
+                              url
+                            }
+                          }
+                        }
+                        view_3 {
+                          data {
+                            attributes {
+                              url
+                            }
+                          }
+                        }
                       }
                       buckle_colors(
                         pagination: { limit: 100 }
@@ -125,6 +167,20 @@ export default async function watchModelsApi() {
                             }
                           }
                         }
+                        view_2 {
+                          data {
+                            attributes {
+                              url
+                            }
+                          }
+                        }
+                        view_3 {
+                          data {
+                            attributes {
+                              url
+                            }
+                          }
+                        }
                       }
                       adapter_colors(
                         pagination: { limit: 100 }
@@ -133,6 +189,20 @@ export default async function watchModelsApi() {
                         color_title
                         color_code
                         view_1 {
+                          data {
+                            attributes {
+                              url
+                            }
+                          }
+                        }
+                        view_2 {
+                          data {
+                            attributes {
+                              url
+                            }
+                          }
+                        }
+                        view_3 {
                           data {
                             attributes {
                               url
@@ -179,6 +249,13 @@ export default async function watchModelsApi() {
                           }
                         }
                       }
+                      final_view {
+                        data {
+                          attributes {
+                            url
+                          }
+                        }
+                      }
                     }
                   }
                 }
@@ -199,6 +276,7 @@ export default async function watchModelsApi() {
       }
     }    
     `)
+    console.log(response)
     const watchModels = response.data.watchModels.data.map(item => {
       return item.attributes.watch_model
     })
@@ -206,27 +284,27 @@ export default async function watchModelsApi() {
       item.watch_sizes.forEach(size => {
         size.choosen = false
       })
-      item.frame_colors.forEach(color=>{
+      item.frame_colors.forEach(color => {
         color.choosen = false
       })
-      item.watch_straps.data.forEach(strap=>{
+      item.watch_straps.data.forEach(strap => {
         strap.choosen = false
-        strap.attributes.watch_strap.leather_colors.forEach(color=>{
+        strap.attributes.watch_strap.leather_colors.forEach(color => {
           color.choosen = false
         })
-        strap.attributes.watch_strap.stitching_colors.forEach(color=>{
+        strap.attributes.watch_strap.stitching_colors.forEach(color => {
           color.choosen = false
         })
-        strap.attributes.watch_strap.edge_colors.forEach(color=>{
+        strap.attributes.watch_strap.edge_colors.forEach(color => {
           color.choosen = false
         })
-        strap.attributes.watch_strap.buckle_colors.forEach(color=>{
+        strap.attributes.watch_strap.buckle_colors.forEach(color => {
           color.choosen = false
         })
-        strap.attributes.watch_strap.adapter_colors.forEach(color=>{
+        strap.attributes.watch_strap.adapter_colors.forEach(color => {
           color.choosen = false
         })
-        strap.attributes.watch_strap.strap_params.forEach(param=>{
+        strap.attributes.watch_strap.strap_params.forEach(param => {
           param.choosen = false
         })
       })

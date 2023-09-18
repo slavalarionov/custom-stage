@@ -1,6 +1,6 @@
 .fade-enter-active,
 .fade-leave-active {
-    transition: opacity .5s ease;
+    transition: opacity .4s ease;
 }
 .fade-enter-from,
 .fade-leave-to {
@@ -8,12 +8,13 @@
 }
 .fade-static-enter-active,
 .fade-static-leave-active {
-    position: absolute;
-    transition: opacity .5s ease;
+    position: absolute !important;
+    transition: opacity, transform, .4s ease;
 }
 .fade-static-enter-from,
 .fade-static-leave-to {
     opacity: 0;
+    transform: scale(.85);
 }
 .fade-right-enter-active,
 .fade-right-leave-active {
@@ -24,7 +25,9 @@
     opacity: 0;
     transform: translateX(50px);
 }
-.fade-left-enter-active,
+.fade-left-enter-active {
+    transition: opacity, transform, 0.4s ease;
+}
 .fade-left-leave-active {
     transition: opacity, transform, 0.3s ease;
 }
@@ -32,4 +35,33 @@
 .fade-left-leave-to {
     opacity: 0;
     transform: translateX(-50px);
+}
+.fade-up-enter-active,
+.fade-up-leave-active {
+    transition: opacity, transform, 0.5s ease;
+}
+.fade-up-enter-from,
+.fade-up-leave-to {
+    opacity: 0;
+    transform: translateY(-50%);
+}
+.fade-right-static-enter-from,
+.fade-right-static-leave-to {
+    opacity: 0;
+    transform: translateX(20%);
+}
+.fade-right-static-enter-active,
+.fade-right-static-leave-active {
+    position: absolute !important;
+    transition: opacity, transform, .4s ease;
+}
+.fade-left-static-enter-from,
+.fade-left-static-leave-to {
+    opacity: 0;
+    transform: translateX(-20%);
+}
+.fade-left-static-enter-active,
+.fade-left-static-leave-active {
+    position: absolute !important;
+    transition: opacity, transform, .4s ease;
 }

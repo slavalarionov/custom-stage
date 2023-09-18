@@ -16,28 +16,69 @@ const selectedStrapModel = computed(() => {
 const currentStepNum = computed(() => {
     return configuratorStore.currentStepNum
 })
+configuratorStore.$subscribe((mutation, state) => {
+    state.steps.strap.isChoosen = configuratorStore.selectedStrapModel? true : false
+    state.steps.strap.strapName = configuratorStore.selectedStrapModel?.attributes.watch_strap.strap_title || null
+    state.steps.strap.strapPrice = configuratorStore.selectedStrapModel?.attributes.watch_strap.price || null
+})
+watch(currentStepNum, (curr, prev) => {
+    animationArr.value.forEach((item, idx, arr)=>{
+        if(item.id === curr) {
+            if(prev > curr) {
+                item.name = 'fade-left-static'
+                if(arr[idx+1]) {
+                    arr[idx+1].name = 'fade-right-static'
+                }
+            }
+            else {
+                item.name = 'fade-right-static'
+                if(arr[idx-1]) {
+                    arr[idx-1].name = 'fade-left-static'
+                }
+            }
+        }
+    })
+})
+const animationArr = ref([
+    {
+        id: 1,
+        name: 'fade-left-static'
+    },
+    {
+        id: 2,
+        name: 'fade-left-static'
+    },
+    {
+        id: 3,
+        name: 'fade-left-static'
+    },
+    {
+        id: 4,
+        name: 'fade-left-static'
+    },
+])
 </script>
 
 <template>
     <div class="configurator-steps">
-        <transition name="fade-static">
+        <transition :name="animationArr[0].name">
             <watch-model-step
                 class="configurator__steps_section"
                 :watch-models="watchModels" />
         </transition>
-        <transition name="fade-static">
+        <transition :name="animationArr[1].name">
             <strap-model-step
                 class="configurator__steps_section"
                 :watch-straps="selectedWatchModel ? selectedWatchModel.watch_straps : null"
                 v-if="currentStepNum === 2" />
         </transition>
-        <transition name="fade-static">
+        <transition :name="animationArr[2].name">
             <strap-design-step class="configurator__steps_section"
                 :selected-watch-model="selectedWatchModel"
                 :selected-strap-model="selectedStrapModel"
                 v-if="currentStepNum === 3 && selectedWatchModel && selectedStrapModel" />
         </transition>
-        <transition name="fade-static">
+        <transition :name="animationArr[3].name">
             <strap-caption-step class="configurator__steps_section"
                 :selected-watch-model="selectedWatchModel"
                 :selected-strap-model="selectedStrapModel"
@@ -49,9 +90,11 @@ const currentStepNum = computed(() => {
 <style lang="scss">
 .configurator-steps {
     position: relative;
-    min-height: 440px;
-    &_section {
-        overflow-x: hidden;
+    min-height: 480px;
+}
+@media (max-width: 1100px) {
+    .configurator-steps {
+        min-height: 400px;
     }
 }
 </style>

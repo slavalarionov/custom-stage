@@ -22,9 +22,9 @@ type configuratorSteps = {
         isChoosen: boolean | null
         leatherColor: string | null
         stitchingColor: string | null
-        borderColor: string | null
+        edgeColor: string | null
         buckleColor: string | null
-        apterColor: string | null
+        adapterColor: string | null
         price: number | null
     },
     caption: {
