@@ -1,5 +1,4 @@
 import watchModelsApi from '@/api/watchModelsApi'
-import additionalOptionApi from '@/api/additionalOptionApi'
 import additionalOptionType from '@/types/additionalOption'
 import watchModelsType, { additionalOptionsType, singleWatchModelType } from 'types/watchModels'
 import watchModelSizesType from 'types/watchModelSizes'
@@ -37,6 +36,10 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
                     isChoosen: false,
                     modelName: null,
                     modelSize: null,
+                    color: {
+                        name: '',
+                        code: ''
+                    }
                 },
                 strap: {
                     id: 2,
@@ -72,18 +75,13 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
     actions: {
         async getWatchModels(): Promise<watchModelsType | null> {
             if (this.watchModels === null) {
-                console.log(1)
                 const data = await watchModelsApi()
-                // console.log(data)
-                this.watchModels = data ? data : []
+                this.watchModels = data?.watchModels ? data.watchModels : []
+                this.additionalOption = data?.additionalOption? data.additionalOption : null
                 this.isLoading = false
-                return data ? data : null
+                return data?.watchModels ? data.watchModels : null
             }
             return null
-        },
-        async getAdditionalOption(): Promise<void> {
-            const data = await additionalOptionApi()
-            this.additionalOption = data || null
         },
         chooseWatchModel(modelId: number, sizeId: number = 0): void {
             if (this.watchModels) {
@@ -94,6 +92,7 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
                     if (id === modelId) {
                         item.choosen = true
                         item.watch_sizes[sizeId].choosen = true
+                        this.steps.model.modelSize = item.watch_sizes[sizeId].watch_size
                         this.steps.model.modelName = item.model_name
                         if(item.frame_colors.length === 1) {
                             item.frame_colors[0].choosen = true
@@ -124,6 +123,12 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
                     this.chooseFrameColor()
                 }
                 if (this.currentStepNum > 2) this.updateSelectedStrap()
+                if (this.currentStepNum > 3 && this.selectedStrapModel)  {
+                    const selected = this.selectedStrapModel.attributes.watch_strap.leather_colors.find(color => color.choosen)
+                    if(!selected) {
+                        this.selectedStrapModel.attributes.watch_strap.leather_colors[0].choosen = true
+                    }
+                }
             }
         },
         updateWatchModelSize(option: string): void {
@@ -160,6 +165,8 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
                 this.selectedWatchModel?.frame_colors.forEach(color => {
                     if (color.color_name === name) {
                         color.choosen = true
+                        this.steps.model.color.name = color.color_name || ''
+                        this.steps.model.color.code = color.color_name || ''
                     }
                     else color.choosen = false
                 })
@@ -238,6 +245,7 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
                 for (let model of this.watchModels) {
                     if (model.choosen) {
                         this.steps.model.isChoosen = model.frame_colors.find(color => color.choosen) ? true : false
+                        this.steps.model.modelName = model.model_name
                         return model
                     }
                 }
@@ -255,7 +263,9 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
         },
         selectedWatchModelSize(): watchModelSizesType[0] | null {
             if (this.selectedWatchModelAllSizes) {
-                return this.selectedWatchModelAllSizes.find(size => size.choosen) || null
+                const size = this.selectedWatchModelAllSizes.find(size => size.choosen) || null
+                this.steps.model.modelSize = size?.watch_size || ''
+                return size
             }
             return null
         },
@@ -267,7 +277,10 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
         },
         selectedFrameColor(): frameColorsType[0] | null {
             if (this.selectedWatchModel) {
-                return this.selectedWatchModel.frame_colors.find(color => color.choosen) || null
+                const color = this.selectedWatchModel.frame_colors.find(color => color.choosen) || null
+                this.steps.model.color.name = color?.color_name || ''
+                this.steps.model.color.code = color?.color_code || ''
+                return color
             }
             return null
         },

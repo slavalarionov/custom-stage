@@ -43,6 +43,30 @@ const selectedFrameColor = computed(() => {
     }
     return null
 })
+const selectedEdgeColor = computed(() => {
+    if (configuratorStore.selectedEdgeColor) {
+        return configuratorStore.selectedEdgeColor
+    }
+    return null
+})
+const selectedStitchingColor = computed(() => {
+    if (configuratorStore.selectedStitchingColor) {
+        return configuratorStore.selectedStitchingColor
+    }
+    return null
+})
+const selectedBuckleColor = computed(() => {
+    if (configuratorStore.selectedBuckleColor) {
+        return configuratorStore.selectedBuckleColor
+    }
+    return null
+})
+const selectedAdapterColor = computed(() => {
+    if (configuratorStore.selectedAdapterColor) {
+        return configuratorStore.selectedAdapterColor
+    }
+    return null
+})
 const selectedModelSize = computed(() => {
     if (configuratorStore.selectedWatchModelSize) {
         return configuratorStore.selectedWatchModelSize
@@ -158,7 +182,7 @@ const strapParamsArr = computed(() => {
             value: configuratorStore.selectedStitchingColor?.color_title,
             options: stitchingColors.value,
             changeFunc: configuratorStore.chooseStitchingColor,
-            visible: Boolean(selectedModelSize.value && selectedModelSizes.value && props.currentStepNum > 3),
+            visible: Boolean(selectedStitchingColor.value && stitchingColors.value && props.currentStepNum > 3),
             preview: configuratorStore.selectedStitchingColor?.color_code,
             label: 'Цвет пряжки'
         },
@@ -167,7 +191,7 @@ const strapParamsArr = computed(() => {
             value: configuratorStore.selectedEdgeColor?.color_title,
             options: edgeColors.value,
             changeFunc: configuratorStore.chooseEdgeColor,
-            visible: Boolean(selectedFrameColor.value && selectedModelFrameColors.value && props.currentStepNum > 3),
+            visible: Boolean(selectedEdgeColor.value && edgeColors.value && props.currentStepNum > 3),
             preview: configuratorStore.selectedEdgeColor?.color_code,
             label: 'Цвет пряжки'
         },
@@ -176,7 +200,7 @@ const strapParamsArr = computed(() => {
             value: configuratorStore.selectedBuckleColor?.color_title,
             options: buckleColors.value,
             changeFunc: configuratorStore.chooseBuckleColor,
-            visible: Boolean(selectedModelStraps.value && selectedStrapModel.value && props.currentStepNum > 3),
+            visible: Boolean(selectedBuckleColor.value && buckleColors.value && props.currentStepNum > 3),
             preview: configuratorStore.selectedBuckleColor?.color_code,
             label: 'Цвет пряжки'
         },
@@ -185,7 +209,7 @@ const strapParamsArr = computed(() => {
             value: configuratorStore.selectedAdapterColor?.color_title,
             options: adapterColors.value,
             changeFunc: configuratorStore.chooseAdapterColor,
-            visible: Boolean(selectedModelStraps.value && selectedStrapModel.value && props.currentStepNum > 3),
+            visible: Boolean(selectedAdapterColor.value && adapterColors.value && props.currentStepNum > 3),
             preview: configuratorStore.selectedAdapterColor?.color_code,
             label: 'Цвет пряжки'
         },
@@ -218,7 +242,6 @@ const paramsInners = computed(() => {
                 </div>
             </transition-group>
         </div>
-        <!-- </transition-group> -->
     </div>
 </template>
 

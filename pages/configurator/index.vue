@@ -48,8 +48,7 @@ onMounted(() => {
         router.push({ query: { step: configuratorStore.steps.model.queryParam } })
         configuratorStore.isLoading = true
         Promise.allSettled([
-            configuratorStore.getWatchModels(),
-            configuratorStore.getAdditionalOption()]
+            configuratorStore.getWatchModels()]
         )
     }
 })

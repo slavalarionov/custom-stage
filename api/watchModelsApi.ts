@@ -3,6 +3,7 @@ import watchModelSizesType from 'types/watchModelSizes';
 import frameColorsType from 'types/frameColors';
 import watchAngles from 'types/watchAngles';
 import { additionalOptionsType } from '@/types/watchModels'
+import additionalOptionType from '@/types/additionalOption'
 interface watchModels {
   data: {
     attributes: {
@@ -30,6 +31,7 @@ interface watchModels {
 interface response {
   data: {
     watchModels: watchModels
+    additionalOption: additionalOptionType
   }
 }
 export default async function watchModelsApi() {
@@ -274,9 +276,16 @@ export default async function watchModelsApi() {
           }
         }
       }
+      additionalOption {
+        data {
+          attributes {
+            title
+            description
+          }
+        }
+    }
     }    
     `)
-    console.log(response)
     const watchModels = response.data.watchModels.data.map(item => {
       return item.attributes.watch_model
     })
@@ -310,7 +319,8 @@ export default async function watchModelsApi() {
       })
       item.choosen = false
     })
-    return watchModels
+    const additionalOption = response.data.additionalOption
+    return { watchModels, additionalOption }
   } catch (error) {
     console.log(error)
   }

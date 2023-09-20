@@ -4,6 +4,10 @@ type configuratorSteps = {
         title: string
         queryParam: string
         isChoosen: boolean
+        color: {
+            name: string
+            code: string
+        }
         modelName: string | null
         modelSize: string | null
     }
