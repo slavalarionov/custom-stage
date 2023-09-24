@@ -93,9 +93,12 @@ configuratorStore.$subscribe((mutation, state) => {
         pointer-events: none;
         width: 100%;
         max-width: 120px;
+        min-height: 215px;
+        margin-bottom: 30px;
+        object-fit: cover;
     }
     &_info {
-        margin-top: 30px;
+        margin-top: auto;
         width: 100%;
         display: flex;
         flex-direction: column;
@@ -220,6 +223,7 @@ configuratorStore.$subscribe((mutation, state) => {
         }
         &_image {
             flex-basis: 30%;
+            min-height: auto;
         }
         &_info {
             margin: 0 0 0 12px;
