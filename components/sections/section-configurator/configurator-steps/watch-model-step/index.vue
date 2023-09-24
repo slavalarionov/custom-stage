@@ -91,7 +91,8 @@ configuratorStore.$subscribe((mutation, state) => {
     }
     &_image {
         pointer-events: none;
-        min-height: 120px;
+        width: 100%;
+        max-width: 120px;
     }
     &_info {
         margin-top: 30px;
@@ -271,11 +272,27 @@ configuratorStore.$subscribe((mutation, state) => {
         &_info {
             width: fit-content;
         }
+        &_image {
+            width: 35%;
+        }
         &.choosen {
             margin-bottom: 83px;
         }
         &_next-btn {
             display: block;
+        }
+    }
+}
+@media (max-width: 370px) {
+    .watch-model-step__item {
+        &_title {
+            font-size: 14px;
+            line-height: 20px;
+        }
+        &_sizes_item {
+            font-size: 12px;
+            line-height: 16px;
+            padding: 8px 12px;
         }
     }
 }

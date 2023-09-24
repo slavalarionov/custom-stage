@@ -1,4 +1,7 @@
 <script setup lang="ts">
+useHead({
+  script: [{ src: 'https://widget.cloudpayments.ru/bundles/cloudpayments.js' }],
+});
 const breadcrumbs = [
     {
         path: '/',

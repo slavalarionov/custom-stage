@@ -66,7 +66,7 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
                     title: 'Добавьте надпись на ремешок',
                     queryParam: 'caption',
                     isChoosen: null,
-                    price: null,
+                    additionalOptionsPrice: 0,
                     captionText: null
                 }
             }
@@ -398,6 +398,12 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
                 }
             }
             return false
+        },
+        totalPrice(): number | null {
+            if (this.selectedStrapModel !== null && this.selectedAdditionalOptions) {
+                return this.selectedStrapModel?.attributes.watch_strap.price + this.selectedAdditionalOptions.reduce((acc, item) => acc+item.option_price,0)
+            }
+            return 0
         }
     }
 })

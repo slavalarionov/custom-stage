@@ -37,7 +37,7 @@ type configuratorSteps = {
         queryParam: string
         captionText: string | null
         isChoosen: boolean | null
-        price: number | null
+        additionalOptionsPrice: number | null
     }
 }
 export type {

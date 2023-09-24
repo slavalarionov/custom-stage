@@ -42,7 +42,7 @@ const finalViewImage = computed(() => {
                 </div>
             </div>
             <div class="caption-step__total">
-                <p class="caption-step__total_price"></p>
+                <p class="caption-step__total_price">Итого {{ configuratorStore.totalPrice }}₽</p>
                 <primary-btn class="caption-step__total_pay-btn" :active="true">
                     Оплатить заказ
                 </primary-btn>
@@ -137,14 +137,15 @@ const finalViewImage = computed(() => {
     margin-top: 85px;
 }
 .caption-step__total_price {
+    width: fit-content;
     margin-left: auto;
     font-size: 28px;
     line-height: 1.3em;
-    font-weight: 300;
+    font-weight: 400;
+    color: #333;
 }
 .caption-step__total_pay-btn {
     margin-top: 32px;
-
 }
 .caption-step__pay-description {
     margin-top: 18px;
@@ -199,6 +200,15 @@ const finalViewImage = computed(() => {
         &_name {
             font-size: 18px;
         }
+    }
+    .caption-step__total {
+        margin-top: 68px;
+    }
+    .caption-step__total_pay-btn {
+        margin-top: 24px;
+    }
+    .caption-step__pay-description_text {
+        margin-top: 10px;
     }
 }
 @media (max-width: 550px) {

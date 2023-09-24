@@ -531,6 +531,11 @@ configuratorStore.$subscribe((mutation, state) => {
     }
 }
 @media (max-width: 1100px) {
+    .configurator__design-step_column,
+    .configurator__design-step_left-column {
+        width: 100%;
+        flex: none;
+    }
     .configurator__design-step_strap-title {
         font-size: 28px;
     }
