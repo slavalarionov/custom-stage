@@ -12,7 +12,7 @@ export default defineNuxtConfig({
   ],
   strapi: {
     // Options
-    url: process.env.STRAPI_URL || 'https://slava-larionov-admin.onrender.com/'
+    url: process.env.STRAPI_URL || 'http://localhost:1337'
   },
   components: [
     {
