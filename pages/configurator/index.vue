@@ -1,6 +1,6 @@
 <script setup lang="ts">
 useHead({
-  script: [{ src: 'https://widget.cloudpayments.ru/bundles/cloudpayments.js' }],
+    script: [{ src: 'https://widget.cloudpayments.ru/bundles/cloudpayments.js' }],
 });
 const breadcrumbs = [
     {
@@ -51,7 +51,7 @@ onMounted(() => {
         router.push({ query: { step: configuratorStore.steps.model.queryParam } })
         configuratorStore.isLoading = true
         Promise.allSettled([
-            configuratorStore.getWatchModels()]
+            configuratorStore.getWatchData()]
         )
     }
 })

@@ -92,8 +92,7 @@ configuratorStore.$subscribe((mutation, state) => {
     &_image {
         pointer-events: none;
         width: 100%;
-        max-width: 120px;
-        min-height: 215px;
+        max-width: 140px;
         margin-bottom: 30px;
         object-fit: cover;
     }

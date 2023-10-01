@@ -16,7 +16,8 @@ const props = defineProps<{
             @click="configuratorStore.chooseStrapModel(item.attributes.watch_strap.strap_name)"
             >
                 <div class="strap-step__item_image-inner">
-                    <img rel="prefetch" :src="$config.public.API_BASE_URL + item.attributes.watch_strap.main_image?.data.attributes.url" alt="" class="strap-step__item_image">
+                    <img v-if="!configuratorStore.selectedWatchModel?.model_name.includes('ultra')" rel="prefetch" :src="$config.public.API_BASE_URL + item.attributes.watch_strap.preview_image?.data.attributes.url" alt="" class="strap-step__item_image">
+                    <img v-else rel="prefetch" :src="$config.public.API_BASE_URL + item.attributes.watch_strap.ultra_preview_image?.data.attributes.url" alt="" class="strap-step__item_image">
                 </div>
                 <h4 class="strap-step__item_title"> {{ item.attributes.watch_strap.strap_title }} </h4>
                 <p class="strap-step__item_description">

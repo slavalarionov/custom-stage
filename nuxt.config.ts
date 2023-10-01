@@ -8,11 +8,19 @@ export default defineNuxtConfig({
       }
     ],
     // 'nuxt-vue-select',
+    '@nuxtjs/apollo',
     '@nuxtjs/strapi',
   ],
   strapi: {
     // Options
     url: process.env.STRAPI_URL || 'http://localhost:1337'
+  },
+  apollo: {
+    clients: {
+      default: {
+        httpEndpoint: process.env.STRAPI_URL + '/graphql' || 'http://localhost:1337/graphql'
+      }
+    },
   },
   components: [
     {

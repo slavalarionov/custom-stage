@@ -90,7 +90,14 @@ type singleWatchStrap = {
             strap_description: string
             strap_full_description: string
             price: number
-            main_image: {
+            preview_image: {
+                data: {
+                    attributes: {
+                        url: string
+                    }
+                },
+            }
+            ultra_preview_image: {
                 data: {
                     attributes: {
                         url: string

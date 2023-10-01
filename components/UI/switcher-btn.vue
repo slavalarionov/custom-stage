@@ -6,7 +6,7 @@ const emit = defineEmits(['update:modelValue'])
 </script>
         
 <template>
-    <div :class="['switcher', { 'checked': props.modelValue === true }]" @click="$emit('update:modelValue', !props.modelValue)">
+    <div :class="['switcher', { 'checked': props.modelValue === true }]" @click.stop="$emit('update:modelValue', !props.modelValue)">
         <input type="checkbox" class="switcher__checkbox">
         <button class="switcher__btn"></button>
     </div>

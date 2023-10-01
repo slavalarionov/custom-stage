@@ -60,119 +60,161 @@ configuratorStore.$subscribe((mutation, state) => {
                             <div class="configurator__design-step_preview_constructor_image-group">
                                 <div class="configurator__design-step_preview_constructor_image-inner"
                                     v-for="item in selectedStrapModel.leather_colors">
-                                    <img
-                                        rel="prefetch"
-                                        :src="$config.public.API_BASE_URL + item?.view_1?.data?.attributes.url"
-                                        alt=""
-                                        class="configurator__design-step_preview_constructor_image"
-                                        v-if="item.view_1?.data?.attributes?.url && item.choosen">
+                                    <div v-if="item.view_1?.data?.attributes?.url" class="configurator__design-step_preview_constructor_image-box">
+                                        <transition name="fade">
+                                            <img
+                                                rel="prefetch"
+                                                :src="$config.public.API_BASE_URL + item?.view_1?.data?.attributes.url"
+                                                alt=""
+                                                class="configurator__design-step_preview_constructor_image"
+                                                v-show="item.choosen" />
+                                        </transition>
+                                    </div>
                                 </div>
                             </div>
                             <div class="configurator__design-step_preview_constructor_image-group">
                                 <div class="configurator__design-step_preview_constructor_image-inner"
                                     v-for="item in selectedStrapModel.stitching_colors">
-                                    <img
-                                        rel="prefetch"
-                                        :src="$config.public.API_BASE_URL + item?.view_1?.data?.attributes.url"
-                                        alt=""
-                                        class="configurator__design-step_preview_constructor_image"
-                                        v-if="item.view_1?.data?.attributes?.url && item.choosen">
+                                    <div v-if="item.view_1?.data?.attributes?.url" class="configurator__design_preview_constructor_image-box">
+                                        <transition name="fade">
+                                            <img
+                                                rel="prefetch"
+                                                :src="$config.public.API_BASE_URL + item?.view_1?.data?.attributes.url"
+                                                alt=""
+                                                class="configurator__design-step_preview_constructor_image"
+                                                v-show="item.choosen" />
+                                        </transition>
+                                    </div>
                                 </div>
                             </div>
                             <div class="configurator__design-step_preview_constructor_image-group">
                                 <div class="configurator__design-step_preview_constructor_image-inner"
                                     v-for="item in selectedStrapModel.edge_colors">
-                                    <img
-                                        rel="prefetch"
-                                        :src="$config.public.API_BASE_URL + item?.view_1?.data?.attributes.url"
-                                        alt=""
-                                        class="configurator__design-step_preview_constructor_image"
-                                        v-if="item.view_1?.data?.attributes?.url && item.choosen">
+                                    <div v-if="item.view_1?.data?.attributes?.url" class="configurator__design_preview_constructor_image-box">
+                                        <transition name="fade">
+                                            <img
+                                                rel="prefetch"
+                                                :src="$config.public.API_BASE_URL + item?.view_1?.data?.attributes.url"
+                                                alt=""
+                                                class="configurator__design-step_preview_constructor_image"
+                                                v-show="item.choosen" />
+                                        </transition>
+                                    </div>
                                 </div>
                             </div>
                             <div class="configurator__design-step_preview_constructor_image-group">
                                 <div class="configurator__design-step_preview_constructor_image-inner"
                                     v-for="item in selectedStrapModel.buckle_colors">
-                                    <img
-                                        rel="prefetch"
-                                        :src="$config.public.API_BASE_URL + item?.view_1?.data?.attributes.url"
-                                        alt=""
-                                        class="configurator__design-step_preview_constructor_image"
-                                        v-if="item.view_1?.data?.attributes?.url && item.choosen">
+                                    <div v-if="item.view_1?.data?.attributes?.url" class="configurator__design_preview_constructor_image-box">
+                                        <transition name="fade">
+                                            <img
+                                                rel="prefetch"
+                                                :src="$config.public.API_BASE_URL + item?.view_1?.data?.attributes.url"
+                                                alt=""
+                                                class="configurator__design-step_preview_constructor_image"
+                                                v-show="item.choosen" />
+                                        </transition>
+                                    </div>
                                 </div>
                             </div>
                             <div class="configurator__design-step_preview_constructor_image-group">
                                 <div class="configurator__design-step_preview_constructor_image-inner"
                                     v-for="item in selectedStrapModel.adapter_colors">
-                                    <img
-                                        rel="prefetch"
-                                        :src="$config.public.API_BASE_URL + item?.view_1?.data?.attributes.url"
-                                        alt=""
-                                        class="configurator__design-step_preview_constructor_image"
-                                        v-if="item.view_1?.data?.attributes?.url && item.choosen" />
+                                    <div v-if="item.view_1?.data?.attributes?.url" class="configurator__design_preview_constructor_image-box">
+                                        <transition name="fade">
+                                            <img
+                                                rel="prefetch"
+                                                :src="$config.public.API_BASE_URL + item?.view_1?.data?.attributes.url"
+                                                alt=""
+                                                class="configurator__design-step_preview_constructor_image"
+                                                v-show="item.choosen" />
+                                        </transition>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                         <div class="configurator__design-step_preview_img-inner configurator__design-step_preview_view-2">
-                            <img
-                                rel="prefetch"
-                                class="configurator__design-step_preview_img"
-                                :src="$config.public.API_BASE_URL + selectedStrapModel.view_2?.main_image?.data?.attributes.url"
-                                alt=""
-                                v-if="selectedStrapModel.view_2?.main_image">
+                            <transition name="fade">
+                                <img
+                                    rel="prefetch"
+                                    class="configurator__design-step_preview_img"
+                                    :src="$config.public.API_BASE_URL + selectedStrapModel.view_2?.main_image?.data?.attributes.url"
+                                    alt=""
+                                    v-if="selectedStrapModel.view_2?.main_image">
+                            </transition>
                             <div class="configurator__design-step_preview_constructor_image-group">
                                 <div class="configurator__design-step_preview_constructor_image-inner"
                                     v-for="item in selectedStrapModel.leather_colors">
-                                    <img
-                                        rel="prefetch"
-                                        :src="$config.public.API_BASE_URL + item?.view_2?.data?.attributes.url"
-                                        alt=""
-                                        class="configurator__design-step_preview_constructor_image"
-                                        v-if="item.view_2?.data?.attributes?.url && item.choosen">
+                                    <div v-if="item.view_2?.data?.attributes?.url" class="configurator__design_preview_constructor_image-box">
+                                        <transition name="fade">
+                                            <img
+                                                rel="prefetch"
+                                                :src="$config.public.API_BASE_URL + item?.view_2?.data?.attributes.url"
+                                                alt=""
+                                                class="configurator__design-step_preview_constructor_image"
+                                                v-show="item.choosen" />
+                                        </transition>
+                                    </div>
                                 </div>
                             </div>
                             <div class="configurator__design-step_preview_constructor_image-group">
                                 <div class="configurator__design-step_preview_constructor_image-inner"
                                     v-for="item in selectedStrapModel.stitching_colors">
-                                    <img
-                                        rel="prefetch"
-                                        :src="$config.public.API_BASE_URL + item?.view_2?.data?.attributes.url"
-                                        alt=""
-                                        class="configurator__design-step_preview_constructor_image"
-                                        v-if="item.view_2?.data?.attributes?.url && item.choosen">
+                                    <div v-if="item.view_2?.data?.attributes?.url" class="configurator__design_preview_constructor_image-box">
+                                        <transition name="fade">
+                                            <img
+                                                rel="prefetch"
+                                                :src="$config.public.API_BASE_URL + item?.view_2?.data?.attributes.url"
+                                                alt=""
+                                                class="configurator__design-step_preview_constructor_image"
+                                                v-show="item.choosen" />
+                                        </transition>
+                                    </div>
                                 </div>
                             </div>
                             <div class="configurator__design-step_preview_constructor_image-group">
                                 <div class="configurator__design-step_preview_constructor_image-inner"
                                     v-for="item in selectedStrapModel.edge_colors">
-                                    <img
-                                        rel="prefetch"
-                                        :src="$config.public.API_BASE_URL + item?.view_2?.data?.attributes.url"
-                                        alt=""
-                                        class="configurator__design-step_preview_constructor_image"
-                                        v-if="item.view_2?.data?.attributes?.url && item.choosen">
+                                    <div v-if="item.view_2?.data?.attributes?.url" class="configurator__design_preview_constructor_image-box">
+                                        <transition name="fade">
+                                            <img
+                                                rel="prefetch"
+                                                :src="$config.public.API_BASE_URL + item?.view_2?.data?.attributes.url"
+                                                alt=""
+                                                class="configurator__design-step_preview_constructor_image"
+                                                v-show="item.choosen" />
+                                        </transition>
+                                    </div>
                                 </div>
                             </div>
                             <div class="configurator__design-step_preview_constructor_image-group">
                                 <div class="configurator__design-step_preview_constructor_image-inner"
                                     v-for="item in selectedStrapModel.buckle_colors">
-                                    <img
-                                        rel="prefetch"
-                                        :src="$config.public.API_BASE_URL + item?.view_2?.data?.attributes.url"
-                                        alt=""
-                                        class="configurator__design-step_preview_constructor_image"
-                                        v-if="item.view_2?.data?.attributes?.url && item.choosen">
+                                    <div v-if="item.view_2?.data?.attributes?.url" class="configurator__design_preview_constructor_image-box">
+                                        <transition name="fade">
+                                            <img
+                                                rel="prefetch"
+                                                :src="$config.public.API_BASE_URL + item?.view_2?.data?.attributes.url"
+                                                alt=""
+                                                class="configurator__design-step_preview_constructor_image"
+                                                v-show="item.choosen" />
+                                        </transition>
+                                    </div>
                                 </div>
                             </div>
                             <div class="configurator__design-step_preview_constructor_image-group">
                                 <div class="configurator__design-step_preview_constructor_image-inner"
                                     v-for="item in selectedStrapModel.adapter_colors">
-                                    <img
-                                        rel="prefetch"
-                                        :src="$config.public.API_BASE_URL + item?.view_2?.data?.attributes.url"
-                                        alt=""
-                                        class="configurator__design-step_preview_constructor_image"
-                                        v-if="item.view_2?.data?.attributes?.url && item.choosen" />
+                                    <div v-if="item.view_2?.data?.attributes?.url" class="configurator__design_preview_constructor_image-box">
+                                        <transition name="fade">
+                                            <img
+                                                rel="prefetch"
+                                                :src="$config.public.API_BASE_URL + item?.view_2?.data?.attributes.url"
+                                                alt=""
+                                                class="configurator__design-step_preview_constructor_image"
+                                                v-show="item.choosen" />
+                                        </transition>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -186,56 +228,76 @@ configuratorStore.$subscribe((mutation, state) => {
                             <div class="configurator__design-step_preview_constructor_image-group">
                                 <div class="configurator__design-step_preview_constructor_image-inner"
                                     v-for="item in selectedStrapModel.leather_colors">
-                                    <img
-                                        rel="prefetch"
-                                        :src="$config.public.API_BASE_URL + item?.view_3?.data?.attributes.url"
-                                        alt=""
-                                        class="configurator__design-step_preview_constructor_image"
-                                        v-if="item.view_3?.data?.attributes?.url && item.choosen">
+                                    <div v-if="item.view_3?.data?.attributes?.url" class="configurator__design_preview_constructor_image-box">
+                                        <transition name="fade">
+                                            <img
+                                                rel="prefetch"
+                                                :src="$config.public.API_BASE_URL + item?.view_3?.data?.attributes.url"
+                                                alt=""
+                                                class="configurator__design-step_preview_constructor_image"
+                                                v-show="item.choosen" />
+                                        </transition>
+                                    </div>
                                 </div>
                             </div>
                             <div class="configurator__design-step_preview_constructor_image-group">
                                 <div class="configurator__design-step_preview_constructor_image-inner"
                                     v-for="item in selectedStrapModel.stitching_colors">
-                                    <img
-                                        rel="prefetch"
-                                        :src="$config.public.API_BASE_URL + item?.view_3?.data?.attributes.url"
-                                        alt=""
-                                        class="configurator__design-step_preview_constructor_image"
-                                        v-if="item.view_3?.data?.attributes?.url && item.choosen">
+                                    <div v-if="item.view_3?.data?.attributes?.url" class="configurator__design_preview_constructor_image-box">
+                                        <transition name="fade">
+                                            <img
+                                                rel="prefetch"
+                                                :src="$config.public.API_BASE_URL + item?.view_3?.data?.attributes.url"
+                                                alt=""
+                                                class="configurator__design-step_preview_constructor_image"
+                                                v-show="item.choosen" />
+                                        </transition>
+                                    </div>
                                 </div>
                             </div>
                             <div class="configurator__design-step_preview_constructor_image-group">
                                 <div class="configurator__design-step_preview_constructor_image-inner"
                                     v-for="item in selectedStrapModel.edge_colors">
-                                    <img
-                                        rel="prefetch"
-                                        :src="$config.public.API_BASE_URL + item?.view_3?.data?.attributes.url"
-                                        alt=""
-                                        class="configurator__design-step_preview_constructor_image"
-                                        v-if="item.view_3?.data?.attributes?.url && item.choosen">
+                                    <div v-if="item.view_3?.data?.attributes?.url" class="configurator__design_preview_constructor_image-box">
+                                        <transition name="fade">
+                                            <img
+                                                rel="prefetch"
+                                                :src="$config.public.API_BASE_URL + item?.view_3?.data?.attributes.url"
+                                                alt=""
+                                                class="configurator__design-step_preview_constructor_image"
+                                                v-show="item.choosen" />
+                                        </transition>
+                                    </div>
                                 </div>
                             </div>
                             <div class="configurator__design-step_preview_constructor_image-group">
                                 <div class="configurator__design-step_preview_constructor_image-inner"
                                     v-for="item in selectedStrapModel.buckle_colors">
-                                    <img
-                                        rel="prefetch"
-                                        :src="$config.public.API_BASE_URL + item?.view_3?.data?.attributes.url"
-                                        alt=""
-                                        class="configurator__design-step_preview_constructor_image"
-                                        v-if="item.view_3?.data?.attributes?.url && item.choosen">
+                                    <div v-if="item.view_3?.data?.attributes?.url" class="configurator__design_preview_constructor_image-box">
+                                        <transition name="fade">
+                                            <img
+                                                rel="prefetch"
+                                                :src="$config.public.API_BASE_URL + item?.view_3?.data?.attributes.url"
+                                                alt=""
+                                                class="configurator__design-step_preview_constructor_image"
+                                                v-show="item.choosen" />
+                                        </transition>
+                                    </div>
                                 </div>
                             </div>
                             <div class="configurator__design-step_preview_constructor_image-group">
                                 <div class="configurator__design-step_preview_constructor_image-inner"
                                     v-for="item in selectedStrapModel.adapter_colors">
-                                    <img
-                                        rel="prefetch"
-                                        :src="$config.public.API_BASE_URL + item?.view_3?.data?.attributes.url"
-                                        alt=""
-                                        class="configurator__design-step_preview_constructor_image"
-                                        v-if="item.view_3?.data?.attributes?.url && item.choosen" />
+                                    <div v-if="item.view_3?.data?.attributes?.url" class="configurator__design_preview_constructor_image-box">
+                                        <transition name="fade">
+                                            <img
+                                                rel="prefetch"
+                                                :src="$config.public.API_BASE_URL + item?.view_3?.data?.attributes.url"
+                                                alt=""
+                                                class="configurator__design-step_preview_constructor_image"
+                                                v-show="item.choosen" />
+                                        </transition>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -395,6 +457,13 @@ configuratorStore.$subscribe((mutation, state) => {
     height: 85%;
     object-fit: contain;
     // display: none;
+    &.fade-enter-active,
+    &.fade-leave-active {
+        transition-duration: 0.1s ease-out;
+    }
+    &.fade-leave-active {
+        transition-delay: 0.2s;
+    }
 }
 .configurator__design-step_preview_view-1 {
     grid-row: 1/3;

@@ -73,15 +73,45 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
         }
     },
     actions: {
-        async getWatchModels(): Promise<watchModelsType | null> {
+        async getWatchData(): Promise<watchModelsType | null> {
             if (this.watchModels === null) {
                 const data = await watchModelsApi()
+                console.log(data)
                 this.watchModels = data?.watchModels ? data.watchModels : []
-                this.additionalOption = data?.additionalOption? data.additionalOption : null
+                this.additionalOption = data?.additionalOption ? data.additionalOption : null
                 this.isLoading = false
                 return data?.watchModels ? data.watchModels : null
             }
             return null
+        },
+        pay() {
+            let widget = new cp.CloudPayments();
+            widget.pay('auth', // или 'charge'
+                { //options
+                    publicId: 'pk_b40386c631341a63812676ab67bb0', //id из личного кабинета
+                    description: `Заказ ремешка ${this.steps.strap.strapName} для модели ${this.steps.model.modelName}`, //назначение
+                    amount: this.totalPrice, //сумма
+                    currency: 'RUB', //валюта
+                    skin: "mini", //дизайн виджета (необязательно)
+                    configuration: {
+                        common: {
+                            // successRedirectUrl: "https://{ваш сайт}/success", // адреса для перенаправления 
+                            // failRedirectUrl: "https://{ваш сайт}/fail"        // при оплате по Tinkoff Pay
+                        }
+                    },
+                },
+                {
+                    onSuccess: function (options) { // success
+                        //действие при успешной оплате
+                    },
+                    onFail: function (reason, options) { // fail
+                        //действие при неуспешной оплате
+                    },
+                    onComplete: function (paymentResult, options) { //Вызывается как только виджет получает от api.cloudpayments ответ с результатом транзакции.
+                        //например вызов вашей аналитики
+                    }
+                }
+            )
         },
         chooseWatchModel(modelId: number, sizeId: number = 0): void {
             if (this.watchModels) {
@@ -93,8 +123,8 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
                         item.choosen = true
                         item.watch_sizes[sizeId].choosen = true
                         this.steps.model.modelSize = item.watch_sizes[sizeId].watch_size
-                        this.steps.model.modelName = item.model_name
-                        if(item.frame_colors.length === 1) {
+                        this.steps.model.modelName = item.watch_model_name
+                        if (item.frame_colors.length === 1) {
                             item.frame_colors[0].choosen = true
                         }
                     }
@@ -123,9 +153,9 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
                     this.chooseFrameColor()
                 }
                 if (this.currentStepNum > 2) this.updateSelectedStrap()
-                if (this.currentStepNum > 3 && this.selectedStrapModel)  {
+                if (this.currentStepNum > 3 && this.selectedStrapModel) {
                     const selected = this.selectedStrapModel.attributes.watch_strap.leather_colors.find(color => color.choosen)
-                    if(!selected) {
+                    if (!selected) {
                         this.selectedStrapModel.attributes.watch_strap.leather_colors[0].choosen = true
                     }
                 }
@@ -186,8 +216,8 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
         updateSelectedStrap(title: string = ''): void {
             if (this.selectedWatchModelStraps) {
                 if (title === '') {
-                    const selected = this.selectedWatchModelStraps.data.find(strap=>strap.choosen)
-                    if(!selected) {
+                    const selected = this.selectedWatchModelStraps.data.find(strap => strap.choosen)
+                    if (!selected) {
                         this.selectedWatchModelStraps.data.forEach((strap, idx) => {
                             strap.choosen = idx === 0 ? true : false
                         })
@@ -245,7 +275,7 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
                 for (let model of this.watchModels) {
                     if (model.choosen) {
                         this.steps.model.isChoosen = model.frame_colors.find(color => color.choosen) ? true : false
-                        this.steps.model.modelName = model.model_name
+                        this.steps.model.modelName = model.watch_model_name
                         return model
                     }
                 }
@@ -350,8 +380,8 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
             if (this.selectedWatchModel) {
                 let arr: additionalOptionsType = []
                 this.selectedWatchModel.additional_options.forEach(option => {
-                   if(option.choosen) arr.push(option)
-                }) 
+                    if (option.choosen) arr.push(option)
+                })
                 return arr || null
             }
             return null
@@ -401,7 +431,7 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
         },
         totalPrice(): number | null {
             if (this.selectedStrapModel !== null && this.selectedAdditionalOptions) {
-                return this.selectedStrapModel?.attributes.watch_strap.price + this.selectedAdditionalOptions.reduce((acc, item) => acc+item.option_price,0)
+                return this.selectedStrapModel?.attributes.watch_strap.price + this.selectedAdditionalOptions.reduce((acc, item) => acc + item.option_price, 0)
             }
             return 0
         }

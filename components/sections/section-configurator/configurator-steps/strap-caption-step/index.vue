@@ -43,7 +43,7 @@ const finalViewImage = computed(() => {
             </div>
             <div class="caption-step__total">
                 <p class="caption-step__total_price">Итого {{ configuratorStore.totalPrice }}₽</p>
-                <primary-btn class="caption-step__total_pay-btn" :active="true">
+                <primary-btn @click="configuratorStore.pay" class="caption-step__total_pay-btn" :active="true">
                     Оплатить заказ
                 </primary-btn>
                 <div class="caption-step__pay-description">
