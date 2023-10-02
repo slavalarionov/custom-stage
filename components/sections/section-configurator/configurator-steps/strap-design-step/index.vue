@@ -11,6 +11,12 @@ const configuratorStore = useConfiguratorStore()
 const selectedStrapModel = computed(() => {
     return props.selectedStrapModel.attributes.watch_strap
 })
+const selectedWatchModelFrameColors = computed(() => {
+    return configuratorStore.selectedWatchModelFrameColors || null
+})
+const selectedFrameColor = computed(() => {
+    return configuratorStore.selectedFrameColor?.watch_model_color?.data?.attributes?.watch_models_straps_colors?.find(item => item.strap_name === selectedStrapModel.value.strap_name) || null
+})
 const strapParams = computed(() => {
     if (selectedStrapModel.value) {
         return selectedStrapModel.value.strap_params
@@ -57,6 +63,19 @@ configuratorStore.$subscribe((mutation, state) => {
                                 :src="$config.public.API_BASE_URL + selectedStrapModel.view_1.main_image.data.attributes.url"
                                 alt=""
                                 v-if="selectedStrapModel.view_1?.main_image">
+                            <div
+                                class="configurator__design-step_preview_constructor_image-inner"
+                                v-for="item in selectedWatchModelFrameColors">
+                                <div v-if="item?.watch_model_color?.data?.attributes" class="configurator__design-step_preview_constructor_image-box">
+                                    <transition name="fade">
+                                        <img
+                                            :src="$config.public.API_BASE_URL + item?.watch_model_color?.data?.attributes?.watch_models_straps_colors?.find(colorItem => colorItem.strap_name === selectedStrapModel.strap_name)?.view_1?.data?.attributes.url"
+                                            :alt="selectedFrameColor?.strap_name || ''"
+                                            class="configurator__design-step_preview_constructor_image"
+                                            v-show="item?.choosen" />
+                                    </transition>
+                                </div>
+                            </div>
                             <div class="configurator__design-step_preview_constructor_image-group">
                                 <div class="configurator__design-step_preview_constructor_image-inner"
                                     v-for="item in selectedStrapModel.leather_colors">
@@ -225,6 +244,19 @@ configuratorStore.$subscribe((mutation, state) => {
                                 :src="$config.public.API_BASE_URL + selectedStrapModel.view_3?.main_image?.data?.attributes.url"
                                 alt=""
                                 v-if="selectedStrapModel.view_3?.main_image" />
+                            <div
+                                class="configurator__design-step_preview_constructor_image-inner"
+                                v-for="item in selectedWatchModelFrameColors">
+                                <div v-if="item?.watch_model_color?.data?.attributes" class="configurator__design-step_preview_constructor_image-box">
+                                    <transition name="fade">
+                                        <img
+                                            :src="$config.public.API_BASE_URL + item?.watch_model_color?.data?.attributes?.watch_models_straps_colors?.find(colorItem => colorItem.strap_name === selectedStrapModel.strap_name)?.view_2?.data?.attributes?.url"
+                                            :alt="selectedFrameColor?.strap_name || ''"
+                                            class="configurator__design-step_preview_constructor_image"
+                                            v-show="item?.choosen" />
+                                    </transition>
+                                </div>
+                            </div>
                             <div class="configurator__design-step_preview_constructor_image-group">
                                 <div class="configurator__design-step_preview_constructor_image-inner"
                                     v-for="item in selectedStrapModel.leather_colors">
