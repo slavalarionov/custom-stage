@@ -1,5 +1,11 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
+import { optimizeLodashImports } from "@optimize-lodash/rollup-plugin";
 export default defineNuxtConfig({
+  hooks: {
+    'vite:extendConfig': (config) => {
+      config?.plugins?.push(optimizeLodashImports())
+    },
+  },
   modules: [
     [
       '@pinia/nuxt',
