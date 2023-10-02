@@ -6,7 +6,7 @@ import watchAngles from 'types/watchAngles';
 import { additionalOptionsType } from '@/types/watchModels'
 import additionalOptionType from '@/types/additionalOption'
 import watchModelsQuery from '@/apollo/query/watchModels.gql'
-import cloneDeep from 'lodash/clonedeep';
+import cloneDeep from 'lodash/clonedeep.js';
 interface watchModels {
   data: {
     attributes: {
