@@ -14,7 +14,7 @@ const generalNavItems = [
         text: 'Чехлы для AirPods',
         href: '/',
         type: 'link'
-    },
+    }
 ]
 const otherNavItems = [
     {
@@ -31,7 +31,7 @@ const otherNavItems = [
         text: 'Контакты',
         href: '/',
         type: 'link'
-    },
+    }
 ]
 </script>
 
@@ -40,8 +40,14 @@ const otherNavItems = [
         <div class="container header__container">
             <app-logo class="header__logo" />
             <div class="header__nav-inner">
-                <app-nav class="header__nav header__nav-general" :navItems="generalNavItems" />
-                <app-nav class="header__nav header__nav-other" :navItems="otherNavItems" />
+                <app-nav
+                    class="header__nav header__nav-general"
+                    :nav-items="generalNavItems"
+                />
+                <app-nav
+                    class="header__nav header__nav-other"
+                    :nav-items="otherNavItems"
+                />
             </div>
             <cart-link class="cart-link header__cart-link" />
         </div>
@@ -79,7 +85,7 @@ const otherNavItems = [
     margin-left: 90px;
     &:hover {
         & svg path {
-            fill: $base-light-color
+            fill: $base-light-color;
         }
     }
 }

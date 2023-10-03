@@ -77,9 +77,9 @@ type strapViewImage = {
 type finalView = {
     data: {
         attributes: {
-          url: string
+            url: string
         }
-      }
+    }
 }
 type singleWatchStrap = {
     choosen: boolean
@@ -95,14 +95,14 @@ type singleWatchStrap = {
                     attributes: {
                         url: string
                     }
-                },
+                }
             }
             ultra_preview_image: {
                 data: {
                     attributes: {
                         url: string
                     }
-                },
+                }
             }
             leather_colors: strapColorParam[]
             stitching_colors: strapColorParam[]

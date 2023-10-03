@@ -13,9 +13,9 @@ export default defineNuxtConfig({
         autoImports: ['defineStore']
       }
     ],
-    // 'nuxt-vue-select',
     '@nuxtjs/apollo',
     '@nuxtjs/strapi',
+    '@nuxtjs/eslint-module'
   ],
   strapi: {
     // Options
@@ -34,6 +34,9 @@ export default defineNuxtConfig({
       pathPrefix: false,
     },
   ],
+  eslint: {
+    lintOnStart: false
+  },
   css: ['~/assets/scss/main.scss'],
   vite: {
     css: {

@@ -1,16 +1,20 @@
 <script setup lang="ts">
-type list = {
+type listType = {
     value: string
     path: string
 }[]
-const props = defineProps<{list: list}>()
+const props = defineProps<{ list: listType }>()
 </script>
 
 <template>
     <div class="breadcrumbs">
         <div class="container breadcrumbs__container">
             <ul class="breadcrumbs__list">
-                <li class="breadcrumbs__list_item" v-for="(item, idx) in props.list" :key="idx">
+                <li
+                    v-for="(item, idx) in props.list"
+                    :key="idx"
+                    class="breadcrumbs__list_item"
+                >
                     <router-link :to="item.path">
                         {{ item.value }}
                     </router-link>
@@ -23,7 +27,8 @@ const props = defineProps<{list: list}>()
 .breadcrumbs {
     margin-top: 40px;
 }
-.breadcrumbs__container {}
+.breadcrumbs__container {
+}
 .breadcrumbs__list {
     display: flex;
     align-items: center;
@@ -43,7 +48,7 @@ const props = defineProps<{list: list}>()
     }
     & a {
         transition: 0.2s ease;
-        color: #7A7A7A;
+        color: #7a7a7a;
         &:hover,
         &.router-link-active {
             color: #454545;

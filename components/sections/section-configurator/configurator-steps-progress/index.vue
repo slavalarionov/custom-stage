@@ -1,15 +1,15 @@
 <script setup lang="ts">
+import { Swiper, SwiperSlide } from 'swiper/vue'
 import configuratorSteps from '@/types/configuratorSteps'
-import { Swiper, SwiperSlide } from 'swiper/vue';
-import 'swiper/css';
+import 'swiper/css'
 const props = defineProps<{
     steps: configuratorSteps
 }>()
 const configuratorStore = useConfiguratorStore()
-const currentStepsNum = computed(()=>{
+const currentStepsNum = computed(() => {
     return configuratorStore.currentStepNum
 })
-const stepsAmount = computed(()=>{
+const stepsAmount = computed(() => {
     return configuratorStore.stepsAmount
 })
 </script>
@@ -27,26 +27,40 @@ const stepsAmount = computed(()=>{
                 },
                 1360: {
                     spaceBetween: 30,
-                    slidesPerView:4
+                    slidesPerView: 4
                 },
                 1200: {
                     spaceBetween: 30,
-                    slidesPerView:'auto'
+                    slidesPerView: 'auto'
                 },
                 700: {
                     spaceBetween: 30,
-                    slidesPerView:'auto'
+                    slidesPerView: 'auto'
                 }
             }"
         >
-            <swiper-slide :class="['configurator__steps-progress_item', { 'current': currentStepsNum === item.id, 'completed': item.id <= currentStepsNum }]" v-for="(item, idx) in props.steps" :key="idx">
-                <span class="configurator__steps-progress_item_num" v-if="item.id === currentStepsNum"> {{ `${item.id}/${stepsAmount}` }}</span>
+            <swiper-slide
+                v-for="(item, idx) in props.steps"
+                :key="idx"
+                :class="[
+                    'configurator__steps-progress_item',
+                    {
+                        current: currentStepsNum === item.id,
+                        completed: item.id <= currentStepsNum
+                    }
+                ]"
+            >
+                <span
+                    v-if="item.id === currentStepsNum"
+                    class="configurator__steps-progress_item_num"
+                >
+                    {{ `${item.id}/${stepsAmount}` }}</span
+                >
                 {{ item.title }}
             </swiper-slide>
         </swiper>
     </div>
 </template>
-
 
 <style lang="scss">
 .configurator__steps-progress {
@@ -74,21 +88,21 @@ const stepsAmount = computed(()=>{
     text-align: center;
     &::before {
         position: absolute;
-        content: "";
+        content: '';
         bottom: 0;
         left: 0;
         right: 0;
         height: 2px;
-        background: #E9E9E9;
+        background: #e9e9e9;
     }
     &::after {
         position: absolute;
-        content: "";
+        content: '';
         bottom: 0;
         left: 0;
         width: 0;
         height: 2px;
-        background: #01416D;
+        background: #01416d;
         transition: 0.4s ease;
     }
     &.completed::after {
@@ -106,7 +120,7 @@ const stepsAmount = computed(()=>{
     position: relative;
     width: 100%;
     height: 2px;
-    background: #E9E9E9;
+    background: #e9e9e9;
     margin-top: 20px;
 }
 .configurator__steps-progress_progress-bar_line {
@@ -115,7 +129,7 @@ const stepsAmount = computed(()=>{
     top: 0;
     bottom: 0;
     height: 100%;
-    background: #01416D;
+    background: #01416d;
     transition: 0.2s ease-in-out;
 }
 @media (max-width: 1360px) {

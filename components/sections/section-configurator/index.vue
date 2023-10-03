@@ -1,16 +1,18 @@
 <script setup lang="ts">
 import configuratorControls from '@/components/sections/section-configurator/configurator-controls/index.vue'
 import configuratorSteps from '@/components/sections/section-configurator/configurator-steps/index.vue'
-import ConfiguratorStepsProgress from '@/components/sections/section-configurator/configurator-steps-progress/index.vue';
+import ConfiguratorStepsProgress from '@/components/sections/section-configurator/configurator-steps-progress/index.vue'
 import watchModelsType, { singleWatchModelType } from '@/types/watchModels'
 
 const configuratorStore = useConfiguratorStore()
 const configuratorStepsArr = computed(() => {
     return configuratorStore.steps
 })
-const selectedWatchModel: ComputedRef<singleWatchModelType | null> = computed(() => {
-    return configuratorStore.selectedWatchModel
-})
+const selectedWatchModel: ComputedRef<singleWatchModelType | null> = computed(
+    () => {
+        return configuratorStore.selectedWatchModel
+    }
+)
 const watchModels: ComputedRef<watchModelsType | null> = computed(() => {
     return configuratorStore.watchModels
 })
@@ -23,23 +25,23 @@ const currentStepNum = computed(() => {
     <section class="configurator__section">
         <div class="container configurator__section_container">
             <h2 class="configurator__title">
-                Создай уникальный ремешок
-                для своих Apple Watch
+                Создай уникальный ремешок для своих Apple Watch
             </h2>
             <transition name="fade-up">
-                <div class="configurator__content" v-if="watchModels">
+                <div v-if="watchModels" class="configurator__content">
                     <configurator-steps-progress
-                        :steps="configuratorStepsArr" />
+                        :steps="configuratorStepsArr"
+                    />
                     <configurator-controls
                         :selected-watch-model="selectedWatchModel"
-                        :current-step-num="currentStepNum" />
+                        :current-step-num="currentStepNum"
+                    />
                     <configurator-steps />
                 </div>
             </transition>
         </div>
     </section>
 </template>
-
 
 <style lang="scss">
 .configurator__section {

@@ -1,18 +1,24 @@
 <script setup lang="ts">
-type navItems = {
-    text: string,
-    href: string,
+type navItemsType = {
+    text: string
+    href: string
     type: string
 }[]
-const props = defineProps<{navItems: navItems}>()
+const props = defineProps<{ navItems: navItemsType }>()
 </script>
 
 <template>
     <nav class="nav">
         <ul class="nav__list">
-            <li class="nav__list_item" v-for="(item, idx) in props.navItems" :key="idx">
-                <a :href="item.href" v-if="item.type === 'anchor'">{{ item.text }}</a>
-                <nuxt-link :to="item.href" v-else>{{ item.text }}</nuxt-link>
+            <li
+                v-for="(item, idx) in props.navItems"
+                :key="idx"
+                class="nav__list_item"
+            >
+                <a v-if="item.type === 'anchor'" :href="item.href">{{
+                    item.text
+                }}</a>
+                <nuxt-link v-else :to="item.href">{{ item.text }}</nuxt-link>
             </li>
         </ul>
     </nav>

@@ -1,7 +1,9 @@
 <script setup lang="ts">
 useHead({
-    script: [{ src: 'https://widget.cloudpayments.ru/bundles/cloudpayments.js' }],
-});
+    script: [
+        { src: 'https://widget.cloudpayments.ru/bundles/cloudpayments.js' }
+    ]
+})
 const breadcrumbs = [
     {
         path: '/',
@@ -10,7 +12,7 @@ const breadcrumbs = [
     {
         path: '/configurator',
         value: 'Конфигуратор'
-    },
+    }
 ]
 const configuratorStore = useConfiguratorStore()
 const router = useRouter()
@@ -19,7 +21,7 @@ const configuratorStepsArr = computed(() => {
 })
 const steps = ref(configuratorStore.steps)
 const currentStepNum = ref(configuratorStore.currentStepNum)
-for (let item in steps.value) {
+for (const item in steps.value) {
     const stepItem = steps.value[item as keyof typeof steps.value]
     if (stepItem.id === currentStepNum.value) {
         router.push({ query: { step: stepItem.queryParam } })
@@ -27,43 +29,59 @@ for (let item in steps.value) {
 }
 const route = useRoute()
 const getCurrentStep = () => {
-    for (let item in configuratorStepsArr.value) {
+    for (const item in configuratorStepsArr.value) {
         const parent = configuratorStepsArr.value
-        if (parent[item as keyof typeof parent].queryParam === route.query.step) {
-            configuratorStore.currentStepNum = parent[item as keyof typeof parent].id
+        if (
+            parent[item as keyof typeof parent].queryParam === route.query.step
+        ) {
+            configuratorStore.currentStepNum =
+                parent[item as keyof typeof parent].id
             return
-        }
-        else if (parent[item as keyof typeof parent].queryParam === '' && route.query.step === undefined) {
+        } else if (
+            parent[item as keyof typeof parent].queryParam === '' &&
+            route.query.step === undefined
+        ) {
             configuratorStore.currentStepNum = 1
             return
         }
     }
 }
 getCurrentStep()
-watch(() => route.query, () => {
-    getCurrentStep()
-})
+watch(
+    () => route.query,
+    () => {
+        getCurrentStep()
+    }
+)
 const isLoading = computed(() => {
     return configuratorStore.isLoading
 })
 onMounted(() => {
     if (!configuratorStore.watchModels) {
-        router.push({ query: { step: configuratorStore.steps.model.queryParam } })
+        router.push({
+            query: { step: configuratorStore.steps.model.queryParam }
+        })
         configuratorStore.isLoading = true
-        Promise.allSettled([
-            configuratorStore.getWatchData()]
-        )
+        Promise.allSettled([configuratorStore.getWatchData()])
     }
 })
 </script>
 
 <template>
     <div class="configurator-page">
-        <app-breadcrumbs class="configurator__breadcrumbs" :list="breadcrumbs" />
+        <app-breadcrumbs
+            class="configurator__breadcrumbs"
+            :list="breadcrumbs"
+        />
         <transition name="fade">
-            <section-configurator v-if="configuratorStore.watchModels?.length" />
+            <section-configurator
+                v-if="configuratorStore.watchModels?.length"
+            />
         </transition>
-        <data-loader class="configurator-page__loader" :visible="isLoading === true" />
+        <data-loader
+            class="configurator-page__loader"
+            :visible="isLoading === true"
+        />
     </div>
 </template>
 <style lang="scss">

@@ -2,16 +2,18 @@
 const props = defineProps<{
     modelValue: boolean
 }>()
-const emit = defineEmits(['update:modelValue'])
+defineEmits(['update:modelValue'])
 </script>
-        
+
 <template>
-    <div :class="['switcher', { 'checked': props.modelValue === true }]" @click.stop="$emit('update:modelValue', !props.modelValue)">
-        <input type="checkbox" class="switcher__checkbox">
+    <div
+        :class="['switcher', { checked: props.modelValue === true }]"
+        @click.stop="$emit('update:modelValue', !props.modelValue)"
+    >
+        <input type="checkbox" class="switcher__checkbox" />
         <button class="switcher__btn"></button>
     </div>
 </template>
-
 
 <style lang="scss">
 .switcher {
@@ -21,7 +23,7 @@ const emit = defineEmits(['update:modelValue'])
     &.checked {
         & .switcher__btn::before {
             transform: translate(100%, -50%);
-            background: #01416D;
+            background: #01416d;
         }
     }
 }
@@ -33,8 +35,8 @@ const emit = defineEmits(['update:modelValue'])
     min-width: 70px;
     min-height: 40px;
     border-radius: 56px;
-    border: 1px solid #A9A9A9;
-    box-shadow: 0px 0px 2px 0px rgba(0, 0, 0, 0.10) inset;
+    border: 1px solid #a9a9a9;
+    box-shadow: 0px 0px 2px 0px rgba(0, 0, 0, 0.1) inset;
     background: #fff;
     pointer-events: none;
     &::before {
@@ -45,7 +47,7 @@ const emit = defineEmits(['update:modelValue'])
         transform: translate(0, -50%);
         width: calc(50% - 5px);
         height: calc(100% - 10px);
-        background: #D9D9D9;
+        background: #d9d9d9;
         border-radius: 50%;
         transition: 0.3s ease;
     }

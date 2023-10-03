@@ -1,39 +1,44 @@
 <script setup lang="ts">
-import watchModelsType, { singleWatchModelType } from 'types/watchModels';
 import watchModelStep from './watch-model-step/index.vue'
 import strapModelStep from './strap-model-step/index.vue'
 import strapDesignStep from './strap-design-step/index.vue'
+import watchModelsType, { singleWatchModelType } from 'types/watchModels'
 const configuratorStore = useConfiguratorStore()
 const watchModels: ComputedRef<watchModelsType | null> = computed(() => {
     return configuratorStore.watchModels
 })
-const selectedWatchModel: ComputedRef<singleWatchModelType | null> = computed(() => {
-    return configuratorStore.selectedWatchModel
-})
+const selectedWatchModel: ComputedRef<singleWatchModelType | null> = computed(
+    () => {
+        return configuratorStore.selectedWatchModel
+    }
+)
 const selectedStrapModel = computed(() => {
     return configuratorStore.selectedStrapModel
 })
 const currentStepNum = computed(() => {
     return configuratorStore.currentStepNum
 })
-configuratorStore.$subscribe((mutation, state) => {
-    state.steps.strap.isChoosen = configuratorStore.selectedStrapModel? true : false
-    state.steps.strap.strapName = configuratorStore.selectedStrapModel?.attributes.watch_strap.strap_title || null
-    state.steps.strap.strapPrice = configuratorStore.selectedStrapModel?.attributes.watch_strap.price || null
+configuratorStore.$subscribe((_mutation, state) => {
+    state.steps.strap.isChoosen = !!configuratorStore.selectedStrapModel
+    state.steps.strap.strapName =
+        configuratorStore.selectedStrapModel?.attributes.watch_strap
+            .strap_title || null
+    state.steps.strap.strapPrice =
+        configuratorStore.selectedStrapModel?.attributes.watch_strap.price ||
+        null
 })
 watch(currentStepNum, (curr, prev) => {
-    animationArr.value.forEach((item, idx, arr)=>{
-        if(item.id === curr) {
-            if(prev > curr) {
+    animationArr.value.forEach((item, idx, arr) => {
+        if (item.id === curr) {
+            if (prev > curr) {
                 item.name = 'fade-left-static'
-                if(arr[idx+1]) {
-                    arr[idx+1].name = 'fade-right-static'
+                if (arr[idx + 1]) {
+                    arr[idx + 1].name = 'fade-right-static'
                 }
-            }
-            else {
+            } else {
                 item.name = 'fade-right-static'
-                if(arr[idx-1]) {
-                    arr[idx-1].name = 'fade-left-static'
+                if (arr[idx - 1]) {
+                    arr[idx - 1].name = 'fade-left-static'
                 }
             }
         }
@@ -55,7 +60,7 @@ const animationArr = ref([
     {
         id: 4,
         name: 'fade-left-static'
-    },
+    }
 ])
 </script>
 
@@ -64,25 +69,41 @@ const animationArr = ref([
         <transition :name="animationArr[0].name">
             <watch-model-step
                 class="configurator__steps_section"
-                :watch-models="watchModels" />
+                :watch-models="watchModels"
+            />
         </transition>
         <transition :name="animationArr[1].name">
             <strap-model-step
+                v-if="currentStepNum === 2"
                 class="configurator__steps_section"
-                :watch-straps="selectedWatchModel ? selectedWatchModel.watch_straps : null"
-                v-if="currentStepNum === 2" />
+                :watch-straps="
+                    selectedWatchModel ? selectedWatchModel.watch_straps : null
+                "
+            />
         </transition>
         <transition :name="animationArr[2].name">
-            <strap-design-step class="configurator__steps_section"
+            <strap-design-step
+                v-if="
+                    currentStepNum === 3 &&
+                    selectedWatchModel &&
+                    selectedStrapModel
+                "
+                class="configurator__steps_section"
                 :selected-watch-model="selectedWatchModel"
                 :selected-strap-model="selectedStrapModel"
-                v-if="currentStepNum === 3 && selectedWatchModel && selectedStrapModel" />
+            />
         </transition>
         <transition :name="animationArr[3].name">
-            <strap-caption-step class="configurator__steps_section"
+            <strap-caption-step
+                v-if="
+                    currentStepNum === 4 &&
+                    selectedWatchModel &&
+                    selectedStrapModel
+                "
+                class="configurator__steps_section"
                 :selected-watch-model="selectedWatchModel"
                 :selected-strap-model="selectedStrapModel"
-                v-if="currentStepNum === 4 && selectedWatchModel && selectedStrapModel" />
+            />
         </transition>
     </div>
 </template>

@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { singleWatchModelType } from 'types/watchModels';
 import configuratorParams from './configurator-params/index.vue'
 import configuratorNavigation from './configurator-navigation/index.vue'
+import { singleWatchModelType } from 'types/watchModels'
 const props = defineProps<{
     selectedWatchModel: singleWatchModelType | null
     currentStepNum: number
@@ -11,7 +11,11 @@ const props = defineProps<{
 <template>
     <div class="configurator__controls">
         <transition name="fade-right">
-            <configurator-params :selected-watch-model="props.selectedWatchModel" :current-step-num="props.currentStepNum" v-if="currentStepNum > 1" />
+            <configurator-params
+                v-if="currentStepNum > 1"
+                :selected-watch-model="props.selectedWatchModel"
+                :current-step-num="props.currentStepNum"
+            />
         </transition>
         <configurator-navigation class="configurator__controls_nav" />
     </div>

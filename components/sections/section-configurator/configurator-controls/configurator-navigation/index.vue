@@ -20,16 +20,40 @@ const nextStepReady = computed(() => {
 
 <template>
     <div class="configurator__navigation">
-        <primary-btn class="configurator__navigation_btn" to="/" v-if="currentStepNum === 1">
+        <primary-btn
+            v-if="currentStepNum === 1"
+            class="configurator__navigation_btn"
+            to="/"
+        >
             На главную
         </primary-btn>
-        <primary-btn type="button" class="configurator__navigation_btn" v-if="currentStepNum > 1" @click="$router.push({ query: { step: prevStepQuery }, })">
+        <primary-btn
+            v-if="currentStepNum > 1"
+            type="button"
+            class="configurator__navigation_btn"
+            @click="$router.push({ query: { step: prevStepQuery } })"
+        >
             Назад
         </primary-btn>
-        <primary-btn type="button" :class="['configurator__navigation_btn']" :disabled="!nextStepReady" :active="nextStepReady" @click="$router.push({ query: { step: nextStepQuery }, })" v-if="nextStepQuery">
+        <primary-btn
+            v-if="nextStepQuery"
+            type="button"
+            :class="['configurator__navigation_btn']"
+            :disabled="!nextStepReady"
+            :active="nextStepReady"
+            @click="$router.push({ query: { step: nextStepQuery } })"
+        >
             Далее
         </primary-btn>
-        <primary-btn @click="configuratorStore.pay" type="button" :class="['configurator__navigation_btn configurator__navigation_btn']" :active="currentStepNum === stepsAmount" v-if="currentStepNum === stepsAmount">
+        <primary-btn
+            v-if="currentStepNum === stepsAmount"
+            type="button"
+            :class="[
+                'configurator__navigation_btn configurator__navigation_btn'
+            ]"
+            :active="currentStepNum === stepsAmount"
+            @click="configuratorStore.pay"
+        >
             Оплатить
         </primary-btn>
     </div>

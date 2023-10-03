@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import watchModelsType from 'types/watchModels'
 import configuratorFrameColors from './configurator-frame-colors/index.vue'
+import watchModelsType from 'types/watchModels'
 import frameColorsType from '@/types/frameColors'
 const props = defineProps<{
     watchModels: watchModelsType | null
@@ -12,43 +12,112 @@ const watchModels = computed(() => {
 const watchFrameColors: ComputedRef<frameColorsType | null> = computed(() => {
     return configuratorStore.selectedWatchModelFrameColors
 })
-configuratorStore.$subscribe((mutation, state) => {
-    state.steps.model.isChoosen = configuratorStore.selectedWatchModelFrameColors?.length === 0 || configuratorStore.selectedFrameColor? true : false
+configuratorStore.$subscribe((_mutation, state) => {
+    state.steps.model.isChoosen = !!(
+        configuratorStore.selectedWatchModelFrameColors?.length === 0 ||
+        configuratorStore.selectedFrameColor
+    )
 })
 </script>
 
 <template>
-    <div class="watch-model-step" v-if="configuratorStore.currentStepNum === 1">
-        <div class="watch-model-step__content" v-if="watchModels">
+    <div v-if="configuratorStore.currentStepNum === 1" class="watch-model-step">
+        <div v-if="watchModels" class="watch-model-step__content">
             <div class="watch-model-step__inner">
-                <div :class="['watch-model-step__item', { 'choosen': model.choosen }]" v-for="(model, idx) in watchModels" :key="idx" @click="!model.choosen ? configuratorStore.chooseWatchModel(idx) : ''">
-                    <img rel="prefetch" :src="$config.public.API_BASE_URL + model.main_image.data.attributes.url" alt="" class="watch-model-step__item_image">
+                <div
+                    v-for="(model, idx) in watchModels"
+                    :key="idx"
+                    :class="[
+                        'watch-model-step__item',
+                        { choosen: model.choosen }
+                    ]"
+                    @click="
+                        !model.choosen
+                            ? configuratorStore.chooseWatchModel(idx)
+                            : ''
+                    "
+                >
+                    <img
+                        rel="prefetch"
+                        :src="
+                            $config.public.API_BASE_URL +
+                            model.main_image.data.attributes.url
+                        "
+                        alt=""
+                        class="watch-model-step__item_image"
+                    />
                     <div class="watch-model-step__item_info">
                         <div class="watch-model-step__item_title">
-                            <p class="watch-model-step__item_title_part"> {{ model.watch_model_manufacturer }} </p>
-                            <p class="watch-model-step__item_title_part"> {{ model.watch_model_name }} </p>
+                            <p class="watch-model-step__item_title_part">
+                                {{ model.watch_model_manufacturer }}
+                            </p>
+                            <p class="watch-model-step__item_title_part">
+                                {{ model.watch_model_name }}
+                            </p>
                         </div>
                         <div class="watch-model-step__item_sizes">
-                            <button type="button" :class="['watch-model-step__item_sizes_item', { 'choosen': item.choosen }]" v-for="(item, id) in model.watch_sizes" @click.stop="configuratorStore.chooseWatchModel(idx, id)">
+                            <button
+                                v-for="(item, id) in model.watch_sizes"
+                                :key="id"
+                                type="button"
+                                :class="[
+                                    'watch-model-step__item_sizes_item',
+                                    { choosen: item.choosen }
+                                ]"
+                                @click.stop="
+                                    configuratorStore.chooseWatchModel(idx, id)
+                                "
+                            >
                                 {{ item.watch_size }}
                             </button>
                         </div>
                     </div>
-                    <div class="watch-model-step__item_colors" v-if="watchFrameColors && model.choosen">
+                    <div
+                        v-if="watchFrameColors && model.choosen"
+                        class="watch-model-step__item_colors"
+                    >
                         <div
-                            :class="['watch-model-step__item_color', { 'choosen': color.choosen }]"
-                            v-for="(color, idx) in watchFrameColors"
-                            :key="idx"
-                            @click="configuratorStore.chooseFrameColor(color.color_name)"
+                            v-for="(color, id) in watchFrameColors"
+                            :key="id"
+                            :class="[
+                                'watch-model-step__item_color',
+                                { choosen: color.choosen }
+                            ]"
+                            @click="
+                                configuratorStore.chooseFrameColor(
+                                    color.color_name
+                                )
+                            "
                         >
-                            <div class="watch-model-step__item_color_preview" :style="`background: ${color.color_code};`">
-
-                            </div>
+                            <div
+                                class="watch-model-step__item_color_preview"
+                                :style="`background: ${color.color_code};`"
+                            ></div>
                         </div>
                     </div>
                     <transition name="fade">
-                        <primary-btn class="watch-model-step__item_next-btn" :disabled="!configuratorStore.nextStepReady" :active="model.choosen && configuratorStore.nextStepReady" v-if="model.choosen" @click="$router.push({query:{step: configuratorStore.nextStepQuery}})">
-                            Далее {{ configuratorStore.currentStepNum+1 + '/' + configuratorStore.stepsAmount }}
+                        <primary-btn
+                            v-if="model.choosen"
+                            class="watch-model-step__item_next-btn"
+                            :disabled="!configuratorStore.nextStepReady"
+                            :active="
+                                model.choosen && configuratorStore.nextStepReady
+                            "
+                            @click="
+                                $router.push({
+                                    query: {
+                                        step: configuratorStore.nextStepQuery
+                                    }
+                                })
+                            "
+                        >
+                            Далее
+                            {{
+                                configuratorStore.currentStepNum +
+                                1 +
+                                '/' +
+                                configuratorStore.stepsAmount
+                            }}
                         </primary-btn>
                     </transition>
                 </div>
@@ -78,7 +147,7 @@ configuratorStore.$subscribe((mutation, state) => {
     flex-basis: calc(25% - 30px);
     padding: 52px;
     border-radius: 56px;
-    background: #F5F5F5;
+    background: #f5f5f5;
     border: 1px solid transparent;
     cursor: pointer;
     transition: 0.2s ease;
@@ -127,7 +196,7 @@ configuratorStore.$subscribe((mutation, state) => {
             padding: 12px 20px;
             margin-right: 10px;
             border-radius: 50px;
-            background: #E9E9E9;
+            background: #e9e9e9;
             border: 1px solid transparent;
             cursor: pointer;
             transition: 0.2s ease;
@@ -144,33 +213,33 @@ configuratorStore.$subscribe((mutation, state) => {
         }
     }
     &_colors {
-            width: 100%;
-            display: none;
+        width: 100%;
+        display: none;
     }
     &_color {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            min-width: 46px;
-            min-height: 46px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 46px;
+        min-height: 46px;
+        border-radius: 50%;
+        background: #f5f5f5;
+        border: 1px solid transparent;
+        margin-right: 10px;
+        padding: 12px;
+        transition: 0.2s ease;
+        &:last-child {
+            margin-right: 0;
+        }
+        &.choosen {
+            border-color: $secondary-color;
+        }
+        &_preview {
+            width: 100%;
+            height: 100%;
             border-radius: 50%;
-            background: #F5F5F5;
-            border: 1px solid transparent;
-            margin-right: 10px;
-            padding: 12px;
-            transition: 0.2s ease;
-            &:last-child {
-                margin-right: 0;
-            }
-            &.choosen {
-                border-color: $secondary-color;
-            }
-            &_preview {
-                width: 100%;
-                height: 100%;
-                border-radius: 50%;
-                background: red;
-            }
+            background: red;
+        }
     }
     &_next-btn {
         position: absolute;
@@ -217,7 +286,7 @@ configuratorStore.$subscribe((mutation, state) => {
         flex-direction: row;
         flex-wrap: wrap;
         flex-basis: calc(50% - 20px);
-        &:nth-child(n+3) {
+        &:nth-child(n + 3) {
             margin-top: 30px;
         }
         &_image {
@@ -230,7 +299,12 @@ configuratorStore.$subscribe((mutation, state) => {
         }
         &_colors {
             display: flex;
+            flex-wrap: wrap;
             margin-top: 10px;
+            gap: 10px;
+        }
+        &_color {
+            margin: 0;
         }
         &_sizes_item {
             padding: 10px 16px;
@@ -242,7 +316,7 @@ configuratorStore.$subscribe((mutation, state) => {
     .watch-model-step__item {
         flex-basis: calc(50% - 8px);
         padding: 20px 27px 20px 27px;
-        &:nth-child(n+3) {
+        &:nth-child(n + 3) {
             margin-top: 16px;
         }
         &_image {
@@ -269,7 +343,7 @@ configuratorStore.$subscribe((mutation, state) => {
     .watch-model-step__item {
         flex-basis: 100%;
         justify-content: space-between;
-        &:nth-child(n+2) {
+        &:nth-child(n + 2) {
             margin-top: 16px;
         }
         &_info {

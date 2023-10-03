@@ -10,18 +10,26 @@ const description = computed(() => {
     return configuratorStore.additionalOption?.data.attributes.description
 })
 const finalViewImage = computed(() => {
-    return configuratorStore.selectedStrapModel?.attributes.watch_strap.final_view
+    return configuratorStore.selectedStrapModel?.attributes.watch_strap
+        .final_view
 })
 /* configuratorStore.$subscribe((mutation, state) => {
     state.steps.caption.
 }) */
 </script>
-        
+
 <template>
     <div class="caption-step">
         <div class="caption-step__column caption-step__preview-column">
             <div class="caption-step__preview">
-                <img :src="$config.public.API_BASE_URL + finalViewImage?.data?.attributes.url" alt="" class="caption-step__preview_img">
+                <img
+                    :src="
+                        $config.public.API_BASE_URL +
+                        finalViewImage?.data?.attributes.url
+                    "
+                    alt=""
+                    class="caption-step__preview_img"
+                />
             </div>
         </div>
         <div class="caption-step__column caption-step__additional">
@@ -30,20 +38,39 @@ const finalViewImage = computed(() => {
                 {{ description }}
             </p>
             <div class="caption-step__options">
-                <div :class="['caption-step__option', { 'choosen': option.choosen }]" v-for="(option, idx) in additionalOptions" :key="idx" @click="option.choosen = !option.choosen">
-                    <h4 class="caption-step__option_name">{{ option.option_title }}</h4>
+                <div
+                    v-for="(option, idx) in additionalOptions"
+                    :key="idx"
+                    :class="[
+                        'caption-step__option',
+                        { choosen: option.choosen }
+                    ]"
+                    @click="option.choosen = !option.choosen"
+                >
+                    <h4 class="caption-step__option_name">
+                        {{ option.option_title }}
+                    </h4>
                     <div class="caption-step__option_body">
                         <switcher-btn
+                            v-model="option.choosen"
                             class="caption-step__option_switcher"
-                            v-model="option.choosen">
+                        >
                         </switcher-btn>
-                        <div class="caption-step__option_price">+ {{ option.option_price }}₽</div>
+                        <div class="caption-step__option_price">
+                            + {{ option.option_price }}₽
+                        </div>
                     </div>
                 </div>
             </div>
             <div class="caption-step__total">
-                <p class="caption-step__total_price">Итого {{ configuratorStore.totalPrice }}₽</p>
-                <primary-btn @click="configuratorStore.pay" class="caption-step__total_pay-btn" :active="true">
+                <p class="caption-step__total_price">
+                    Итого {{ configuratorStore.totalPrice }}₽
+                </p>
+                <primary-btn
+                    class="caption-step__total_pay-btn"
+                    :active="true"
+                    @click="configuratorStore.pay"
+                >
                     Оплатить заказ
                 </primary-btn>
                 <div class="caption-step__pay-description">
@@ -51,14 +78,14 @@ const finalViewImage = computed(() => {
                         Примерная дата готовности 15 сентября.
                     </p>
                     <p class="caption-step__pay-description_text">
-                        Перед отправкой мы пришлём Вам подробный видеообзор вашего ремешка.
+                        Перед отправкой мы пришлём Вам подробный видеообзор
+                        вашего ремешка.
                     </p>
                 </div>
             </div>
         </div>
     </div>
 </template>
-
 
 <style lang="scss">
 .caption-step {
@@ -104,7 +131,7 @@ const finalViewImage = computed(() => {
     margin-top: 30px;
     padding: 40px;
     border-radius: 56px;
-    border: 1px solid #A9A9A9;
+    border: 1px solid #a9a9a9;
     background: #fff;
     transition: 0.2s ease;
     cursor: pointer;
@@ -112,7 +139,7 @@ const finalViewImage = computed(() => {
         margin-top: 0;
     }
     &.choosen {
-        border-color: #01416D;
+        border-color: #01416d;
     }
     &_name {
         font-size: 24px;
@@ -126,7 +153,8 @@ const finalViewImage = computed(() => {
         justify-content: space-between;
         margin-top: 30px;
     }
-    &_switcher {}
+    &_switcher {
+    }
     &_price {
         font-size: 24px;
         line-height: normal;
@@ -152,7 +180,8 @@ const finalViewImage = computed(() => {
     font-weight: 300;
     text-align: center;
 }
-.caption-step__pay-description_ready-date {}
+.caption-step__pay-description_ready-date {
+}
 .caption-step__pay-description_text {
     margin-top: 4px;
 }

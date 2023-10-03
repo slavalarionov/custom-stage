@@ -1,20 +1,49 @@
 <script setup lang="ts">
 const props = defineProps<{
-    to?: string,
-    href?: string,
+    to?: string
+    href?: string
     disabled?: boolean
     active?: boolean
 }>()
 </script>
 
 <template>
-    <router-link :class="['primary--btn', {'disabled': props.disabled && props.disabled !== undefined, 'active': props.active && props.active !== undefined}]" v-if="props.to"  :to="props.to">
+    <router-link
+        v-if="props.to"
+        :class="[
+            'primary--btn',
+            {
+                disabled: props.disabled && props.disabled !== undefined,
+                active: props.active && props.active !== undefined
+            }
+        ]"
+        :to="props.to"
+    >
         <slot />
     </router-link>
-    <a href="props.href" :class="['primary--btn', {'disabled': props.disabled && props.disabled !== undefined, 'active': props.active && props.active !== undefined}]" v-else-if="props.href">
+    <a
+        v-else-if="props.href"
+        href="props.href"
+        :class="[
+            'primary--btn',
+            {
+                disabled: props.disabled && props.disabled !== undefined,
+                active: props.active && props.active !== undefined
+            }
+        ]"
+    >
         <slot />
     </a>
-    <button :class="['primary--btn', {'disabled': props.disabled && props.disabled !== undefined, 'active': props.active && props.active !== undefined}]" v-else>
+    <button
+        v-else
+        :class="[
+            'primary--btn',
+            {
+                disabled: props.disabled && props.disabled !== undefined,
+                active: props.active && props.active !== undefined
+            }
+        ]"
+    >
         <slot />
     </button>
 </template>
@@ -28,15 +57,15 @@ const props = defineProps<{
     font-weight: 400;
     color: $base-color;
     padding: 20px;
-    background: #F5F5F5;
+    background: #f5f5f5;
     border: 1px solid transparent;
     border-radius: 14px;
     transition: $base-transition;
     &.disabled {
         pointer-events: none;
         background: transparent;
-        color: #A9A9A9;
-        border-color: #D9D9D9;
+        color: #a9a9a9;
+        border-color: #d9d9d9;
     }
     &.active {
         background: $secondary-color;

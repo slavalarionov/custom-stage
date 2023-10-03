@@ -1,21 +1,15 @@
 <script setup lang="ts">
 const props = defineProps({
-    colors: {
-        type: Array,
-        required: false,
-    },
     visible: {
-        type:Boolean,
-        required:false,
-        default:false
+        type: Boolean,
+        required: false,
+        default: false
     }
 })
 </script>
 
 <template>
-    <div v-if="props.visible" class="loader">
-
-    </div>
+    <div v-if="props.visible" class="loader"></div>
 </template>
 
 <style lang="scss">
@@ -28,7 +22,7 @@ const props = defineProps({
     &::before,
     &::after {
         display: block;
-        content: "";
+        content: '';
         position: absolute;
         top: 0;
         left: 0;
@@ -40,7 +34,7 @@ const props = defineProps({
         border-color: #fff;
     }
     &::after {
-        animation: loader .5s linear infinite;
+        animation: loader 0.5s linear infinite;
         border-right-color: $secondary-color;
     }
     &::before {

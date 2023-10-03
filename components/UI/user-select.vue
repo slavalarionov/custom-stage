@@ -1,31 +1,72 @@
 <script setup lang="ts">
 const props = defineProps<{
-    options: {
-        value: string,
-        text: string
-    }[] | null | undefined
+    options:
+        | {
+              value: string
+              text: string
+          }[]
+        | null
+        | undefined
     modelValue?: string
     value?: string
     label?: string
 }>()
-const value = ref(props.value) 
-watchEffect(() =>{
+const value = ref(props.value)
+watchEffect(() => {
     value.value = props.value
-} )
+})
 defineEmits(['update:modelValue', 'change:modelValue'])
 </script>
 
 <template>
     <div class="user-select-wrapper">
-        <select class="user-select" @change="$emit('update:modelValue', ($event.target as HTMLSelectElement).value)" :value="props.modelValue" v-if="props.modelValue !== (null || undefined)">
-            <option value="" class="user-select-label" v-if="props.label" selected disabled>{{ props.label }}</option>
-            <option :value="option.value" v-for="(option, idx) in props.options">
+        <select
+            v-if="props.modelValue !== (null || undefined)"
+            class="user-select"
+            :value="props.modelValue"
+            @change="
+                $emit(
+                    'update:modelValue',
+                    ($event.target as HTMLSelectElement).value
+                )
+            "
+        >
+            <option
+                v-if="props.label"
+                value=""
+                class="user-select-label"
+                selected
+                disabled
+            >
+                {{ props.label }}
+            </option>
+            <option
+                v-for="(option, idx) in props.options"
+                :key="idx"
+                :value="option.value"
+            >
                 {{ option.text }}
             </option>
         </select>
-        <select class="user-select" :value="value" v-else-if="value !== (null || undefined)">
-            <option value="" class="user-select-label" v-if="props.label" selected disabled>{{props.label}}</option>
-            <option :value="option.value" v-for="(option, idx) in props.options">
+        <select
+            v-else-if="value !== (null || undefined)"
+            class="user-select"
+            :value="value"
+        >
+            <option
+                v-if="props.label"
+                value=""
+                class="user-select-label"
+                selected
+                disabled
+            >
+                {{ props.label }}
+            </option>
+            <option
+                v-for="(option, idx) in props.options"
+                :key="idx"
+                :value="option.value"
+            >
                 {{ option.text }}
             </option>
         </select>
@@ -43,7 +84,7 @@ defineEmits(['update:modelValue', 'change:modelValue'])
     justify-content: center;
     align-items: center;
     border-radius: 50px;
-    background: #F5F5F5;
+    background: #f5f5f5;
     padding: 12px 40px 12px 20px;
     line-height: normal;
     border: none;

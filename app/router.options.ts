@@ -1,7 +1,7 @@
-import type { RouterConfig } from "@nuxt/schema";
+import type { RouterConfig } from '@nuxt/schema'
 
 export default <RouterConfig>{
-    scrollBehavior(to, from, savedPosition) {
+    scrollBehavior(_to, _from, savedPosition) {
         return savedPosition
     }
-};
+}

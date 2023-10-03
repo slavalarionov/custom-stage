@@ -1,37 +1,87 @@
 <script setup lang="ts">
-import type watchStraps from '@/types/watchStraps'
+import type watchStrapsType from '@/types/watchStraps'
 const configuratorStore = useConfiguratorStore()
 const props = defineProps<{
-    watchStraps: watchStraps | null
+    watchStraps: watchStrapsType | null
 }>()
 </script>
 
 <template>
     <transition name="fade-right">
-        <div class="strap-step" v-if="props.watchStraps?.data">
-        <div class="strap-step__wrapper">
-            <div
-            :class="['strap-step__item', {'choosen': item.choosen}]"
-            v-for="(item, idx) in props.watchStraps.data"
-            @click="configuratorStore.chooseStrapModel(item.attributes.watch_strap.strap_name)"
-            >
-                <div class="strap-step__item_image-inner">
-                    <img v-if="!configuratorStore.selectedWatchModel?.model_name.includes('ultra')" rel="prefetch" :src="$config.public.API_BASE_URL + item.attributes.watch_strap.preview_image?.data.attributes.url" alt="" class="strap-step__item_image">
-                    <img v-else rel="prefetch" :src="$config.public.API_BASE_URL + item.attributes.watch_strap.ultra_preview_image?.data.attributes.url" alt="" class="strap-step__item_image">
+        <div v-if="props.watchStraps?.data" class="strap-step">
+            <div class="strap-step__wrapper">
+                <div
+                    v-for="(item, idx) in props.watchStraps.data"
+                    :key="idx"
+                    :class="['strap-step__item', { choosen: item.choosen }]"
+                    @click="
+                        configuratorStore.chooseStrapModel(
+                            item.attributes.watch_strap.strap_name
+                        )
+                    "
+                >
+                    <div class="strap-step__item_image-inner">
+                        <img
+                            v-if="
+                                !configuratorStore.selectedWatchModel?.model_name.includes(
+                                    'ultra'
+                                )
+                            "
+                            rel="prefetch"
+                            :src="
+                                $config.public.API_BASE_URL +
+                                item.attributes.watch_strap.preview_image?.data
+                                    .attributes.url
+                            "
+                            alt=""
+                            class="strap-step__item_image"
+                        />
+                        <img
+                            v-else
+                            rel="prefetch"
+                            :src="
+                                $config.public.API_BASE_URL +
+                                item.attributes.watch_strap.ultra_preview_image
+                                    ?.data.attributes.url
+                            "
+                            alt=""
+                            class="strap-step__item_image"
+                        />
+                    </div>
+                    <h4 class="strap-step__item_title">
+                        {{ item.attributes.watch_strap.strap_title }}
+                    </h4>
+                    <p class="strap-step__item_description">
+                        {{ item.attributes.watch_strap.strap_description }}
+                    </p>
+                    <p class="strap-step__item_price">
+                        {{ item.attributes.watch_strap.price }}₽
+                    </p>
+                    <transition name="fade">
+                        <primary-btn
+                            v-if="item.choosen"
+                            class="strap-step__item_next-btn"
+                            :active="item.choosen"
+                            @click="
+                                $router.push({
+                                    query: {
+                                        step: configuratorStore.nextStepQuery
+                                    }
+                                })
+                            "
+                        >
+                            Далее
+                            {{
+                                configuratorStore.currentStepNum +
+                                1 +
+                                '/' +
+                                configuratorStore.stepsAmount
+                            }}
+                        </primary-btn>
+                    </transition>
                 </div>
-                <h4 class="strap-step__item_title"> {{ item.attributes.watch_strap.strap_title }} </h4>
-                <p class="strap-step__item_description">
-                    {{ item.attributes.watch_strap.strap_description }}
-                </p>
-                <p class="strap-step__item_price"> {{ item.attributes.watch_strap.price }}₽ </p>
-                <transition name="fade">
-                    <primary-btn class="strap-step__item_next-btn" :active="item.choosen" v-if="item.choosen" @click="$router.push({query:{step: configuratorStore.nextStepQuery}})">
-                        Далее {{ configuratorStore.currentStepNum+1 + '/' + configuratorStore.stepsAmount }}
-                    </primary-btn>
-                </transition>
             </div>
         </div>
-    </div>
     </transition>
 </template>
 
@@ -52,7 +102,7 @@ const props = defineProps<{
         max-width: 220px;
         &.choosen {
             .strap-step__item_image-inner {
-                border-color: #01416D;
+                border-color: #01416d;
                 background: #fff;
             }
         }
@@ -62,7 +112,7 @@ const props = defineProps<{
             height: 100%;
             max-height: 260px;
             border-radius: 56px;
-            background: #EFEFEF;
+            background: #efefef;
             min-height: 260px;
             border: 1px solid transparent;
             transition: 0.2s ease;
