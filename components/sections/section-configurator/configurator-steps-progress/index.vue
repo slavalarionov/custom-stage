@@ -24,15 +24,20 @@ const navigateToStep = (name: string) => {
                 step: props.steps[name as keyof typeof props.steps].queryParam
             }
         })
-        swiperInstance.value.slideTo(
-            props.steps[name as keyof typeof props.steps].id - 1
-        )
     }
 }
 const swiperInstance: Ref<null | any> = ref(null)
 const initSwiper = (e) => {
     swiperInstance.value = e
 }
+watch(
+    () => configuratorStore.currentStepNum,
+    () => {
+        if (swiperInstance.value) {
+            swiperInstance.value.slideTo(configuratorStore.currentStepNum - 1)
+        }
+    }
+)
 </script>
 
 <template>
