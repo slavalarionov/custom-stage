@@ -1,5 +1,5 @@
 // import { cloneDeep } from 'lodash'
-import cloneDeep from 'lodash/clonedeep.js'
+import cloneDeep from 'lodash/fp/clonedeep.js'
 import watchStrapsType from '@/types/watchStraps'
 import watchModelsType, { additionalOptionsType } from 'types/watchModels'
 import watchModelSizesType from 'types/watchModelSizes'
