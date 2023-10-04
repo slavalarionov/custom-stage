@@ -321,6 +321,7 @@ configuratorStore.$subscribe((_mutation, state) => {
         }
         &_image {
             max-width: 110px;
+            margin-bottom: 0;
         }
     }
 }
