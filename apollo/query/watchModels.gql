@@ -43,6 +43,7 @@ query {
                     color_name
                     color_title
                     color_code
+                    default_selected
                     view_1 {
                       data {
                         attributes {
@@ -69,6 +70,7 @@ query {
                     color_name
                     color_title
                     color_code
+                    default_selected
                     view_1 {
                       data {
                         attributes {
@@ -95,6 +97,7 @@ query {
                     color_name
                     color_title
                     color_code
+                    default_selected
                     view_1 {
                       data {
                         attributes {
@@ -121,6 +124,7 @@ query {
                     color_name
                     color_title
                     color_code
+                    default_selected
                     view_1 {
                       data {
                         attributes {
@@ -147,6 +151,7 @@ query {
                     color_name
                     color_title
                     color_code
+                    default_selected
                     view_1 {
                       data {
                         attributes {

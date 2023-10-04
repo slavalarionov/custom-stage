@@ -9,6 +9,7 @@ type strapColorParam = {
     color_name: string
     color_title: string
     color_code: string
+    default_selected: boolean | null
     view_1: {
         data: {
             attributes: {
@@ -36,6 +37,7 @@ type strapBuckleColorParam = {
     color_name: string
     color_title: string
     color_code: string
+    default_selected: boolean | null
     view_1: {
         data: {
             attributes: {

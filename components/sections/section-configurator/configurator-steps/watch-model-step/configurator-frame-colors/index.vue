@@ -46,7 +46,7 @@ const watchFrameColors: ComputedRef<frameColorsType | null> = computed(() => {
                                 :style="{ background: color.color_code }"
                             ></div>
                             <p class="configurator__frame-colors_item_name">
-                                {{ color.color_name }}
+                                {{ color.color_title }}
                             </p>
                         </button>
                     </div>

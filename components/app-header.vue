@@ -1,18 +1,8 @@
 <script setup lang="ts">
 const generalNavItems = [
     {
-        text: 'Ремешки для Apple Watch',
-        href: '/configurator',
-        type: 'link'
-    },
-    {
-        text: 'Чехлы для iPhone ',
-        href: '/',
-        type: 'link'
-    },
-    {
-        text: 'Чехлы для AirPods',
-        href: '/',
+        text: 'Вернуться на сайт',
+        href: 'https://slavalarionov.com/',
         type: 'link'
     }
 ]

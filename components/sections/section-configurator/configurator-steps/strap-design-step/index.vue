@@ -719,7 +719,7 @@ configuratorStore.$subscribe((_mutation, state) => {
                                         }}</span
                                     >
                                     <span
-                                        class="configurator__desuign-step_param_title"
+                                        class="configurator__design-step_param_title"
                                         >{{ item.param_title }}</span
                                     >
                                 </h4>
@@ -754,7 +754,7 @@ configuratorStore.$subscribe((_mutation, state) => {
                                         :style="`background-color: ${option.color_code}`"
                                     ></div>
                                     <span
-                                        class="configurator__desuign-step_param_option_title"
+                                        class="configurator__design-step_param_option_title"
                                         >{{ option.color_title }}</span
                                     >
                                 </div>
@@ -784,7 +784,7 @@ configuratorStore.$subscribe((_mutation, state) => {
                                         :style="`background-color: ${option.color_code}`"
                                     ></div>
                                     <span
-                                        class="configurator__desuign-step_param_option_title"
+                                        class="configurator__design-step_param_option_title"
                                         >{{ option.color_title }}</span
                                     >
                                 </div>
@@ -812,7 +812,7 @@ configuratorStore.$subscribe((_mutation, state) => {
                                         :style="`background-color: ${option.color_code}`"
                                     ></div>
                                     <span
-                                        class="configurator__desuign-step_param_option_title"
+                                        class="configurator__design-step_param_option_title"
                                         >{{ option.color_title }}</span
                                     >
                                 </div>
@@ -842,7 +842,7 @@ configuratorStore.$subscribe((_mutation, state) => {
                                         :style="`background-color: ${option.color_code}`"
                                     ></div>
                                     <span
-                                        class="configurator__desuign-step_param_option_title"
+                                        class="configurator__design-step_param_option_title"
                                         >{{ option.color_title }}</span
                                     >
                                 </div>
@@ -892,7 +892,7 @@ configuratorStore.$subscribe((_mutation, state) => {
                                         />
                                     </div>
                                     <span
-                                        class="configurator__desuign-step_param_option_title"
+                                        class="configurator__design-step_param_option_title"
                                         >{{ option.color_title }}</span
                                     >
                                 </swiper-slide>
@@ -1088,7 +1088,7 @@ configuratorStore.$subscribe((_mutation, state) => {
         background: transparent;
         border-radius: 0;
         border: none;
-        & .configurator__desuign-step_param_option_title {
+        & .configurator__design-step_param_option_title {
             display: block;
         }
         & .configurator__design-step_param_option_preview-img-inner {
@@ -1145,6 +1145,7 @@ configuratorStore.$subscribe((_mutation, state) => {
         margin: 0 auto;
     }
     .configurator__design-step_preview {
+        position: static;
         flex-basis: 100%;
         grid-template-rows: 300px 300px;
         margin: 0 auto;
@@ -1187,8 +1188,14 @@ configuratorStore.$subscribe((_mutation, state) => {
         min-height: 22px;
         margin-right: 0;
     }
-    .configurator__desuign-step_param_option_title {
+    .configurator__design-step_param_option_title {
         display: none;
+        margin-left: 12px;
+    }
+    .configurator__design-step_param_option {
+        &.choosen .configurator__design-step_param_option_title {
+            display: block;
+        }
     }
 }
 </style>

@@ -500,6 +500,19 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
             }
             return false
         },
+        currentAvailableStep(): number {
+            if (this.steps) {
+                let count = 1
+                for (const item in this.steps) {
+                    const step = this.steps[item as keyof typeof this.steps]
+                    if (step.isChoosen) {
+                        count++
+                    }
+                }
+                return count
+            }
+            return 0
+        },
         totalPrice(): number | null {
             if (
                 this.selectedStrapModel !== null &&
