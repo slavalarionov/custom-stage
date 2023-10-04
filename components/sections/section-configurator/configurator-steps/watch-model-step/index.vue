@@ -352,6 +352,7 @@ configuratorStore.$subscribe((_mutation, state) => {
         }
         &_image {
             width: 35%;
+            min-height: 45vw;
         }
         &.choosen {
             margin-bottom: 83px;
