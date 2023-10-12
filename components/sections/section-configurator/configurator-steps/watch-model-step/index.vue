@@ -21,16 +21,13 @@ configuratorStore.$subscribe((_mutation, state) => {
 </script>
 
 <template>
-    <div v-if="configuratorStore.currentStepNum === 1" class="watch-model-step">
-        <div v-if="watchModels" class="watch-model-step__content">
-            <div class="watch-model-step__inner">
+    <div v-if="configuratorStore.currentStepNum === 1" :class="s.step">
+        <div v-if="watchModels" :class="s.stepContent">
+            <div :class="s.stepInner">
                 <div
                     v-for="(model, idx) in watchModels"
                     :key="idx"
-                    :class="[
-                        'watch-model-step__item',
-                        { choosen: model.choosen }
-                    ]"
+                    :class="[s.stepItem, { [s.choosen]: model.choosen }]"
                     @click="
                         !model.choosen
                             ? configuratorStore.chooseWatchModel(idx)
@@ -43,26 +40,26 @@ configuratorStore.$subscribe((_mutation, state) => {
                             $config.public.API_BASE_URL +
                             model.main_image.data.attributes.url
                         "
-                        alt=""
-                        class="watch-model-step__item_image"
+                        alt="watch-model"
+                        :class="s.stepItemImage"
                     />
-                    <div class="watch-model-step__item_info">
-                        <div class="watch-model-step__item_title">
-                            <p class="watch-model-step__item_title_part">
+                    <div :class="s.stepItemInfo">
+                        <div :class="s.stepItemTitle">
+                            <p :class="s.stepItemTitlePart">
                                 {{ model.watch_model_manufacturer }}
                             </p>
-                            <p class="watch-model-step__item_title_part">
+                            <p :class="s.stepItemTitlePart">
                                 {{ model.watch_model_name }}
                             </p>
                         </div>
-                        <div class="watch-model-step__item_sizes">
+                        <div :class="s.stepItemSizes">
                             <button
                                 v-for="(item, id) in model.watch_sizes"
                                 :key="id"
                                 type="button"
                                 :class="[
-                                    'watch-model-step__item_sizes_item',
-                                    { choosen: item.choosen }
+                                    s.stepItemSizesItem,
+                                    { [s.choosen]: item.choosen }
                                 ]"
                                 @click.stop="
                                     configuratorStore.chooseWatchModel(idx, id)
@@ -74,14 +71,14 @@ configuratorStore.$subscribe((_mutation, state) => {
                     </div>
                     <div
                         v-if="watchFrameColors && model.choosen"
-                        class="watch-model-step__item_colors"
+                        :class="s.stepItemColors"
                     >
                         <div
                             v-for="(color, id) in watchFrameColors"
                             :key="id"
                             :class="[
-                                'watch-model-step__item_color',
-                                { choosen: color.choosen }
+                                s.stepItemColor,
+                                { [s.choosen]: color.choosen }
                             ]"
                             @click="
                                 configuratorStore.chooseFrameColor(
@@ -90,7 +87,7 @@ configuratorStore.$subscribe((_mutation, state) => {
                             "
                         >
                             <div
-                                class="watch-model-step__item_color_preview"
+                                :class="s.stepItemColorPreview"
                                 :style="`background: ${color.color_code};`"
                             ></div>
                         </div>
@@ -98,7 +95,7 @@ configuratorStore.$subscribe((_mutation, state) => {
                     <transition name="fade">
                         <primary-btn
                             v-if="model.choosen"
-                            class="watch-model-step__item_next-btn"
+                            :class="s.stepItemNextBtn"
                             :disabled="!configuratorStore.nextStepReady"
                             :active="
                                 model.choosen && configuratorStore.nextStepReady
@@ -127,18 +124,18 @@ configuratorStore.$subscribe((_mutation, state) => {
     </div>
 </template>
 
-<style lang="scss">
-.watch-model-step {
+<style lang="scss" module="s">
+.step {
     width: 100%;
     margin-top: 20px;
 }
-.watch-model-step__inner {
+.stepInner {
     width: 100%;
     display: flex;
     align-items: stretch;
     justify-content: space-between;
 }
-.watch-model-step__item {
+.stepItem {
     position: relative;
     display: flex;
     flex-direction: column;
@@ -158,36 +155,36 @@ configuratorStore.$subscribe((_mutation, state) => {
         border-color: $secondary-color;
         background: #fff;
     }
-    &_image {
+    &Image {
         pointer-events: none;
         width: 100%;
         max-width: 140px;
         margin-bottom: 30px;
         object-fit: cover;
     }
-    &_info {
+    &Info {
         margin-top: auto;
         width: 100%;
         display: flex;
         flex-direction: column;
         align-items: center;
     }
-    &_title {
+    &Title {
         text-align: center;
         font-size: 16px;
         font-weight: 300;
         line-height: 24px;
     }
-    &_title_part {
+    &TitlePart {
         display: block;
     }
-    &_sizes {
+    &Sizes {
         width: 100%;
         max-width: 180px;
         display: flex;
         justify-content: center;
         margin-top: 14px;
-        &_item {
+        &Item {
             display: flex;
             align-items: center;
             justify-content: center;
@@ -212,11 +209,11 @@ configuratorStore.$subscribe((_mutation, state) => {
             }
         }
     }
-    &_colors {
+    &Colors {
         width: 100%;
         display: none;
     }
-    &_color {
+    &Color {
         display: flex;
         align-items: center;
         justify-content: center;
@@ -234,14 +231,14 @@ configuratorStore.$subscribe((_mutation, state) => {
         &.choosen {
             border-color: $secondary-color;
         }
-        &_preview {
+        &Preview {
             width: 100%;
             height: 100%;
             border-radius: 50%;
             background: red;
         }
     }
-    &_next-btn {
+    &NextBtn {
         position: absolute;
         bottom: -16px;
         left: 50%;
@@ -253,122 +250,122 @@ configuratorStore.$subscribe((_mutation, state) => {
 }
 
 @media (max-width: 1400px) {
-    .watch-model-step__item {
+    .stepItem {
         padding: 30px;
     }
 }
 @media (max-width: 1300px) {
-    .watch-model-step__item {
+    .stepItem {
         padding: 30px;
         flex-basis: calc(25% - 20px);
-        &_image {
+        &Image {
             max-width: 120px;
         }
         border-radius: 42px;
     }
-    .watch-model-step__item_sizes {
-        &_item {
+    .stepItemSizes {
+        &Item {
             font-size: 14px;
             line-height: 18px;
         }
     }
 }
 @media (max-width: 1100px) {
-    .watch-model-step {
+    .step {
         margin-top: 0;
     }
-    .watch-model-step__inner {
+    .stepInner {
         flex-wrap: wrap;
         max-width: 800px;
         margin: 0 auto;
     }
-    .watch-model-step__item {
+    .stepItem {
         flex-direction: row;
         flex-wrap: wrap;
         flex-basis: calc(50% - 20px);
         &:nth-child(n + 3) {
             margin-top: 30px;
         }
-        &_image {
+        &Image {
             flex-basis: 30%;
             min-height: auto;
         }
-        &_info {
+        &Info {
             margin: 0 0 0 12px;
             flex-basis: 55%;
         }
-        &_colors {
+        &Colors {
             display: flex;
             flex-wrap: wrap;
             margin-top: 10px;
             gap: 10px;
         }
-        &_color {
+        &Color {
             margin: 0;
         }
-        &_sizes_item {
+        &SizesItem {
             padding: 10px 16px;
             max-width: 80px;
         }
     }
 }
 @media (max-width: 850px) {
-    .watch-model-step__item {
+    .stepItem {
         flex-basis: calc(50% - 8px);
         padding: 20px 27px 20px 27px;
         &:nth-child(n + 3) {
             margin-top: 16px;
         }
-        &_image {
+        &Image {
             max-width: 110px;
             margin-bottom: 0;
         }
     }
 }
 @media (max-width: 750px) {
-    .watch-model-step__item {
+    .stepItem {
         justify-content: center;
     }
-    .watch-model-step__item_info {
+    .stepItemInfo {
         flex-basis: 100%;
     }
 }
 @media (max-width: 650px) {
-    .watch-model-step__inner {
+    .stepInner {
         max-width: 500px;
     }
-    .watch-model-step__item_info {
+    .stepItemInfo {
         flex-basis: 55%;
         max-width: 220px;
     }
-    .watch-model-step__item {
+    .stepItem {
         flex-basis: 100%;
         justify-content: space-between;
         &:nth-child(n + 2) {
             margin-top: 16px;
         }
-        &_info {
+        &Info {
             width: fit-content;
         }
-        &_image {
+        &Image {
             width: 35%;
             min-height: 45vw;
         }
         &.choosen {
             margin-bottom: 83px;
         }
-        &_next-btn {
+        &NextBtn {
             display: block;
         }
     }
 }
 @media (max-width: 370px) {
-    .watch-model-step__item {
-        &_title {
+    .stepItem {
+        &Title {
             font-size: 14px;
             line-height: 20px;
         }
-        &_sizes_item {
+        &SizesItem {
             font-size: 12px;
             line-height: 16px;
             padding: 8px 12px;

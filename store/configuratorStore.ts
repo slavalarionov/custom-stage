@@ -9,7 +9,7 @@ import frameColorsType from 'types/frameColors'
 import configuratorSteps from 'types/configuratorSteps'
 import watchStrapsType, {
     singleWatchStrap,
-    strapParams,
+    strapParamsType,
     strapColorParam
 } from 'types/watchStraps'
 interface state {
@@ -139,8 +139,8 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
                         this.steps.model.modelSize =
                             item.watch_sizes[sizeId].watch_size
                         this.steps.model.modelName = item.watch_model_name
-                        if (item.frame_colors.length === 1) {
-                            item.frame_colors[0].choosen = true
+                        if (!item.frame_colors.find((color) => color.choosen)) {
+                            this.chooseFrameColor()
                         }
                     } else {
                         item.choosen = false
@@ -373,7 +373,7 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
             }
             return null
         },
-        selectedStrapModelParams(): strapParams | null {
+        selectedStrapModelParams(): strapParamsType | null {
             if (this.selectedStrapModel) {
                 return this.selectedStrapModel?.attributes.watch_strap
                     .strap_params

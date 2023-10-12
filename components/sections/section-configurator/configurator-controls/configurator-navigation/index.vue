@@ -19,18 +19,22 @@ const nextStepReady = computed(() => {
 </script>
 
 <template>
-    <div class="configurator__navigation">
+    <div :class="s.navigation">
         <primary-btn
-            v-if="currentStepNum === 1"
-            class="configurator__navigation_btn"
+            :class="[
+                s.navigationBtn,
+                s.homeBtn,
+                { [s.currentStepFirst]: currentStepNum === 1 }
+            ]"
             to="/"
         >
-            На главную
+            <span :class="s.navigationBtnLongText">На главную</span>
+            <span :class="s.navigationBtnShortText">Главная</span>
         </primary-btn>
         <primary-btn
             v-if="currentStepNum > 1"
             type="button"
-            class="configurator__navigation_btn"
+            :class="s.navigationBtn"
             @click="$router.push({ query: { step: prevStepQuery } })"
         >
             Назад
@@ -38,7 +42,7 @@ const nextStepReady = computed(() => {
         <primary-btn
             v-if="nextStepQuery"
             type="button"
-            :class="['configurator__navigation_btn']"
+            :class="s.navigationBtn"
             :disabled="!nextStepReady"
             :active="nextStepReady"
             @click="$router.push({ query: { step: nextStepQuery } })"
@@ -48,9 +52,7 @@ const nextStepReady = computed(() => {
         <primary-btn
             v-if="currentStepNum === stepsAmount"
             type="button"
-            :class="[
-                'configurator__navigation_btn configurator__navigation_btn'
-            ]"
+            :class="[s.navigationBtn, s.navigationBtn]"
             :active="currentStepNum === stepsAmount"
             @click="configuratorStore.pay"
         >
@@ -59,12 +61,12 @@ const nextStepReady = computed(() => {
     </div>
 </template>
 
-<style lang="scss">
-.configurator__navigation {
+<style lang="scss" module="s">
+.navigation {
     display: flex;
     align-items: center;
     margin-left: auto;
-    &_btn {
+    &Btn {
         width: fit-content;
         margin-right: 13px;
         padding: 12px 20px;
@@ -73,11 +75,36 @@ const nextStepReady = computed(() => {
         }
     }
 }
+.homeBtn {
+    display: none;
+    &.currentStepFirst {
+        display: block;
+    }
+}
+.navigationBtnLongText {
+    display: block;
+}
+.navigationBtnShortText {
+    display: none;
+}
 @media (max-width: 750px) {
-    .configurator__navigation {
+    .navigation {
         position: absolute;
         top: 20px;
         right: 20px;
+    }
+}
+@media (max-width: 550px) {
+    .homeBtn {
+        display: block;
+    }
+}
+@media (max-width: 400px) {
+    .navigationBtnLongText {
+        display: none;
+    }
+    .navigationBtnShortText {
+        display: block;
     }
 }
 </style>

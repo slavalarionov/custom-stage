@@ -62,6 +62,10 @@ const animationArr = ref([
         name: 'fade-left-static'
     }
 ])
+const onFixedView = (value: boolean) => {
+    emit('fixedView', value)
+}
+const emit = defineEmits(['fixedView'])
 </script>
 
 <template>
@@ -91,6 +95,7 @@ const animationArr = ref([
                 class="configurator__steps_section"
                 :selected-watch-model="selectedWatchModel"
                 :selected-strap-model="selectedStrapModel"
+                @fixed-view="onFixedView"
             />
         </transition>
         <transition :name="animationArr[3].name">

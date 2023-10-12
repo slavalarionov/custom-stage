@@ -3,7 +3,6 @@ import configuratorControls from '@/components/sections/section-configurator/con
 import configuratorSteps from '@/components/sections/section-configurator/configurator-steps/index.vue'
 import ConfiguratorStepsProgress from '@/components/sections/section-configurator/configurator-steps-progress/index.vue'
 import watchModelsType, { singleWatchModelType } from '@/types/watchModels'
-
 const configuratorStore = useConfiguratorStore()
 const configuratorStepsArr = computed(() => {
     return configuratorStore.steps
@@ -19,66 +18,93 @@ const watchModels: ComputedRef<watchModelsType | null> = computed(() => {
 const currentStepNum = computed(() => {
     return configuratorStore.currentStepNum
 })
+const fixedView: Ref<boolean> = ref(false)
+const onFixedView = (value: boolean) => {
+    console.log('value', value)
+    fixedView.value = value
+}
 </script>
 
 <template>
-    <section class="configurator__section">
-        <div class="container configurator__section_container">
-            <h2 class="configurator__title">
+    <section :class="s.configuratorSection">
+        <div
+            :class="['container', s.container, s.configuratorSectionContainer]"
+        >
+            <h2 :class="s.configuratorTitle">
                 Создай уникальный ремешок для своих Apple Watch
             </h2>
             <transition name="fade-up">
-                <div v-if="watchModels" class="configurator__content">
+                <div v-if="watchModels" :class="s.configuratorContent">
                     <configurator-steps-progress
                         :steps="configuratorStepsArr"
                     />
+                    <div
+                        :class="[
+                            s.configuratorFixedViewLayer,
+                            { [s.active]: fixedView }
+                        ]"
+                    ></div>
                     <configurator-controls
                         :selected-watch-model="selectedWatchModel"
                         :current-step-num="currentStepNum"
+                        :fixed-view="fixedView"
                     />
-                    <configurator-steps />
+                    <configurator-steps @fixed-view="onFixedView" />
                 </div>
             </transition>
         </div>
     </section>
 </template>
 
-<style lang="scss">
-.configurator__section {
+<style lang="scss" module="s">
+.configuratorSection {
     padding: 60px 0;
 }
-.configurator__title {
+.configuratorTitle {
     max-width: 630px;
     font-weight: 300;
     font-size: 48px;
     color: #333;
 }
 @media (max-width: 1500px) {
-    .configurator__title {
+    .configuratorTitle {
         font-size: 40px;
         max-width: 550px;
     }
 }
 @media (max-width: 1200px) {
-    .configurator__title {
+    .configuratorTitle {
         font-size: 32px;
         max-width: 450px;
     }
 }
 @media (max-width: 750px) {
-    .configurator__section {
+    .configuratorSection {
         position: relative;
         padding-top: 105px;
     }
-    .configurator__title {
+    .configuratorTitle {
         font-size: 28px;
         max-width: 400px;
     }
 }
 @media (max-width: 700px) {
-    .configurator__title {
+    .configuratorTitle {
         font-size: 24px;
         max-width: 350px;
+    }
+}
+@media (max-width: 550px) {
+    .configuratorFixedViewLayer {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        background: #fff;
+        z-index: 10;
+        &.active {
+            height: calc(84vw + 96px);
+        }
     }
 }
 </style>

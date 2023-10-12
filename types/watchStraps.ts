@@ -1,4 +1,4 @@
-type strapParams = {
+type strapParamsType = {
     param_title: string
     param_name: string
     param_price: number
@@ -83,40 +83,41 @@ type finalView = {
         }
     }
 }
+type watchStrapDataType = {
+    strap_name: string
+    strap_title: string
+    strap_description: string
+    strap_full_description: string
+    price: number
+    preview_image: {
+        data: {
+            attributes: {
+                url: string
+            }
+        }
+    }
+    ultra_preview_image: {
+        data: {
+            attributes: {
+                url: string
+            }
+        }
+    }
+    leather_colors: strapColorParam[]
+    stitching_colors: strapColorParam[]
+    edge_colors: strapColorParam[]
+    buckle_colors: strapColorParam[]
+    adapter_colors: strapBuckleColorParam[]
+    view_1: strapViewImage
+    view_2: strapViewImage
+    view_3: strapViewImage
+    final_view: finalView
+    strap_params: strapParamsType
+}
 type singleWatchStrap = {
     choosen: boolean
     attributes: {
-        watch_strap: {
-            strap_name: string
-            strap_title: string
-            strap_description: string
-            strap_full_description: string
-            price: number
-            preview_image: {
-                data: {
-                    attributes: {
-                        url: string
-                    }
-                }
-            }
-            ultra_preview_image: {
-                data: {
-                    attributes: {
-                        url: string
-                    }
-                }
-            }
-            leather_colors: strapColorParam[]
-            stitching_colors: strapColorParam[]
-            edge_colors: strapColorParam[]
-            buckle_colors: strapColorParam[]
-            adapter_colors: strapBuckleColorParam[]
-            view_1: strapViewImage
-            view_2: strapViewImage
-            view_3: strapViewImage
-            final_view: finalView
-            strap_params: strapParams
-        }
+        watch_strap: watchStrapDataType
     }
 }
 type watchStraps = {
@@ -125,7 +126,8 @@ type watchStraps = {
 export type {
     watchStraps as default,
     singleWatchStrap,
-    strapParams,
+    watchStrapDataType,
+    strapParamsType,
     strapColorParam,
     strapBuckleColorParam,
     strapViewImage

@@ -6,6 +6,20 @@
 .fade-leave-to {
     opacity: 0;
 }
+.fade-delay-enter-active,
+.fade-delay-leave-active {
+    transition: opacity .4s ease;
+}
+.fade-delay-enter-from,
+.fade-delay-leave-to {
+    opacity: 0;
+}
+.fade-delay-enter-active {
+    transition-duration: 0.1s ease-out;
+}
+.fade-delay-leave-active {
+    transition-delay: 0.2s;
+}
 .fade-static-enter-active,
 .fade-static-leave-active {
     position: absolute !important;

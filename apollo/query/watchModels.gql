@@ -39,7 +39,7 @@ query {
                       }
                     }
                   }
-                  leather_colors(pagination: { limit: 100 }) {
+                  leather_colors(pagination: { limit: 20 }) {
                     color_name
                     color_title
                     color_code
@@ -66,7 +66,7 @@ query {
                       }
                     }
                   }
-                  stitching_colors(pagination: { limit: 100 }) {
+                  stitching_colors(pagination: { limit: 20 }) {
                     color_name
                     color_title
                     color_code
@@ -93,7 +93,7 @@ query {
                       }
                     }
                   }
-                  edge_colors(pagination: { limit: 100 }) {
+                  edge_colors(pagination: { limit: 20 }) {
                     color_name
                     color_title
                     color_code
@@ -120,7 +120,7 @@ query {
                       }
                     }
                   }
-                  buckle_colors(pagination: { limit: 100 }) {
+                  buckle_colors(pagination: { limit: 20 }) {
                     color_name
                     color_title
                     color_code
@@ -147,7 +147,7 @@ query {
                       }
                     }
                   }
-                  adapter_colors(pagination: { limit: 100 }) {
+                  adapter_colors(pagination: { limit: 20 }) {
                     color_name
                     color_title
                     color_code
