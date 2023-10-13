@@ -580,7 +580,7 @@ const props = defineProps<{
 @media (max-width: 550px) {
     .preview {
         &.viewFixed {
-            height: 84vw;
+            height: 88vw;
             & .previewInner {
                 position: fixed;
                 left: 0;
@@ -590,12 +590,6 @@ const props = defineProps<{
                 z-index: 1000;
             }
         }
-    }
-    .previewInner {
-        // grid-template-rows: 35vw 35vw;
-        // top: 94px;
-        // left: 0;
-        // overflow: hidden;
     }
 }
 </style>

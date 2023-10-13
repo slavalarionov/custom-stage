@@ -280,7 +280,7 @@ onMounted(() => {
             & .paramOptionTitle {
                 max-width: 0;
                 overflow: hidden;
-                margin-left: 12px;
+                margin-left: 0;
                 white-space: nowrap;
                 // transform: scale(0);
                 opacity: 0;
@@ -290,7 +290,7 @@ onMounted(() => {
                 & .paramOptionTitle {
                     max-width: 150px;
                     opacity: 1;
-                    // transform: scale(1);
+                    margin-left: 12px;
                     transition-duration: 0.5s;
                     transition:
                         max-width 0.5s ease-out,

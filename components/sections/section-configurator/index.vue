@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useRoute } from 'vue-router'
 import configuratorControls from '@/components/sections/section-configurator/configurator-controls/index.vue'
 import configuratorSteps from '@/components/sections/section-configurator/configurator-steps/index.vue'
 import ConfiguratorStepsProgress from '@/components/sections/section-configurator/configurator-steps-progress/index.vue'
@@ -23,6 +24,24 @@ const onFixedView = (value: boolean) => {
     console.log('value', value)
     fixedView.value = value
 }
+const ConfiguratorStepsProgressRef = ref<InstanceType<
+    typeof ConfiguratorStepsProgress
+> | null>()
+const route = useRoute()
+watch(
+    () => route.fullPath,
+    () => {
+        setTimeout(() => {
+            const configuratorProgressEl =
+                ConfiguratorStepsProgressRef.value?.$el
+            if (window.innerWidth < 550) {
+                window.scrollTo(0, 0)
+            } else {
+                window.scrollTo(0, configuratorProgressEl.offsetTop)
+            }
+        }, 300)
+    }
+)
 </script>
 
 <template>
@@ -36,6 +55,7 @@ const onFixedView = (value: boolean) => {
             <transition name="fade-up">
                 <div v-if="watchModels" :class="s.configuratorContent">
                     <configurator-steps-progress
+                        ref="ConfiguratorStepsProgressRef"
                         :steps="configuratorStepsArr"
                     />
                     <div
@@ -103,7 +123,7 @@ const onFixedView = (value: boolean) => {
         background: #fff;
         z-index: 10;
         &.active {
-            height: calc(84vw + 96px);
+            height: calc(84vw + 130px);
         }
     }
 }

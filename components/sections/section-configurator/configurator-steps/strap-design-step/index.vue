@@ -1,5 +1,11 @@
 <script setup lang="ts">
-import { computed, type ComputedRef, onMounted, watch } from 'vue'
+import {
+    computed,
+    type ComputedRef,
+    onMounted,
+    onBeforeUnmount,
+    watch
+} from 'vue'
 import { useRoute } from 'vue-router'
 import designStepPreview from './design-preview/index.vue'
 import designStepParams from './design-params/index.vue'
@@ -44,27 +50,23 @@ configuratorStore.$subscribe((_mutation, state) => {
     }
 })
 const viewFixed: Ref<boolean> = ref(false)
-const designStepParamsRef = ref<HTMLElement>()
-onMounted(() => {
-    const observer = new IntersectionObserver(
-        (entries) => {
-            entries.forEach((entry) => {
-                if (entry.isIntersecting) {
-                    viewFixed.value = true
-                } else {
-                    viewFixed.value = false
-                }
-            })
-        },
-        {
-            rootMargin: '0px',
-            threshold: 0.2
-        }
-    )
-    console.log(designStepParamsRef.value?.$el)
-    if (designStepParamsRef.value?.$el) {
-        observer.observe(designStepParamsRef.value?.$el)
+const stepRef = ref<HTMLElement>()
+const designStepPreviewRef = ref<InstanceType<
+    typeof designStepPreview
+> | null>()
+const scrollHandler = () => {
+    console.log('scroll')
+    if (designStepPreviewRef.value?.$el.getBoundingClientRect().top < 100) {
+        viewFixed.value = true
+    } else {
+        viewFixed.value = false
     }
+}
+onMounted(() => {
+    window.addEventListener('scroll', scrollHandler)
+})
+onBeforeUnmount(() => {
+    window.removeEventListener('scroll', scrollHandler)
 })
 watch(viewFixed, (value) => {
     emit('fixedView', value)
@@ -80,9 +82,10 @@ const emit = defineEmits(['fixedView'])
 
 <template>
     <transition name="fade-right">
-        <div :class="s.step">
+        <div ref="stepRef" :class="s.step">
             <div :class="[s.stepContent, { [s.fixedView]: viewFixed }]">
                 <design-step-preview
+                    ref="designStepPreviewRef"
                     :class="[s.stepColumn, s.stepLeftColumn]"
                     :selected-strap="selectedStrapModel"
                     :frame-colors="selectedWatchModelFrameColors"
@@ -100,7 +103,6 @@ const emit = defineEmits(['fixedView'])
                         ></p>
                     </div>
                     <design-step-params
-                        ref="designStepParamsRef"
                         :params="strapParams"
                         :selected-strap-model="selectedStrapModel"
                     />

@@ -86,6 +86,7 @@ defineEmits(['update:modelValue', 'change:modelValue'])
     border-radius: 50px;
     background: #f5f5f5;
     padding: 12px 40px 12px 20px;
+    color: inherit;
     line-height: normal;
     border: none;
     outline: transparent;
