@@ -21,7 +21,6 @@ const currentStepNum = computed(() => {
 })
 const fixedView: Ref<boolean> = ref(false)
 const onFixedView = (value: boolean) => {
-    console.log('value', value)
     fixedView.value = value
 }
 const ConfiguratorStepsProgressRef = ref<InstanceType<

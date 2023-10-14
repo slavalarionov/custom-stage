@@ -21,6 +21,9 @@ const edgeColors = computed(() => {
 const buckleColors = computed(() => {
     return props.selectedStrap.buckle_colors
 })
+const adapterColors = computed(() => {
+    return props.selectedStrap.adapter_colors
+})
 const frameColors = computed(() => {
     return props.frameColors || null
 })
@@ -60,6 +63,11 @@ const frameColors = computed(() => {
             v-if="buckleColors"
             :view="props.view"
             :param-list="buckleColors"
+        />
+        <preview-item-param
+            v-if="adapterColors"
+            :view="props.view"
+            :param-list="adapterColors"
         />
     </div>
 </template>
