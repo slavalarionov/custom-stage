@@ -56,7 +56,7 @@ const designStepPreviewRef = ref<InstanceType<
 > | null>()
 const scrollHandler = () => {
     console.log('scroll')
-    if (designStepPreviewRef.value?.$el.getBoundingClientRect().top < 100) {
+    if (designStepPreviewRef.value?.$el.getBoundingClientRect().top < 20) {
         viewFixed.value = true
     } else {
         viewFixed.value = false

@@ -67,7 +67,6 @@ watch(
                     <configurator-controls
                         :selected-watch-model="selectedWatchModel"
                         :current-step-num="currentStepNum"
-                        :fixed-view="fixedView"
                     />
                     <configurator-steps @fixed-view="onFixedView" />
                 </div>
@@ -123,7 +122,7 @@ watch(
         background: #fff;
         z-index: 10;
         &.active {
-            height: calc(84vw + 130px);
+            height: calc(88vw + 40px);
         }
     }
 }

@@ -5,12 +5,11 @@ import { singleWatchModelType } from 'types/watchModels'
 const props = defineProps<{
     selectedWatchModel: singleWatchModelType | null
     currentStepNum: number
-    fixedView: boolean
 }>()
 </script>
 
 <template>
-    <div :class="[s.configuratorControls, { [s.viewFixed]: props.fixedView }]">
+    <div :class="[s.configuratorControls]">
         <transition name="fade-right">
             <configurator-params
                 v-if="currentStepNum > 1"
@@ -36,20 +35,6 @@ const props = defineProps<{
 @media (max-width: 750px) {
     .configuratorControls {
         min-height: 0;
-    }
-}
-@media (max-width: 550px) {
-    .viewFixed {
-        z-index: 1000;
-        & .configuratorControlsNav {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            justify-content: flex-end;
-            padding: 21px 20px;
-            z-index: 100;
-        }
     }
 }
 </style>
