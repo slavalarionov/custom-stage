@@ -1,274 +1,76 @@
 query {
-  watchModels {
-    data {
-      attributes {
-        watch_model {
-          model_name
-          watch_model_name
-          watch_model_manufacturer
-          main_image {
-            data {
-              attributes {
-                url
-              }
-            }
-          }
-          watch_sizes {
-            watch_size
-          }
-          watch_straps {
-            data {
-              attributes {
-                watch_strap {
-                  strap_name
-                  strap_title
-                  strap_description
-                  strap_full_description
-                  price
-                  preview_image {
-                    data {
-                      attributes {
-                        url
-                      }
-                    }
-                  }
-                  ultra_preview_image {
-                    data {
-                      attributes {
-                        url
-                      }
-                    }
-                  }
-                  leather_colors(pagination: { limit: 20 }) {
-                    color_name
-                    color_title
-                    color_code
-                    default_selected
-                    view_1 {
-                      data {
-                        attributes {
-                          url
-                        }
-                      }
-                    }
-                    view_2 {
-                      data {
-                        attributes {
-                          url
-                        }
-                      }
-                    }
-                    view_3 {
-                      data {
-                        attributes {
-                          url
-                        }
-                      }
-                    }
-                  }
-                  stitching_colors(pagination: { limit: 20 }) {
-                    color_name
-                    color_title
-                    color_code
-                    default_selected
-                    view_1 {
-                      data {
-                        attributes {
-                          url
-                        }
-                      }
-                    }
-                    view_2 {
-                      data {
-                        attributes {
-                          url
-                        }
-                      }
-                    }
-                    view_3 {
-                      data {
-                        attributes {
-                          url
-                        }
-                      }
-                    }
-                  }
-                  edge_colors(pagination: { limit: 20 }) {
-                    color_name
-                    color_title
-                    color_code
-                    default_selected
-                    view_1 {
-                      data {
-                        attributes {
-                          url
-                        }
-                      }
-                    }
-                    view_2 {
-                      data {
-                        attributes {
-                          url
-                        }
-                      }
-                    }
-                    view_3 {
-                      data {
-                        attributes {
-                          url
-                        }
-                      }
-                    }
-                  }
-                  buckle_colors(pagination: { limit: 20 }) {
-                    color_name
-                    color_title
-                    color_code
-                    default_selected
-                    view_1 {
-                      data {
-                        attributes {
-                          url
-                        }
-                      }
-                    }
-                    view_2 {
-                      data {
-                        attributes {
-                          url
-                        }
-                      }
-                    }
-                    view_3 {
-                      data {
-                        attributes {
-                          url
-                        }
-                      }
-                    }
-                  }
-                  adapter_colors(pagination: { limit: 20 }) {
-                    color_name
-                    color_title
-                    color_code
-                    default_selected
-                    view_1 {
-                      data {
-                        attributes {
-                          url
-                        }
-                      }
-                    }
-                    view_2 {
-                      data {
-                        attributes {
-                          url
-                        }
-                      }
-                    }
-                    view_3 {
-                      data {
-                        attributes {
-                          url
-                        }
-                      }
-                    }
-                    preview {
-                      data {
-                        attributes {
-                          url
-                        }
-                      }
-                    }
-                  }
-                  strap_params {
-                    param_name
-                    param_title
-                    param_price
-                  }
-                  view_1 {
+    watchModels {
+        data {
+            attributes {
+                watch_model {
+                    model_name
+                    watch_model_name
+                    watch_model_manufacturer
                     main_image {
-                      data {
-                        attributes {
-                          url
+                        data {
+                            attributes {
+                                url
+                            }
                         }
-                      }
                     }
-                  }
-                  view_2 {
-                    main_image {
-                      data {
-                        attributes {
-                          url
+                    watch_sizes {
+                        watch_size
+                    }
+                    watch_straps {
+                        data {
+                            attributes {
+                                watch_strap {
+                                    id
+                                    strap_name
+                                }
+                            }
                         }
-                      }
                     }
-                  }
-                  view_3 {
-                    main_image {
-                      data {
-                        attributes {
-                          url
+                    frame_colors {
+                        color_name
+                        color_title
+                        color_code
+                        watch_model_color {
+                            data {
+                                attributes {
+                                    color_name
+                                    watch_models_straps_colors {
+                                        strap_name
+                                        view_1 {
+                                            data {
+                                                attributes {
+                                                    url
+                                                }
+                                            }
+                                        }
+                                        view_2 {
+                                            data {
+                                                attributes {
+                                                    url
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
                         }
-                      }
                     }
-                  }
-                  final_view {
-                    data {
-                      attributes {
-                        url
-                      }
+                    additional_options {
+                        option_name
+                        option_title
+                        option_price
+                        choosen
                     }
-                  }
                 }
-              }
             }
-          }
-          frame_colors {
-            color_name
-            color_title
-            color_code
-            watch_model_color {
-              data {
-                attributes {
-                  color_name
-                  watch_models_straps_colors {
-                    strap_name
-                    view_1 {
-                    data {
-                      attributes {
-                        url
-                      }
-                    }
-                  }
-                  view_2 {
-                    data {
-                      attributes {
-                        url
-                      }
-                    }
-                  }
-                  }
-                }
-              }
-            }
-          }
-          additional_options {
-            option_name
-            option_title
-            option_price
-            choosen
-          }
         }
-      }
     }
-  }
-  additionalOption {
-    data {
-      attributes {
-        title
-        description
-      }
+    additionalOption {
+        data {
+            attributes {
+                title
+                description
+            }
+        }
     }
-  }
 }

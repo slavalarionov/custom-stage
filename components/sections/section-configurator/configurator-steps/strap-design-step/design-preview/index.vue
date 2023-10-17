@@ -18,7 +18,8 @@ const props = defineProps<{
                 :selected-strap="props.selectedStrap"
                 :frame-colors="props.frameColors"
                 :main-image="
-                    props.selectedStrap.view_1.main_image.data.attributes.url
+                    props.selectedStrap?.view_1?.main_image?.data?.attributes
+                        ?.url || ''
                 "
             />
             <preview-item
@@ -26,7 +27,8 @@ const props = defineProps<{
                 :view="2"
                 :selected-strap="props.selectedStrap"
                 :main-image="
-                    props.selectedStrap.view_2.main_image.data.attributes.url
+                    props.selectedStrap?.view_2?.main_image?.data?.attributes
+                        ?.url || ''
                 "
             />
             <preview-item
@@ -35,7 +37,8 @@ const props = defineProps<{
                 :selected-strap="props.selectedStrap"
                 :frame-colors="props.frameColors"
                 :main-image="
-                    props.selectedStrap.view_3.main_image.data.attributes.url
+                    props.selectedStrap?.view_3?.main_image?.data?.attributes
+                        ?.url || ''
                 "
             />
         </div>

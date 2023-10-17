@@ -52,7 +52,7 @@ export default async function watchModelsApi() {
             console.log(error)
         })
         onResult((e) => {
-            console.log(e)
+            // console.log(e)
             const result = cloneDeep(e.data)
             if (result) {
                 const watchModels = result.watchModels.data.map((item) => {
@@ -67,56 +67,6 @@ export default async function watchModelsApi() {
                     })
                     item.watch_straps.data.forEach((strap) => {
                         strap.choosen = false
-                        strap.attributes.watch_strap.leather_colors.forEach(
-                            (color) => {
-                                if (color.default_selected) {
-                                    color.choosen = true
-                                } else {
-                                    color.choosen = false
-                                }
-                            }
-                        )
-                        strap.attributes.watch_strap.stitching_colors.forEach(
-                            (color) => {
-                                if (color.default_selected) {
-                                    color.choosen = true
-                                } else {
-                                    color.choosen = false
-                                }
-                            }
-                        )
-                        strap.attributes.watch_strap.edge_colors.forEach(
-                            (color) => {
-                                if (color.default_selected) {
-                                    color.choosen = true
-                                } else {
-                                    color.choosen = false
-                                }
-                            }
-                        )
-                        strap.attributes.watch_strap.buckle_colors.forEach(
-                            (color) => {
-                                if (color.default_selected) {
-                                    color.choosen = true
-                                } else {
-                                    color.choosen = false
-                                }
-                            }
-                        )
-                        strap.attributes.watch_strap.adapter_colors.forEach(
-                            (color) => {
-                                if (color.default_selected) {
-                                    color.choosen = true
-                                } else {
-                                    color.choosen = false
-                                }
-                            }
-                        )
-                        strap.attributes.watch_strap.strap_params.forEach(
-                            (param) => {
-                                param.choosen = false
-                            }
-                        )
                     })
                     item.choosen = false
                 })

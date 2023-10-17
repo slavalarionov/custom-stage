@@ -1,4 +1,6 @@
 import watchModelsApi from '@/api/watchModelsApi'
+import watchStrapsApi from '@/api/watchStrapsApi'
+import watchStrapParamsApi from '@/api/watchStrapParamsApi'
 import additionalOptionType from '@/types/additionalOption'
 import watchModelsType, {
     additionalOptionsType,
@@ -15,23 +17,18 @@ import watchStrapsType, {
 interface state {
     isLoading: boolean | null
     watchModels: watchModelsType | null
+    watchStraps: singleWatchStrap[] | null
     currentStepNum: number
     stepsAmount: number
     steps: configuratorSteps
     additionalOption: additionalOptionType | null
 }
-/* interface paramsType {
-    leatherColor: strapColorParam | null
-    stitchingColor: strapColorParam | null
-    edgeColor: strapColorParam | null
-    buckleColor: strapBuckleColorParam | null
-    adapterColor: strapColorParam | null
-} */
 export const useConfiguratorStore = defineStore('configuratorStore', {
     state(): state {
         return {
-            isLoading: null,
+            isLoading: true,
             watchModels: null,
+            watchStraps: null,
             currentStepNum: 1,
             stepsAmount: 4,
             additionalOption: null,
@@ -83,7 +80,7 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
         async getWatchData(): Promise<watchModelsType | null> {
             if (this.watchModels === null) {
                 const data = await watchModelsApi()
-                console.log(data)
+                await this.getWatchStrapsData()
                 this.watchModels = data?.watchModels ? data.watchModels : []
                 this.additionalOption = data?.additionalOption
                     ? data.additionalOption
@@ -92,6 +89,26 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
                 return data?.watchModels ? data.watchModels : null
             }
             return null
+        },
+        async getWatchStrapsData() {
+            const { watchStraps } = await watchStrapsApi()
+            if (watchStraps) {
+                this.watchStraps = watchStraps
+            }
+        },
+        async getWatchStrapParams(id: number) {
+            this.isLoading = true
+            const { params } = await watchStrapParamsApi(id)
+            this.isLoading = false
+            if (params) {
+                const target = this.watchStraps?.find(
+                    (strap) => strap.attributes.watch_strap.id === id
+                )
+                if (target) {
+                    Object.assign(target.attributes.watch_strap, params)
+                    target.dataFetched = true
+                }
+            }
         },
         pay() {
             const widget = new cp.CloudPayments()
@@ -154,7 +171,6 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
                     item.watch_sizes.forEach((sizeItem) => {
                         sizeItem.choosen = false
                     })
-                    console.log(option === item.watch_model_name)
                     if (item.watch_model_name === option) {
                         item.choosen = true
                         item.watch_sizes[0].choosen = true
@@ -162,19 +178,11 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
                         item.choosen = false
                     }
                 }
+                if (!this.selectedStrapModel && this.currentStepNum > 2) {
+                    this.updateSelectedStrap()
+                }
                 if (this.selectedWatchModelFrameColors?.length) {
                     this.chooseFrameColor()
-                }
-                if (this.currentStepNum > 2) this.updateSelectedStrap()
-                if (this.currentStepNum > 3 && this.selectedStrapModel) {
-                    const selected =
-                        this.selectedStrapModel.attributes.watch_strap.leather_colors.find(
-                            (color) => color.choosen
-                        )
-                    if (!selected) {
-                        this.selectedStrapModel.attributes.watch_strap.leather_colors[0].choosen =
-                            true
-                    }
                 }
             }
         },
@@ -221,40 +229,44 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
                 })
             }
         },
-        chooseStrapModel(name: string): void {
-            if (this.selectedWatchModel) {
-                this.selectedWatchModel.watch_straps.data.forEach((strap) => {
-                    if (strap.attributes.watch_strap.strap_name === name) {
-                        strap.choosen = true
-                    } else strap.choosen = false
-                })
+        async chooseStrapModel(id: number): Promise<void> {
+            if (this.watchStraps) {
+                const target = this.watchStraps.find(
+                    (strap) => strap.attributes.watch_strap.id === id
+                )
+                if (target?.choosen === false) {
+                    this.watchStraps.forEach((strap) => {
+                        strap.choosen = false
+                    })
+                    target.choosen = true
+                    if (!target.dataFetched) {
+                        await this.getWatchStrapParams(id)
+                    }
+                }
                 this.steps.strap.isChoosen = true
             }
         },
-        updateSelectedStrap(title: string = ''): void {
+        async updateSelectedStrap(title: string = ''): Promise<void> {
             if (this.selectedWatchModelStraps) {
-                if (title === '') {
-                    const selected = this.selectedWatchModelStraps.data.find(
-                        (strap) => strap.choosen
+                const target =
+                    title !== ''
+                        ? this.selectedWatchModelStraps.data.find(
+                              (item) =>
+                                  item.attributes.watch_strap.strap_title ===
+                                  title
+                          ) || this.selectedWatchModelStraps.data[0]
+                        : this.selectedWatchModelStraps.data[0]
+                target.choosen = true
+                if (!target.dataFetched) {
+                    await this.getWatchStrapParams(
+                        target.attributes.watch_strap.id
                     )
-                    if (!selected) {
-                        this.selectedWatchModelStraps.data.forEach(
-                            (strap, idx) => {
-                                strap.choosen = idx === 0
-                            }
-                        )
-                    }
-                } else {
-                    return this.selectedWatchModelStraps.data.forEach(
-                        (strap) => {
-                            if (
-                                strap.attributes.watch_strap.strap_title ===
-                                title
-                            ) {
-                                strap.choosen = true
-                            } else strap.choosen = false
-                        }
-                    )
+                }
+                if (this.watchStraps) {
+                    this.watchStraps.forEach((item) => {
+                        item.choosen = false
+                    })
+                    target.choosen = true
                 }
             }
         },
@@ -359,14 +371,28 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
         },
         selectedWatchModelStraps(): watchStrapsType | null {
             if (this.selectedWatchModel) {
-                return this.selectedWatchModel.watch_straps || null
+                const res: watchStrapsType = {
+                    data: []
+                }
+                this.watchStraps?.forEach((i) => {
+                    const target =
+                        this.selectedWatchModel?.watch_straps.data.find(
+                            (x) =>
+                                x.attributes.watch_strap.strap_name ===
+                                i.attributes.watch_strap.strap_name
+                        ) || null
+                    if (target) {
+                        res.data.push(i)
+                    }
+                })
+                return res || null
             }
             return null
         },
         selectedStrapModel(): singleWatchStrap | null {
-            if (this.selectedWatchModel) {
+            if (this.selectedWatchModelStraps) {
                 return (
-                    this.selectedWatchModel.watch_straps.data.find(
+                    this.selectedWatchModelStraps.data.find(
                         (strap) => strap.choosen
                     ) || null
                 )
@@ -383,7 +409,7 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
         selectedLeatherColor(): strapColorParam | null {
             if (this.selectedStrapModel) {
                 return (
-                    this.selectedStrapModel.attributes.watch_strap.leather_colors.find(
+                    this.selectedStrapModel?.attributes?.watch_strap?.leather_colors?.find(
                         (color) => color.choosen
                     ) || null
                 )
@@ -393,7 +419,7 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
         selectedStitchingColor(): strapColorParam | null {
             if (this.selectedStrapModel) {
                 return (
-                    this.selectedStrapModel.attributes.watch_strap.stitching_colors.find(
+                    this.selectedStrapModel?.attributes?.watch_strap?.stitching_colors?.find(
                         (color) => color.choosen
                     ) || null
                 )
@@ -403,7 +429,7 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
         selectedEdgeColor(): strapColorParam | null {
             if (this.selectedStrapModel) {
                 return (
-                    this.selectedStrapModel.attributes.watch_strap.edge_colors.find(
+                    this.selectedStrapModel?.attributes?.watch_strap?.edge_colors?.find(
                         (color) => color.choosen
                     ) || null
                 )
@@ -413,7 +439,7 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
         selectedBuckleColor(): strapColorParam | null {
             if (this.selectedStrapModel) {
                 return (
-                    this.selectedStrapModel.attributes.watch_strap.buckle_colors.find(
+                    this.selectedStrapModel?.attributes?.watch_strap?.buckle_colors?.find(
                         (color) => color.choosen
                     ) || null
                 )
@@ -423,7 +449,7 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
         selectedAdapterColor(): strapColorParam | null {
             if (this.selectedStrapModel) {
                 return (
-                    this.selectedStrapModel.attributes.watch_strap.adapter_colors.find(
+                    this.selectedStrapModel?.attributes?.watch_strap?.adapter_colors?.find(
                         (color) => color.choosen
                     ) || null
                 )

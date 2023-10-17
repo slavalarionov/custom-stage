@@ -31,7 +31,9 @@ const strapParams: ComputedRef<strapParamsType | null> = computed(() => {
 })
 configuratorStore.$subscribe((_mutation, state) => {
     const strap = configuratorStore.selectedStrapModel?.attributes.watch_strap
-    if (strap) {
+    if (strap && configuratorStore.selectedStrapModel.dataFetched) {
+        console.log(strap)
+        console.log(configuratorStore.selectedWatchModelStraps)
         state.steps.strapDesign.leatherColor =
             strap.leather_colors.find((color) => color.choosen)?.color_title ||
             null
@@ -102,7 +104,7 @@ const emit = defineEmits(['fixedView'])
                         ></p>
                     </div>
                     <design-step-params
-                        :params="strapParams"
+                        :params="strapParams || null"
                         :selected-strap-model="selectedStrapModel"
                     />
                     <primary-btn

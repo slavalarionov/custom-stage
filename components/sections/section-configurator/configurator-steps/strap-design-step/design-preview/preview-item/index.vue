@@ -35,7 +35,7 @@ const frameColors = computed(() => {
             v-if="props.mainImage"
             rel="prefetch"
             :class="s.previewMainImage"
-            :src="$config.public.API_BASE_URL + props.mainImage"
+            :src="$config.public.API_BASE_URL + props.mainImage || ''"
             alt="main-image"
         />
         <preview-item-param

@@ -7,6 +7,7 @@ import { watchStrapDataType, strapColorParam } from '@/types/watchStraps'
 import 'swiper/css'
 const props = defineProps<{
     id: number
+    paramsAmount: number
     paramTitle: string
     paramName: string
     paramPrice: number
@@ -101,7 +102,7 @@ onMounted(() => {
         <div :class="s.paramHead">
             <h4 :class="s.paramTitle">
                 <span :class="s.paramTitleNum">{{
-                    `${props.id + 1}/${optionsData?.list.length}`
+                    `${props.id + 1}/${props.paramsAmount}`
                 }}</span>
                 <span :class="s.paramTitle">{{ props.paramTitle }}</span>
             </h4>

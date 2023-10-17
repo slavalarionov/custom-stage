@@ -9,14 +9,28 @@ const props = defineProps({
 </script>
 
 <template>
-    <div v-if="props.visible" class="loader"></div>
+    <transition name="fade">
+        <div v-if="props.visible" :class="s.loader">
+            <div :class="s.loaderCircle"></div>
+        </div>
+    </transition>
 </template>
 
-<style lang="scss">
+<style lang="scss" module="s">
 .loader {
-    position: relative;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
     display: flex;
-    margin: auto;
+    align-items: center;
+    justify-content: center;
+    background: rgba(5, 29, 107, 0.6);
+    z-index: 1000;
+}
+.loaderCircle {
+    position: relative;
     width: 50px;
     height: 50px;
     &::before,
@@ -31,14 +45,14 @@ const props = defineProps({
         border-width: 3px;
         border-style: solid;
         border-radius: 50%;
-        border-color: #fff;
+        border-color: transparent;
     }
     &::after {
         animation: loader 0.5s linear infinite;
-        border-right-color: $secondary-color;
+        border-right-color: #fff;
     }
     &::before {
-        border-color: #fff;
+        border-color: $secondary-color;
     }
 }
 @keyframes loader {

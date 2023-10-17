@@ -74,20 +74,18 @@ const selectedModelSize = computed(() => {
     return null
 })
 const selectedModelStraps = computed(() => {
-    if (configuratorStore.selectedWatchModel) {
-        return configuratorStore.selectedWatchModel.watch_straps.data.map(
-            (strap) => {
-                return {
-                    value: strap.attributes.watch_strap.strap_title,
-                    text: strap.attributes.watch_strap.strap_title
-                }
+    if (configuratorStore.selectedWatchModelStraps) {
+        return configuratorStore.selectedWatchModelStraps.data.map((strap) => {
+            return {
+                value: strap.attributes.watch_strap.strap_title,
+                text: strap.attributes.watch_strap.strap_title
             }
-        )
+        })
     }
     return null
 })
 const leatherColors = computed(() => {
-    return selectedStrapModel.value?.attributes.watch_strap.leather_colors.map(
+    return selectedStrapModel.value?.attributes?.watch_strap?.leather_colors?.map(
         (color) => {
             return {
                 value: color.color_title,
@@ -97,7 +95,7 @@ const leatherColors = computed(() => {
     )
 })
 const stitchingColors = computed(() => {
-    return selectedStrapModel.value?.attributes.watch_strap.stitching_colors.map(
+    return selectedStrapModel.value?.attributes?.watch_strap?.stitching_colors?.map(
         (color) => {
             return {
                 value: color.color_title,
@@ -107,7 +105,7 @@ const stitchingColors = computed(() => {
     )
 })
 const edgeColors = computed(() => {
-    return selectedStrapModel.value?.attributes.watch_strap.edge_colors.map(
+    return selectedStrapModel.value?.attributes?.watch_strap?.edge_colors?.map(
         (color) => {
             return {
                 value: color.color_title,
@@ -117,7 +115,7 @@ const edgeColors = computed(() => {
     )
 })
 const buckleColors = computed(() => {
-    return selectedStrapModel.value?.attributes.watch_strap.buckle_colors.map(
+    return selectedStrapModel.value?.attributes?.watch_strap?.buckle_colors?.map(
         (color) => {
             return {
                 value: color.color_title,
@@ -127,7 +125,7 @@ const buckleColors = computed(() => {
     )
 })
 const adapterColors = computed(() => {
-    return selectedStrapModel.value?.attributes.watch_strap.adapter_colors.map(
+    return selectedStrapModel.value?.attributes?.watch_strap?.adapter_colors?.map(
         (color) => {
             return {
                 value: color.color_title,

@@ -12,6 +12,9 @@ const selectedWatchModel: ComputedRef<singleWatchModelType | null> = computed(
         return configuratorStore.selectedWatchModel
     }
 )
+const selectedWatchModelStraps = computed(() => {
+    return configuratorStore.selectedWatchModelStraps
+})
 const selectedStrapModel = computed(() => {
     return configuratorStore.selectedStrapModel
 })
@@ -80,9 +83,7 @@ const emit = defineEmits(['fixedView'])
             <strap-model-step
                 v-if="currentStepNum === 2"
                 class="configurator__steps_section"
-                :watch-straps="
-                    selectedWatchModel ? selectedWatchModel.watch_straps : null
-                "
+                :watch-straps="selectedWatchModelStraps || null"
             />
         </transition>
         <transition :name="animationArr[2].name">

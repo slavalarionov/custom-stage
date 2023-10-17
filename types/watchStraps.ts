@@ -84,6 +84,7 @@ type finalView = {
     }
 }
 type watchStrapDataType = {
+    id: number
     strap_name: string
     strap_title: string
     strap_description: string
@@ -116,6 +117,7 @@ type watchStrapDataType = {
 }
 type singleWatchStrap = {
     choosen: boolean
+    dataFetched: boolean
     attributes: {
         watch_strap: watchStrapDataType
     }

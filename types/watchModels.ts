@@ -9,9 +9,9 @@ type additionalOptionsType = {
     choosen: boolean
 }[]
 type singleWatchModelType = {
-    model_name: string;
-    watch_model_name: string;
-    watch_model_manufacturer: string;
+    model_name: string
+    watch_model_name: string
+    watch_model_manufacturer: string
     main_image: {
         data: {
             attributes: {

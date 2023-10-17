@@ -1,85 +1,26 @@
 <script setup lang="ts">
+import { watch } from 'vue'
 import type watchStrapsType from '@/types/watchStraps'
-const configuratorStore = useConfiguratorStore()
 const props = defineProps<{
     watchStraps: watchStrapsType | null
 }>()
+watch(
+    () => props.watchStraps,
+    () => {
+        console.log(props.watchStraps)
+    }
+)
 </script>
 
 <template>
     <transition name="fade-right">
         <div v-if="props.watchStraps?.data" :class="s.step">
             <div :class="s.stepWrapper">
-                <div
+                <strap-model-item
                     v-for="(item, idx) in props.watchStraps.data"
                     :key="idx"
-                    :class="[s.stepItem, { [s.choosen]: item.choosen }]"
-                    @click="
-                        configuratorStore.chooseStrapModel(
-                            item.attributes.watch_strap.strap_name
-                        )
-                    "
-                >
-                    <div :class="s.stepItemImageInner">
-                        <img
-                            v-if="
-                                !configuratorStore.selectedWatchModel?.model_name.includes(
-                                    'ultra'
-                                )
-                            "
-                            rel="prefetch"
-                            :src="
-                                $config.public.API_BASE_URL +
-                                item.attributes.watch_strap.preview_image?.data
-                                    .attributes.url
-                            "
-                            alt="strap-model"
-                            :class="s.stepItemImage"
-                        />
-                        <img
-                            v-else
-                            rel="prefetch"
-                            :src="
-                                $config.public.API_BASE_URL +
-                                item.attributes.watch_strap.ultra_preview_image
-                                    ?.data.attributes.url
-                            "
-                            alt=""
-                            :class="s.stepItemImage"
-                        />
-                    </div>
-                    <h4 :class="s.stepItemTitle">
-                        {{ item.attributes.watch_strap.strap_title }}
-                    </h4>
-                    <p :class="s.stepItemDescription">
-                        {{ item.attributes.watch_strap.strap_description }}
-                    </p>
-                    <p :class="s.stepItemPrice">
-                        {{ item.attributes.watch_strap.price }}₽
-                    </p>
-                    <transition name="fade">
-                        <primary-btn
-                            v-if="item.choosen"
-                            :class="s.stepItemNextBtn"
-                            :active="item.choosen"
-                            @click="
-                                $router.push({
-                                    query: {
-                                        step: configuratorStore.nextStepQuery
-                                    }
-                                })
-                            "
-                        >
-                            Далее
-                            {{
-                                configuratorStore.currentStepNum +
-                                1 +
-                                '/' +
-                                configuratorStore.stepsAmount
-                            }}
-                        </primary-btn>
-                    </transition>
-                </div>
+                    :watch-strap="item"
+                />
             </div>
         </div>
     </transition>
@@ -95,75 +36,6 @@ const props = defineProps<{
         justify-content: space-between;
         grid-gap: 40px;
     }
-    &Item {
-        position: relative;
-        cursor: pointer;
-        overflow: hidden;
-        max-width: 220px;
-        &.choosen {
-            .stepItemImageInner {
-                border-color: #01416d;
-                background: #fff;
-            }
-        }
-        &ImageInner {
-            position: relative;
-            width: 100%;
-            height: 100%;
-            max-height: 260px;
-            border-radius: 56px;
-            background: #efefef;
-            min-height: 260px;
-            border: 1px solid transparent;
-            transition: 0.2s ease;
-            overflow: hidden;
-        }
-        &Image {
-            position: absolute;
-            top: 0;
-            left: 0;
-            bottom: 0;
-            right: 0;
-            margin: auto;
-            width: 70%;
-            height: 70%;
-            background-position: center center;
-            object-fit: contain;
-        }
-        &Title {
-            font-size: 24px;
-            font-weight: 500;
-            line-height: normal;
-            margin-top: 26px;
-        }
-        &Description {
-            color: #585858;
-            font-size: 14px;
-            line-height: normal;
-            font-weight: 300;
-            margin-top: 10px;
-            margin-bottom: 12px;
-        }
-        &Price {
-            font-size: 14px;
-            font-weight: 300;
-            line-height: 18px;
-            margin-top: auto;
-        }
-        &NextBtn {
-            width: 100%;
-            max-width: 100%;
-            margin-top: 30px;
-            &.fade-enter-active,
-            &.fade-leave-active {
-                transition: opacity 0.3s ease;
-            }
-            &.fade-enter-from,
-            &.fade-leave-to {
-                opacity: 0;
-            }
-        }
-    }
 }
 @media (max-width: 1450px) {
     .step {
@@ -178,9 +50,6 @@ const props = defineProps<{
             grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
             grid-gap: 30px;
         }
-        &Item {
-            max-width: 300px;
-        }
     }
 }
 @media (max-width: 1100px) {
@@ -194,9 +63,6 @@ const props = defineProps<{
         &Wrapper {
             grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
         }
-        &Item {
-            max-width: 300px;
-        }
     }
 }
 @media (max-width: 650px) {
@@ -205,32 +71,12 @@ const props = defineProps<{
         &Wrapper {
             grid-template-columns: 1fr 1fr;
         }
-        &Item {
-            max-width: none;
-            &Description {
-                max-width: 230px;
-            }
-        }
     }
 }
 @media (max-width: 500px) {
     .step {
         &Wrapper {
             grid-gap: 40px 20px;
-        }
-        &Item {
-            &ImageInner {
-                border-radius: 38px;
-            }
-            &Title {
-                font-size: 20px;
-            }
-            &Description {
-                font-size: 12px;
-                margin-top: 10px;
-                margin-bottom: 8px;
-                max-width: 180px;
-            }
         }
     }
 }

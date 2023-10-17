@@ -68,35 +68,23 @@ onMounted(() => {
 </script>
 
 <template>
-    <div class="configurator-page">
-        <app-breadcrumbs
-            class="configurator__breadcrumbs"
-            :list="breadcrumbs"
-        />
+    <div :class="s.page">
+        <app-breadcrumbs :class="s.breadcrumbs" :list="breadcrumbs" />
         <transition name="fade">
             <section-configurator
                 v-if="configuratorStore.watchModels?.length"
             />
         </transition>
-        <data-loader
-            class="configurator-page__loader"
-            :visible="isLoading === true"
-        />
+        <data-loader :class="s.loader" :visible="isLoading === true" />
     </div>
 </template>
-<style lang="scss">
-.configurator-page {
+<style lang="scss" module="s">
+.page {
     position: relative;
     min-height: 100vh;
 }
-.configurator-page__loader {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-}
 @media (max-width: 750px) {
-    .configurator__breadcrumbs {
+    .breadcrumbs {
         display: none;
     }
 }

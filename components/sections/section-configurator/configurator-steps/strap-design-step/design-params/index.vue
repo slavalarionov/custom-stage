@@ -19,6 +19,7 @@ const selectedStrapModel: ComputedRef<watchStrapDataType> = computed(() => {
         <design-param-item
             v-for="(item, idx) in strapParams"
             :id="idx"
+            :params-amount="strapParams.length"
             :key="idx"
             :param-name="item.param_name"
             :param-title="item.param_title"
