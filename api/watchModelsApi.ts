@@ -1,7 +1,7 @@
 // import { cloneDeep } from 'lodash'
 import cloneDeep from 'lodash/fp/cloneDeep.js'
 import watchStrapsType from '@/types/watchStraps'
-import watchModelsType, { additionalOptionsType } from 'types/watchModels'
+import watchModelsType from 'types/watchModels'
 import watchModelSizesType from 'types/watchModelSizes'
 import frameColorsType from 'types/frameColors'
 import watchAngles from 'types/watchAngles'
@@ -26,8 +26,8 @@ interface watchModels {
                 frame_colors: frameColorsType
                 watch_straps: watchStrapsType
                 watch_angles: watchAngles
-                additional_options: additionalOptionsType
                 choosen: boolean
+                is_available: boolean
             }
         }
     }[]
@@ -52,13 +52,15 @@ export default async function watchModelsApi() {
             console.log(error)
         })
         onResult((e) => {
-            // console.log(e)
             const result = cloneDeep(e.data)
             if (result) {
                 const watchModels = result.watchModels.data.map((item) => {
                     return item.attributes.watch_model
                 })
-                watchModels.forEach((item) => {
+                watchModels.forEach((item, idx, arr) => {
+                    if (item.is_available === false) {
+                        arr.splice(idx, 1)
+                    }
                     item.watch_sizes.forEach((size) => {
                         size.choosen = false
                     })
@@ -78,7 +80,6 @@ export default async function watchModelsApi() {
         })
     })
     await promise.then((data) => {
-        console.log(data)
         result = data
     })
     return result

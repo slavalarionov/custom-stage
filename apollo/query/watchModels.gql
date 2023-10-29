@@ -55,12 +55,7 @@ query {
                             }
                         }
                     }
-                    additional_options {
-                        option_name
-                        option_title
-                        option_price
-                        choosen
-                    }
+                    is_available
                 }
             }
         }
@@ -68,8 +63,19 @@ query {
     additionalOption {
         data {
             attributes {
-                title
-                description
+                additional_options {
+                    option_name
+                    option_title
+                    option_price
+                    choosen
+                    option_image {
+                        data {
+                            attributes {
+                                url
+                            }
+                        }
+                    }
+                }
             }
         }
     }

@@ -2,6 +2,7 @@
 import watchModelStep from './watch-model-step/index.vue'
 import strapModelStep from './strap-model-step/index.vue'
 import strapDesignStep from './strap-design-step/index.vue'
+import finalStep from './final-step/index.vue'
 import watchModelsType, { singleWatchModelType } from 'types/watchModels'
 const configuratorStore = useConfiguratorStore()
 const watchModels: ComputedRef<watchModelsType | null> = computed(() => {
@@ -100,7 +101,7 @@ const emit = defineEmits(['fixedView'])
             />
         </transition>
         <transition :name="animationArr[3].name">
-            <strap-caption-step
+            <final-step
                 v-if="
                     currentStepNum === 4 &&
                     selectedWatchModel &&

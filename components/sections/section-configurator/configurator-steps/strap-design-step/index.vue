@@ -32,8 +32,6 @@ const strapParams: ComputedRef<strapParamsType | null> = computed(() => {
 configuratorStore.$subscribe((_mutation, state) => {
     const strap = configuratorStore.selectedStrapModel?.attributes.watch_strap
     if (strap && configuratorStore.selectedStrapModel.dataFetched) {
-        console.log(strap)
-        console.log(configuratorStore.selectedWatchModelStraps)
         state.steps.strapDesign.leatherColor =
             strap.leather_colors.find((color) => color.choosen)?.color_title ||
             null

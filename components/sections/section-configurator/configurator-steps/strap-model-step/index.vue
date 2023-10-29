@@ -1,15 +1,8 @@
 <script setup lang="ts">
-import { watch } from 'vue'
 import type watchStrapsType from '@/types/watchStraps'
 const props = defineProps<{
     watchStraps: watchStrapsType | null
 }>()
-watch(
-    () => props.watchStraps,
-    () => {
-        console.log(props.watchStraps)
-    }
-)
 </script>
 
 <template>

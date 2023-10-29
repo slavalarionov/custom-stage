@@ -114,6 +114,7 @@ type watchStrapDataType = {
     view_3: strapViewImage
     final_view: finalView
     strap_params: strapParamsType
+    is_available: boolean
 }
 type singleWatchStrap = {
     choosen: boolean

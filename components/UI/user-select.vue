@@ -10,6 +10,7 @@ const props = defineProps<{
     modelValue?: string
     value?: string
     label?: string
+    hideValue?: boolean
 }>()
 const value = ref(props.value)
 watchEffect(() => {
@@ -19,44 +20,16 @@ defineEmits(['update:modelValue', 'change:modelValue'])
 </script>
 
 <template>
-    <div class="user-select-wrapper">
+    <div :class="s.userSelectWrapper">
         <select
-            v-if="props.modelValue !== (null || undefined)"
-            class="user-select"
-            :value="props.modelValue"
-            @change="
-                $emit(
-                    'update:modelValue',
-                    ($event.target as HTMLSelectElement).value
-                )
-            "
-        >
-            <option
-                v-if="props.label"
-                value=""
-                class="user-select-label"
-                selected
-                disabled
-            >
-                {{ props.label }}
-            </option>
-            <option
-                v-for="(option, idx) in props.options"
-                :key="idx"
-                :value="option.value"
-            >
-                {{ option.text }}
-            </option>
-        </select>
-        <select
-            v-else-if="value !== (null || undefined)"
-            class="user-select"
+            v-if="value !== (null || undefined)"
+            :class="[s.userSelect, { [s.hideValue]: props.hideValue }]"
             :value="value"
         >
             <option
                 v-if="props.label"
                 value=""
-                class="user-select-label"
+                :class="s.userSelectLabel"
                 selected
                 disabled
             >
@@ -70,16 +43,16 @@ defineEmits(['update:modelValue', 'change:modelValue'])
                 {{ option.text }}
             </option>
         </select>
-        <mark-down-icon class="user-select__icon" />
+        <mark-down-icon :class="s.userSelectIcon" />
     </div>
 </template>
 
-<style lang="scss">
-.user-select-wrapper {
+<style lang="scss" module="s">
+.userSelectWrapper {
     position: relative;
     cursor: pointer;
 }
-.user-select {
+.userSelect {
     display: flex;
     justify-content: center;
     align-items: center;
@@ -94,7 +67,15 @@ defineEmits(['update:modelValue', 'change:modelValue'])
     -moz-appearance: none;
     -webkit-appearance: none;
     cursor: pointer;
-    &__icon {
+    &.hideValue {
+        width: 100%;
+        color: transparent;
+        user-select: none;
+        & option {
+            color: #333;
+        }
+    }
+    &Icon {
         position: absolute;
         top: 50%;
         right: 20px;

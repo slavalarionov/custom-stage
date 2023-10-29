@@ -18,7 +18,6 @@ const navigateToStep = (name: string) => {
         props.steps[name as keyof typeof props.steps].id <=
         configuratorStore.currentAvailableStep
     ) {
-        console.log(props.steps[name as keyof typeof props.steps].queryParam)
         router.push({
             query: {
                 step: props.steps[name as keyof typeof props.steps].queryParam

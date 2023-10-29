@@ -19,7 +19,10 @@ export default async function () {
             const response = cloneDeep(res?.data) || null
             if (response) {
                 const result = response.watchStraps.data
-                result.forEach((item) => {
+                result.forEach((item, idx, arr) => {
+                    if (item.attributes.watch_strap.is_available === false) {
+                        arr.splice(idx, 1)
+                    }
                     item.choosen = false
                     item.dataFetched = false
                 })

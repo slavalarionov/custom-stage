@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import previewItem from './preview-item/index.vue'
+import previewItem from '@/components/common/preview-item/index.vue'
 import { watchStrapDataType } from '@/types/watchStraps'
 import frameColorsType from '@/types/frameColors'
 const props = defineProps<{

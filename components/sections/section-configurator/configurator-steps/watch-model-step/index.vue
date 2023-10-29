@@ -32,17 +32,14 @@ configuratorStore.$subscribe((_mutation, state) => {
                         !model.choosen
                             ? configuratorStore.chooseWatchModel(idx)
                             : ''
-                    "
-                >
+                        ">
                     <img
-                        rel="prefetch"
-                        :src="
-                            $config.public.API_BASE_URL +
+                        rel="preload"
+                        :src="$config.public.API_BASE_URL +
                             model.main_image.data.attributes.url
-                        "
+                            "
                         alt="watch-model"
-                        :class="s.stepItemImage"
-                    />
+                        :class="s.stepItemImage" />
                     <div :class="s.stepItemInfo">
                         <div :class="s.stepItemTitle">
                             <p :class="s.stepItemTitlePart">
@@ -63,16 +60,14 @@ configuratorStore.$subscribe((_mutation, state) => {
                                 ]"
                                 @click.stop="
                                     configuratorStore.chooseWatchModel(idx, id)
-                                "
-                            >
+                                    ">
                                 {{ item.watch_size }}
                             </button>
                         </div>
                     </div>
                     <div
                         v-if="watchFrameColors && model.choosen"
-                        :class="s.stepItemColors"
-                    >
+                        :class="s.stepItemColors">
                         <div
                             v-for="(color, id) in watchFrameColors"
                             :key="id"
@@ -84,12 +79,10 @@ configuratorStore.$subscribe((_mutation, state) => {
                                 configuratorStore.chooseFrameColor(
                                     color.color_name
                                 )
-                            "
-                        >
+                                ">
                             <div
                                 :class="s.stepItemColorPreview"
-                                :style="`background: ${color.color_code};`"
-                            ></div>
+                                :style="`background: ${color.color_code};`"></div>
                         </div>
                     </div>
                     <transition name="fade">
@@ -97,17 +90,15 @@ configuratorStore.$subscribe((_mutation, state) => {
                             v-if="model.choosen"
                             :class="s.stepItemNextBtn"
                             :disabled="!configuratorStore.nextStepReady"
-                            :active="
-                                model.choosen && configuratorStore.nextStepReady
-                            "
+                            :active="model.choosen && configuratorStore.nextStepReady
+                                "
                             @click="
                                 $router.push({
                                     query: {
                                         step: configuratorStore.nextStepQuery
                                     }
                                 })
-                            "
-                        >
+                                ">
                             Далее
                             {{
                                 configuratorStore.currentStepNum +

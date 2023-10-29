@@ -74,7 +74,7 @@ const frameColorsList = computed(() => {
                     <img
                         v-if="item?.view?.data?.attributes.url"
                         v-show="item.choosen"
-                        rel="prefetch"
+                        rel="preload"
                         :src="
                             $config.public.API_BASE_URL +
                             item?.view?.data?.attributes.url
@@ -104,7 +104,7 @@ const frameColorsList = computed(() => {
                     <img
                         v-if="item && item.color"
                         v-show="item.choosen"
-                        rel="prefetch"
+                        rel="preload"
                         :src="$config.public.API_BASE_URL + item.color"
                         alt=""
                         :class="s.partImage"

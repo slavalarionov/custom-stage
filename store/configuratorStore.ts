@@ -1,11 +1,11 @@
+import { useRuntimeConfig } from '#imports'
 import watchModelsApi from '@/api/watchModelsApi'
 import watchStrapsApi from '@/api/watchStrapsApi'
 import watchStrapParamsApi from '@/api/watchStrapParamsApi'
-import additionalOptionType from '@/types/additionalOption'
-import watchModelsType, {
-    additionalOptionsType,
-    singleWatchModelType
-} from 'types/watchModels'
+import additionalOptionType, {
+    additionalOptionsType
+} from '@/types/additionalOption'
+import watchModelsType, { singleWatchModelType } from 'types/watchModels'
 import watchModelSizesType from 'types/watchModelSizes'
 import frameColorsType from 'types/frameColors'
 import configuratorSteps from 'types/configuratorSteps'
@@ -14,6 +14,7 @@ import watchStrapsType, {
     strapParamsType,
     strapColorParam
 } from 'types/watchStraps'
+import finalImagesListType from '@/types/finalImages'
 interface state {
     isLoading: boolean | null
     watchModels: watchModelsType | null
@@ -22,6 +23,8 @@ interface state {
     stepsAmount: number
     steps: configuratorSteps
     additionalOption: additionalOptionType | null
+    finalImages: finalImagesListType
+    completeImage: string | null
 }
 export const useConfiguratorStore = defineStore('configuratorStore', {
     state(): state {
@@ -73,7 +76,13 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
                     additionalOptionsPrice: 0,
                     captionText: null
                 }
-            }
+            },
+            finalImages: {
+                view1: null,
+                view2: null,
+                view3: null
+            },
+            completeImage: null
         }
     },
     actions: {
@@ -314,6 +323,12 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
                     }
                 )
             }
+        },
+        setFinalImage(view: 1 | 2 | 3, str: string) {
+            this.finalImages[`view${view}`] = str
+        },
+        setCompleteImage(str: string) {
+            this.completeImage = str
         }
     },
     getters: {
@@ -399,6 +414,31 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
             }
             return null
         },
+        selectedStrapFrameColorImages(): any {
+            if (this.selectedFrameColor) {
+                const view1Image =
+                    this.selectedFrameColor.watch_model_color?.data?.attributes?.watch_models_straps_colors?.find(
+                        (item) =>
+                            item.strap_name ===
+                            this.selectedStrapModel?.attributes.watch_strap
+                                .strap_name
+                    )?.view_1.data.attributes.url || ''
+                const view2Image =
+                    this.selectedFrameColor.watch_model_color?.data?.attributes?.watch_models_straps_colors?.find(
+                        (item) =>
+                            item.strap_name ===
+                            this.selectedStrapModel?.attributes.watch_strap
+                                .strap_name
+                    )?.view_2.data.attributes.url || ''
+                const obj = {
+                    view1: view1Image,
+                    view2: view2Image
+                }
+                return obj
+            } else {
+                return ''
+            }
+        },
         selectedStrapModelParams(): strapParamsType | null {
             if (this.selectedStrapModel) {
                 return this.selectedStrapModel?.attributes.watch_strap
@@ -464,21 +504,109 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
             this.steps.strapDesign.isChoosen = false
             return false
         },
-        additionalOptions(): additionalOptionsType | null {
-            if (this.selectedWatchModel) {
-                return this.selectedWatchModel.additional_options
-            }
-            return null
-        },
         selectedAdditionalOptions(): additionalOptionsType | null {
             if (this.selectedWatchModel) {
                 const arr: additionalOptionsType = []
-                this.selectedWatchModel.additional_options.forEach((option) => {
-                    if (option.choosen) arr.push(option)
-                })
+                this.additionalOption?.data.attributes.additional_options.forEach(
+                    (option) => {
+                        if (option.choosen) arr.push(option)
+                    }
+                )
                 return arr || null
             }
             return null
+        },
+        view1Images() {
+            const config = useRuntimeConfig()
+            const arr: Array<any> = []
+            const pushItem = (str: string) => {
+                if (str !== '') {
+                    const obj = {
+                        src: config.public.API_BASE_URL + str
+                    }
+                    arr.push(obj)
+                }
+            }
+            pushItem(
+                this.selectedStrapModel?.attributes.watch_strap.view_1
+                    ?.main_image?.data?.attributes?.url || ''
+            )
+            pushItem(this.selectedStrapFrameColorImages.view1)
+            pushItem(
+                this.selectedLeatherColor?.view_1?.data?.attributes.url || ''
+            )
+            pushItem(this.selectedEdgeColor?.view_1?.data?.attributes.url || '')
+            pushItem(
+                this.selectedAdapterColor?.view_1?.data?.attributes.url || ''
+            )
+            pushItem(
+                this.selectedBuckleColor?.view_1?.data?.attributes.url || ''
+            )
+            pushItem(
+                this.selectedStitchingColor?.view_1?.data?.attributes.url || ''
+            )
+            return arr
+        },
+        view2Images() {
+            const config = useRuntimeConfig()
+            const arr: Array<any> = []
+            const pushItem = (str: string) => {
+                if (str !== '') {
+                    const obj = {
+                        src: config.public.API_BASE_URL + str
+                    }
+                    arr.push(obj)
+                }
+            }
+            pushItem(
+                this.selectedStrapModel?.attributes.watch_strap.view_2
+                    ?.main_image?.data?.attributes?.url || ''
+            )
+            pushItem(
+                this.selectedLeatherColor?.view_2?.data?.attributes.url || ''
+            )
+            pushItem(this.selectedEdgeColor?.view_2?.data?.attributes.url || '')
+            pushItem(
+                this.selectedAdapterColor?.view_2?.data?.attributes.url || ''
+            )
+            pushItem(
+                this.selectedBuckleColor?.view_2?.data?.attributes.url || ''
+            )
+            pushItem(
+                this.selectedStitchingColor?.view_2?.data?.attributes.url || ''
+            )
+            return arr
+        },
+        view3Images() {
+            const config = useRuntimeConfig()
+            const arr: Array<any> = []
+            const pushItem = (str: string) => {
+                if (str !== '') {
+                    const obj = {
+                        src: config.public.API_BASE_URL + str
+                    }
+                    arr.push(obj)
+                }
+            }
+            pushItem(
+                this.selectedStrapModel?.attributes.watch_strap.view_3
+                    ?.main_image?.data?.attributes?.url || ''
+            )
+            pushItem(this.selectedStrapFrameColorImages.view2)
+            pushItem(
+                this.selectedLeatherColor?.view_3?.data?.attributes.url || ''
+            )
+            pushItem(this.selectedEdgeColor?.view_3?.data?.attributes.url || '')
+            pushItem(
+                this.selectedAdapterColor?.view_3?.data?.attributes.url || ''
+            )
+            pushItem(
+                this.selectedBuckleColor?.view_3?.data?.attributes.url || ''
+            )
+            pushItem(
+                this.selectedStitchingColor?.view_3?.data?.attributes.url || ''
+            )
+            return arr
         },
         prevStepQuery(): string | null {
             if (this.currentStepNum - 1 > 0) {
@@ -539,17 +667,17 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
             }
             return 0
         },
-        totalPrice(): number | null {
+        totalPrice(): number {
             if (
                 this.selectedStrapModel !== null &&
                 this.selectedAdditionalOptions
             ) {
+                const sum = this.selectedAdditionalOptions.reduce(
+                    (acc, item) => acc + Number(item.option_price),
+                    0
+                )
                 return (
-                    this.selectedStrapModel?.attributes.watch_strap.price +
-                    this.selectedAdditionalOptions.reduce(
-                        (acc, item) => acc + item.option_price,
-                        0
-                    )
+                    this.selectedStrapModel?.attributes.watch_strap.price + sum
                 )
             }
             return 0
