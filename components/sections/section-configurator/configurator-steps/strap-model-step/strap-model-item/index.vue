@@ -15,29 +15,35 @@ const selectItem = (id: number) => {
 <template>
     <div
         :class="[s.item, { [s.choosen]: watchStrap.choosen }]"
-        @click="selectItem(watchStrap.attributes.watch_strap.id)">
+        @click="selectItem(watchStrap.attributes.watch_strap.id)"
+    >
         <div :class="s.itemImageInner">
             <img
-                v-if="!configuratorStore.selectedWatchModel?.model_name.includes(
-                    'ultra'
-                )
-                    "
+                v-if="
+                    !configuratorStore.selectedWatchModel?.model_name.includes(
+                        'ultra'
+                    )
+                "
                 rel="preload"
-                :src="$config.public.API_BASE_URL +
+                :src="
+                    $config.public.API_BASE_URL +
                     watchStrap.attributes.watch_strap.preview_image?.data
                         .attributes.url
-                    "
+                "
                 alt="strap-model"
-                :class="s.itemImage" />
+                :class="s.itemImage"
+            />
             <img
                 v-else
                 rel="preload"
-                :src="$config.public.API_BASE_URL +
+                :src="
+                    $config.public.API_BASE_URL +
                     watchStrap.attributes.watch_strap.ultra_preview_image?.data
                         .attributes.url
-                    "
+                "
                 alt=""
-                :class="s.itemImage" />
+                :class="s.itemImage"
+            />
         </div>
         <h4 :class="s.itemTitle">
             {{ watchStrap.attributes.watch_strap.strap_title }}
@@ -59,7 +65,8 @@ const selectItem = (id: number) => {
                             step: configuratorStore.nextStepQuery
                         }
                     })
-                    ">
+                "
+            >
                 Далее
                 {{
                     configuratorStore.currentStepNum +

@@ -3,6 +3,7 @@ import { useRoute } from 'vue-router'
 import configuratorControls from '@/components/sections/section-configurator/configurator-controls/index.vue'
 import configuratorSteps from '@/components/sections/section-configurator/configurator-steps/index.vue'
 import ConfiguratorStepsProgress from '@/components/sections/section-configurator/configurator-steps-progress/index.vue'
+import orderPopup from '@/components/order-popup/index.vue'
 import watchModelsType, { singleWatchModelType } from '@/types/watchModels'
 const configuratorStore = useConfiguratorStore()
 const configuratorStepsArr = computed(() => {
@@ -23,20 +24,23 @@ const fixedView: Ref<boolean> = ref(false)
 const onFixedView = (value: boolean) => {
     fixedView.value = value
 }
-const ConfiguratorStepsProgressRef = ref<InstanceType<
-    typeof ConfiguratorStepsProgress
-> | null>()
+const titleRef = ref<HTMLElement>()
 const route = useRoute()
 watch(
     () => route.fullPath,
     () => {
         setTimeout(() => {
-            const configuratorProgressEl =
-                ConfiguratorStepsProgressRef.value?.$el
+            const configuratorProgressEl = titleRef.value
             if (window.innerWidth < 550) {
                 window.scrollTo(0, 0)
             } else {
-                window.scrollTo(0, configuratorProgressEl.offsetTop)
+                console.log(configuratorProgressEl?.offsetTop)
+                if (configuratorProgressEl) {
+                    window.scrollTo(
+                        0,
+                        configuratorProgressEl.offsetTop + 80 || 0
+                    )
+                }
             }
         }, 300)
     }
@@ -48,13 +52,12 @@ watch(
         <div
             :class="['container', s.container, s.configuratorSectionContainer]"
         >
-            <h2 :class="s.configuratorTitle">
+            <h2 ref="titleRef" :class="s.configuratorTitle">
                 Создай уникальный ремешок для своих Apple Watch
             </h2>
             <transition name="fade-up">
                 <div v-if="watchModels" :class="s.configuratorContent">
                     <configurator-steps-progress
-                        ref="ConfiguratorStepsProgressRef"
                         :steps="configuratorStepsArr"
                     />
                     <div
@@ -71,6 +74,7 @@ watch(
                 </div>
             </transition>
         </div>
+        <order-popup />
     </section>
 </template>
 

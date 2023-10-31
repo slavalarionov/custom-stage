@@ -33,8 +33,8 @@ const selectedModelSizes = computed(() => {
     if (configuratorStore.selectedWatchModelAllSizes) {
         return configuratorStore.selectedWatchModelAllSizes.map((size) => {
             return {
-                value: size.watch_size,
-                text: size.watch_size
+                value: size.watch_size + 'mm',
+                text: size.watch_size + 'mm'
             }
         })
     }
@@ -170,7 +170,7 @@ const paramsArr: ComputedRef<paramsType> = computed(() => {
         },
         {
             id: 2,
-            value: selectedModelSize.value?.watch_size || '',
+            value: selectedModelSize.value?.watch_size + 'mm' || '',
             options: selectedModelSizes.value || null,
             changeFunc: configuratorStore.updateWatchModelSize,
             visible: Boolean(

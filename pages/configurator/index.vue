@@ -1,7 +1,11 @@
 <script setup lang="ts">
 useHead({
     script: [
-        { src: 'https://widget.cloudpayments.ru/bundles/cloudpayments.js' }
+        { src: 'https://widget.cloudpayments.ru/bundles/cloudpayments.js' },
+        {
+            src: 'https://cdn.jsdelivr.net/gh/cdek-it/widget@latest/dist/cdek-widget.umd.js',
+            type: 'text/javascript'
+        }
     ]
 })
 const breadcrumbs = [

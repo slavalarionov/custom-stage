@@ -1,0 +1,52 @@
+<script setup lang="ts">
+const props = defineProps<{
+    title?: string
+    modelValue?: string
+    placeholder?: string
+}>()
+const emit = defineEmits(['update:modelValue'])
+</script>
+
+<template>
+    <label :class="s.label">
+        <p v-if="props.title" :class="s.inputTitle">{{ props.title }}</p>
+        <input
+            type="text"
+            :class="s.input"
+            :placeholder="props.placeholder"
+            :value="props.modelValue"
+            @input="
+                emit(
+                    'update:modelValue',
+                    ($event.target as HTMLInputElement).value
+                )
+            "
+        />
+    </label>
+</template>
+
+<style lang="scss" module="s">
+.label {
+    display: block;
+    width: 100%;
+}
+.inputTitle {
+    font-size: 17px;
+    font-weight: 500;
+    line-height: normal;
+    color: #000;
+    letter-spacing: -0.17px;
+    margin-bottom: 13px;
+}
+.input {
+    display: block;
+    width: 100%;
+    font-size: 16px;
+    font-weight: 400;
+    color: #7f7f7f;
+    line-height: normal;
+    letter-spacing: -0.16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #ccc;
+}
+</style>

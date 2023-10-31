@@ -8,7 +8,7 @@ const totalPrice = computed(() => {
     return configuratorStore.totalPrice
 })
 const onPay = () => {
-    configuratorStore.pay()
+    configuratorStore.showOrderPopup()
 }
 </script>
 

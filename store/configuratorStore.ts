@@ -25,6 +25,9 @@ interface state {
     additionalOption: additionalOptionType | null
     finalImages: finalImagesListType
     completeImage: string | null
+    orderPopupVisible: boolean
+    productAmount: number
+    deliveryPrice: number | null
 }
 export const useConfiguratorStore = defineStore('configuratorStore', {
     state(): state {
@@ -82,7 +85,10 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
                 view2: null,
                 view3: null
             },
-            completeImage: null
+            completeImage: null,
+            orderPopupVisible: false,
+            productAmount: 1,
+            deliveryPrice: null
         }
     },
     actions: {
@@ -196,6 +202,7 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
             }
         },
         updateWatchModelSize(option: string): void {
+            option = option.replace(/\D/g, '')
             if (this.selectedWatchModelAllSizes) {
                 for (const item of this.selectedWatchModelAllSizes) {
                     if (option === item.watch_size) {
@@ -329,6 +336,20 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
         },
         setCompleteImage(str: string) {
             this.completeImage = str
+        },
+        showOrderPopup() {
+            this.orderPopupVisible = true
+        },
+        closeOrderPopup() {
+            this.orderPopupVisible = false
+        },
+        increaseProductAmount() {
+            this.productAmount++
+        },
+        decreaseProductAmount() {
+            if (this.productAmount > 1) {
+                this.productAmount--
+            }
         }
     },
     getters: {
@@ -672,15 +693,23 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
                 this.selectedStrapModel !== null &&
                 this.selectedAdditionalOptions
             ) {
-                const sum = this.selectedAdditionalOptions.reduce(
-                    (acc, item) => acc + Number(item.option_price),
-                    0
-                )
+                const additionalOptionsSum =
+                    this.selectedAdditionalOptions.reduce(
+                        (acc, item) => acc + Number(item.option_price),
+                        0
+                    )
                 return (
-                    this.selectedStrapModel?.attributes.watch_strap.price + sum
+                    this.selectedStrapModel?.attributes.watch_strap.price +
+                    additionalOptionsSum
                 )
             }
             return 0
+        },
+        amountPrice(): number {
+            return this.totalPrice * this.productAmount
+        },
+        finalPrice(): number {
+            return this.amountPrice + (this.deliveryPrice || 0)
         }
     }
 })
