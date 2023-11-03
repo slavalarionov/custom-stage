@@ -54,7 +54,7 @@ const nextStepReady = computed(() => {
             type="button"
             :class="[s.navigationBtn, s.navigationBtn]"
             :active="currentStepNum === stepsAmount"
-            @click="configuratorStore.pay"
+            @click="configuratorStore.showOrderPopup"
         >
             Оплатить
         </primary-btn>

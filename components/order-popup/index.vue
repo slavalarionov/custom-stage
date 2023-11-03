@@ -26,6 +26,7 @@ const popupVisible = computed(() => {
 const email: Ref<string> = ref('')
 const tel: Ref<string> = ref('')
 const deliveryCity: Ref<string> = ref('')
+const getPoint: Ref<string> = ref('')
 const deliveryPoint: Ref<string> = ref('')
 const deliveryClientName: Ref<string> = ref('')
 const deliveryComment: Ref<string> = ref('')
@@ -77,6 +78,7 @@ const deliveryItemSelected = computed(() => {
 const selectedTypeOfDelivery: Ref<string> = ref(
     deliveryList.value[0].deliveryType
 )
+const mapVisible: Ref<boolean> = ref(false)
 const rememberFormData: Ref<boolean> = ref(false)
 const paymentTypeList: Ref<paymentListType> = ref([
     {
@@ -113,6 +115,26 @@ watch(
         }
     }
 )
+watch(deliveryItemSelected, (item) => {
+    if (
+        item?.value === 'point-delivery' ||
+        item?.value === 'parcel-locker-omnicdek' ||
+        item?.value === 'boxberry-point'
+    ) {
+        mapVisible.value = true
+        /* setTimeout(() => {
+            const map = new window.CDEKWidget({
+                from: 'Москва',
+                root: 'delivery-map',
+                apiKey: 'e9a17bb6-c30c-4ba7-b016-4fb493cca7a4',
+                servicePath: 'http://localhost/service.php',
+                defaultLocation: 'Москва'
+            })
+        }, 500) */
+    } else {
+        mapVisible.value = false
+    }
+})
 </script>
 
 <template>
@@ -185,7 +207,17 @@ watch(
                             </radio-button>
                         </li>
                     </ul>
-                    <div id="delivery-map" :class="s.orderDeliveryMap"></div>
+                    <input-field
+                        v-model="getPoint"
+                        title="Пункт получения:"
+                        placeholder="Выберите пункт получения"
+                        :class="[s.inputField, s.getPointField]"
+                    />
+                    <div
+                        v-show="mapVisible"
+                        id="delivery-map"
+                        :class="s.orderDeliveryMap"
+                    ></div>
                     <input-field
                         v-model="deliveryPoint"
                         title="Пункт получения:"
@@ -309,6 +341,9 @@ watch(
     background: #fff;
     padding: 45px 38px;
     margin: auto;
+}
+.getPointField {
+    margin-top: 44px;
 }
 .orderDeliveryMap {
     position: relative;
