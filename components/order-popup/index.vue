@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, type Ref, computed, onMounted } from 'vue'
+import { ref, type Ref, computed } from 'vue'
 import orderPopupProduct from './order-popup-product/index.vue'
 import { useConfiguratorStore } from '@/store/configuratorStore'
 import inputField from '@/components/UI/input-field.vue'
@@ -7,10 +7,12 @@ import radioButton from '@/components/UI/radio-button.vue'
 import checkboxButton from '@/components/UI/checkbox-button.vue'
 import crossIcon from '@/components/icons/cross-icon.vue'
 import sharesTinkoffImage from '@/assets/img/shares.jpg'
+import primaryBtn from '@/components/UI/primary-btn.vue'
 type deliveryListType = {
     deliveryType: string
     deliveryTime?: string
-    deliveryPrice?: string
+    deliveryPrice?: number
+    priceFixed?: boolean
     value: string
 }[]
 type paymentListType = {
@@ -32,31 +34,32 @@ const deliveryList: Ref<deliveryListType> = ref([
     {
         deliveryType: 'СДЭК до пункта выдачи',
         deliveryTime: 'от 3 дней',
-        deliveryPrice: 'от 235 руб',
+        deliveryPrice: 235,
         value: 'point-delivery'
     },
     {
         deliveryType: 'Постамат OmniCDEK',
         deliveryTime: 'от 3 дней',
-        deliveryPrice: 'от 235 руб',
+        deliveryPrice: 235,
         value: 'parcel-locker-omnicdek'
     },
     {
         deliveryType: 'СДЭК курьером до двери',
         deliveryTime: 'от 3 дней',
-        deliveryPrice: 'от 375 руб',
+        deliveryPrice: 375,
         value: 'door-delivery'
     },
     {
         deliveryType: 'Boxberry до пункта выдачи',
         deliveryTime: 'от 3 дней',
-        deliveryPrice: 'от 225 руб',
+        deliveryPrice: 225,
         value: 'boxberry-point'
     },
     {
         deliveryType: 'Почта России 1 класс',
         deliveryTime: '4-6 дней',
-        deliveryPrice: '250 руб',
+        deliveryPrice: 250,
+        priceFixed: true,
         value: 'post-office'
     },
     {
@@ -64,30 +67,52 @@ const deliveryList: Ref<deliveryListType> = ref([
         value: 'gift-certificate'
     }
 ])
-const deliveryType: Ref<string> = ref(deliveryList.value[0].deliveryType)
+const deliveryItemSelected = computed(() => {
+    return (
+        deliveryList.value.find(
+            (item) => item.deliveryType === selectedTypeOfDelivery.value
+        ) || null
+    )
+})
+const selectedTypeOfDelivery: Ref<string> = ref(
+    deliveryList.value[0].deliveryType
+)
 const rememberFormData: Ref<boolean> = ref(false)
 const paymentTypeList: Ref<paymentListType> = ref([
     {
         type: 'Банковской картой'
-    },
-    {
+    }
+    /* {
         type: 'Долями от Тинькофф',
         image: sharesTinkoffImage
-    }
+    } */
 ])
-const paymentType: Ref<string> = ref(paymentTypeList.value[0].type)
+const selectedTypeOfPayment: Ref<string> = ref(paymentTypeList.value[0].type)
+const finalPrice = computed(() => {
+    return (
+        configuratorStore.amountPrice +
+        (deliveryItemSelected.value?.deliveryPrice || 0)
+    )
+})
 const closeOrderPopup = () => {
     configuratorStore.closeOrderPopup()
 }
-onMounted(() => {
-    /* const map = new window.CDEKWidget({
-        from: 'Москва',
-        root: 'delivery-map',
-        apiKey: 'e9a17bb6-c30c-4ba7-b016-4fb493cca7a4',
-        servicePath: 'https://slavalarionov.store',
-        defaultLocation: 'Москва'
-    }) */
-})
+watch(
+    () => popupVisible.value,
+    (boo: boolean) => {
+        if (boo) {
+            setTimeout(() => {
+                const map = new window.CDEKWidget({
+                    from: 'Москва',
+                    root: 'delivery-map',
+                    apiKey: 'e9a17bb6-c30c-4ba7-b016-4fb493cca7a4',
+                    servicePath: 'http://localhost/service.php',
+                    defaultLocation: 'Москва'
+                })
+            }, 500)
+        }
+    }
+)
 </script>
 
 <template>
@@ -113,6 +138,7 @@ onMounted(() => {
                         v-model="tel"
                         title="Телефон:"
                         placeholder="+7 (999) 999-99-99"
+                        mask="+7 (###) ###-##-##"
                         :class="s.inputField"
                     />
                 </div>
@@ -131,7 +157,7 @@ onMounted(() => {
                             :class="[s.orderDeliveryListItem]"
                         >
                             <radio-button
-                                v-model="deliveryType"
+                                v-model="selectedTypeOfDelivery"
                                 name="delivery-type"
                                 :value="item.deliveryType"
                             >
@@ -148,12 +174,18 @@ onMounted(() => {
                                     v-if="item.deliveryPrice"
                                     :class="s.orderDeliveryListItemPrice"
                                 >
-                                    , {{ item.deliveryPrice }}.
+                                    ,
+                                    {{
+                                        !item.priceFixed && item.deliveryPrice
+                                            ? 'от ' + item.deliveryPrice
+                                            : item.deliveryPrice
+                                    }}
+                                    руб.
                                 </p>
                             </radio-button>
                         </li>
                     </ul>
-                    <!-- <div id="delivery-map" :class="s.orderDeliveryMap"></div> -->
+                    <div id="delivery-map" :class="s.orderDeliveryMap"></div>
                     <input-field
                         v-model="deliveryPoint"
                         title="Пункт получения:"
@@ -196,7 +228,7 @@ onMounted(() => {
                             :class="[s.orderPaymentTypeListItem]"
                         >
                             <radio-button
-                                v-model="paymentType"
+                                v-model="selectedTypeOfPayment"
                                 name="payment-type"
                                 :value="item.type"
                             >
@@ -213,6 +245,45 @@ onMounted(() => {
                         </li>
                     </ul>
                 </div>
+                <ul :class="s.orderPriceInfo">
+                    <li :class="s.orderPriceInfoItem">
+                        <span :class="s.orderPriceInfoItemKey">Сумма:</span>
+                        <span :class="s.orderPriceInfoItemValue"
+                            >{{ configuratorStore.amountPrice }} руб.</span
+                        >
+                    </li>
+                    <li
+                        v-if="deliveryItemSelected?.deliveryPrice"
+                        :class="s.orderPriceInfoItem"
+                    >
+                        <span :class="s.orderPriceInfoItemKey"
+                            >{{ selectedTypeOfDelivery }}:</span
+                        >
+                        <span :class="s.orderPriceInfoItemValue"
+                            >{{ deliveryItemSelected.deliveryPrice }} руб.</span
+                        >
+                    </li>
+                </ul>
+                <div :class="s.orderFinalPrice">
+                    <p :class="s.orderFinalPriceTitle">Итого:</p>
+                    <p :class="s.orderFinalPriceValue">{{ finalPrice }} руб.</p>
+                </div>
+                <div :class="s.orderDescription">
+                    <p :class="s.orderDescriptionText">
+                        Примерная дата готовности: <span>15 сентября</span>
+                    </p>
+                    <p :class="s.orderDescriptionText">
+                        Перед отправкой мы пришлём вам подробный видеообзор
+                        вашего ремешка.
+                    </p>
+                </div>
+                <primary-btn :class="s.orderPayBtn" :active="true"
+                    >Оплатить заказ</primary-btn
+                >
+                <p :class="s.orderPolicy">
+                    Нажимая на “Оплатить заказ”, вы соглашаетесь с
+                    <a href="#">политикой конфиденциальности</a>.
+                </p>
             </div>
         </div>
     </transition>
@@ -238,6 +309,11 @@ onMounted(() => {
     background: #fff;
     padding: 45px 38px;
     margin: auto;
+}
+.orderDeliveryMap {
+    position: relative;
+    width: 100%;
+    height: 500px;
 }
 .closeOrderPopupBtn {
     position: absolute;
@@ -350,10 +426,73 @@ onMounted(() => {
     }
 }
 .orderPaymentTypeListItemType {
-
 }
 .orderPaymentTypeListItemImage {
     max-width: 62px;
     margin-left: 12px;
+}
+.orderPriceInfo {
+    margin-top: 65px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #ccc;
+}
+.orderPriceInfoItem {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 17px;
+    font-weight: 500;
+    color: #7a7a7a;
+    line-height: normal;
+    letter-spacing: -0.17px;
+    margin-bottom: 5px;
+    &:last-child {
+        margin-bottom: 0;
+    }
+}
+.orderPriceInfoItemKey {
+}
+.orderPriceInfoItemValue {
+    margin-left: 20px;
+}
+.orderFinalPrice {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 17px;
+    font-style: normal;
+    font-weight: 500;
+    color: #000;
+    line-height: normal;
+    letter-spacing: -0.17px;
+    margin-top: 16px;
+}
+.orderDescription {
+    margin-top: 25px;
+}
+.orderDescriptionText {
+    font-size: 16px;
+    font-style: normal;
+    font-weight: 300;
+    & span {
+        color: #0071be;
+        font-weight: 400;
+    }
+}
+.orderPayBtn {
+    width: 100%;
+    max-width: none;
+    margin-top: 32px;
+}
+.orderPolicy {
+    margin-top: 23px;
+    font-size: 16px;
+    font-weight: 300;
+    color: #7a7a7a;
+    & a {
+        color: #333333;
+        text-decoration: underline;
+    }
 }
 </style>

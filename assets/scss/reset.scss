@@ -51,6 +51,9 @@ textarea {
 	&::placeholder {
 		color: inherit;
 	}
+	&:focus {
+		outline: transparent;
+	}
 }
 button {
 	border: transparent;

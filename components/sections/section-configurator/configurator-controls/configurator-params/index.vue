@@ -358,11 +358,14 @@ const paramsInners = computed(() => {
         align-items: center;
         flex-wrap: wrap;
         margin-right: 20px;
-        &.strapDesignParams {
-            @media (max-width: 750px) {
-                display: none;
-            }
+        @media (max-width: 750px) {
+            justify-content: space-between;
         }
+    }
+}
+.strapDesignParams {
+    @media (max-width: 750px) {
+        margin-right: 0;
     }
 }
 .paramsSelectWrapper {
@@ -383,6 +386,10 @@ const paramsInners = computed(() => {
             padding-left: 51px;
         }
     }
+    @media (max-width: 750px) {
+        margin-right: 10px;
+        flex: 1 1 auto;
+    }
 }
 .paramsSelectColorPreview {
     width: 19px;
@@ -402,6 +409,8 @@ const paramsInners = computed(() => {
     width: fit-content;
     min-width: 110px;
     cursor: pointer;
+    width: 100%;
+    max-width: 190px;
     .hideValue & {
         position: absolute;
         top: 0;
@@ -416,13 +425,16 @@ const paramsInners = computed(() => {
     color: #333;
     z-index: 10;
     pointer-events: none;
+    @media (max-width: 750px) {
+        font-size: 14px;
+    }
 }
 @media (max-width: 750px) {
     .params {
         width: 100%;
         &_inner {
             &:nth-child(2) {
-                display: none;
+                // display: none;
             }
         }
     }

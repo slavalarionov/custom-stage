@@ -3,6 +3,7 @@ const props = defineProps<{
     title?: string
     modelValue?: string
     placeholder?: string
+    mask?: string
 }>()
 const emit = defineEmits(['update:modelValue'])
 </script>
@@ -11,6 +12,22 @@ const emit = defineEmits(['update:modelValue'])
     <label :class="s.label">
         <p v-if="props.title" :class="s.inputTitle">{{ props.title }}</p>
         <input
+            v-if="props.mask"
+            v-maska
+            :data-maska="props.mask"
+            type="text"
+            :class="s.input"
+            :placeholder="props.placeholder"
+            :value="props.modelValue"
+            @input="
+                emit(
+                    'update:modelValue',
+                    ($event.target as HTMLInputElement).value
+                )
+            "
+        />
+        <input
+            v-else
             type="text"
             :class="s.input"
             :placeholder="props.placeholder"
