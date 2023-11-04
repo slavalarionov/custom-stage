@@ -1,4 +1,5 @@
 <?php
+
 $service = new service(/**
  * Вставьте свой аккаунт\идентификатор для интеграции
  * Put your account for integration here
@@ -85,6 +86,7 @@ class service
     private function httpRequest($method, $data, $useFormData = false, $useJson = false)
     {
         $ch = curl_init("$this->baseUrl/$method");
+
         $headers = array (
             'Accept: application/json',
         );
@@ -99,6 +101,7 @@ class service
                 CURLOPT_POSTFIELDS => $data,
             ));
         } elseif ($useJson) {
+            $headers[] = 'Content-Type: application/json';
             curl_setopt_array($ch, array(
                 CURLOPT_POST => true,
                 CURLOPT_POSTFIELDS => json_encode($data),
