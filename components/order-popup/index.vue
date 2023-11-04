@@ -114,6 +114,7 @@ watch(
                     defaultLocation: 'Москва'
                 })
             }, 500)
+            mapVisible.value = true
         } else {
             $unlockScroll()
         }
@@ -130,7 +131,7 @@ watch(deliveryItemSelected, (item) => {
         item?.value === 'boxberry-point'
     ) {
         mapVisible.value = true
-        /* setTimeout(() => {
+        setTimeout(() => {
             const map = new window.CDEKWidget({
                 from: 'Москва',
                 root: 'delivery-map',
@@ -138,7 +139,7 @@ watch(deliveryItemSelected, (item) => {
                 servicePath: 'http://localhost/service.php',
                 defaultLocation: 'Москва'
             })
-        }, 500) */
+        }, 500)
     } else {
         mapVisible.value = false
     }
