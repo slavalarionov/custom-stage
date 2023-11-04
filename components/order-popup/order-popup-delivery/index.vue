@@ -48,6 +48,9 @@ const getPoint: Ref<string> = ref('')
 const deliveryPoint: Ref<string> = ref('')
 const deliveryClientName: Ref<string> = ref('')
 const mapVisible: Ref<boolean> = ref(false)
+const selectedTypeOfDelivery: Ref<string> = ref(
+    deliveryList.value[0].deliveryType
+)
 const deliveryItemSelected = computed(() => {
     return (
         deliveryList.value.find(
@@ -55,10 +58,8 @@ const deliveryItemSelected = computed(() => {
         ) || null
     )
 })
-const selectedTypeOfDelivery: Ref<string> = ref(
-    deliveryList.value[0].deliveryType
-)
 watch(deliveryItemSelected, (item) => {
+    emit('chooseDeliveryType', item)
     configuratorStore.deliveryPrice = item?.deliveryPrice || null
     if (
         item?.value === 'point-delivery' ||
