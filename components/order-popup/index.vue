@@ -93,10 +93,7 @@ const paymentTypeList: Ref<paymentListType> = ref([
 ])
 const selectedTypeOfPayment: Ref<string> = ref(paymentTypeList.value[0].type)
 const finalPrice = computed(() => {
-    return (
-        configuratorStore.amountPrice +
-        (deliveryItemSelected.value?.deliveryPrice || 0)
-    )
+    return configuratorStore.finalPrice
 })
 const closeOrderPopup = () => {
     configuratorStore.closeOrderPopup()
@@ -106,6 +103,8 @@ watch(
     (boo: boolean) => {
         if (boo) {
             $lockScroll()
+            configuratorStore.deliveryPrice =
+                deliveryItemSelected.value?.deliveryPrice || null
             setTimeout(() => {
                 const map = new window.CDEKWidget({
                     from: 'Москва',
@@ -120,7 +119,11 @@ watch(
         }
     }
 )
+const onPay = () => {
+    configuratorStore.pay()
+}
 watch(deliveryItemSelected, (item) => {
+    configuratorStore.deliveryPrice = item?.deliveryPrice || null
     if (
         item?.value === 'point-delivery' ||
         item?.value === 'parcel-locker-omnicdek' ||
@@ -314,12 +317,17 @@ watch(deliveryItemSelected, (item) => {
                         вашего ремешка.
                     </p>
                 </div>
-                <primary-btn :class="s.orderPayBtn" :active="true"
+                <primary-btn
+                    :class="s.orderPayBtn"
+                    :active="true"
+                    @click="onPay"
                     >Оплатить заказ</primary-btn
                 >
                 <p :class="s.orderPolicy">
                     Нажимая на “Оплатить заказ”, вы соглашаетесь с
-                    <a href="#">политикой конфиденциальности</a>.
+                    <a href="https://slavalarionov.com/policy"
+                        >политикой конфиденциальности</a
+                    >.
                 </p>
             </div>
         </div>

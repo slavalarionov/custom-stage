@@ -133,7 +133,7 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
                     // options
                     publicId: 'pk_b40386c631341a63812676ab67bb0', // id из личного кабинета
                     description: `Заказ ремешка ${this.steps.strap.strapName} для модели ${this.steps.model.modelName}`, // назначение
-                    amount: this.totalPrice, // сумма
+                    amount: this.finalPrice, // сумма
                     currency: 'RUB', // валюта
                     skin: 'mini', // дизайн виджета (необязательно)
                     configuration: {
