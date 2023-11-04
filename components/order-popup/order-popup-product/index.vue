@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, type Ref, computed } from 'vue'
+import { computed } from 'vue'
 import productAmount from './product-amount/index.vue'
 import { useConfiguratorStore } from '@/store/configuratorStore'
 import previewItem from '@/components/common/preview-item/index.vue'

@@ -239,8 +239,6 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
                 this.selectedWatchModel?.frame_colors.forEach((color) => {
                     if (color.color_name === name) {
                         color.choosen = true
-                        this.steps.model.color.name = color.color_name || ''
-                        this.steps.model.color.code = color.color_name || ''
                     } else color.choosen = false
                 })
             }
@@ -357,10 +355,6 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
             if (this.watchModels) {
                 for (const model of this.watchModels) {
                     if (model.choosen) {
-                        this.steps.model.isChoosen = !!model.frame_colors.find(
-                            (color) => color.choosen
-                        )
-                        this.steps.model.modelName = model.watch_model_name
                         return model
                     }
                 }
@@ -399,8 +393,6 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
                     this.selectedWatchModel.frame_colors.find(
                         (color) => color.choosen
                     ) || null
-                this.steps.model.color.name = color?.color_name || ''
-                this.steps.model.color.code = color?.color_code || ''
                 return color
             }
             return null

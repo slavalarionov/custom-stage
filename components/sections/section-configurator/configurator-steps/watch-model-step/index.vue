@@ -12,12 +12,29 @@ const watchModels = computed(() => {
 const watchFrameColors: ComputedRef<frameColorsType | null> = computed(() => {
     return configuratorStore.selectedWatchModelFrameColors
 })
-configuratorStore.$subscribe((_mutation, state) => {
-    state.steps.model.isChoosen = !!(
-        configuratorStore.selectedWatchModelFrameColors?.length === 0 ||
-        configuratorStore.selectedFrameColor
-    )
-})
+watch(
+    () => configuratorStore.selectedWatchModel,
+    (model) => {
+        configuratorStore.steps.model.modelName = model?.model_name || null
+    }
+)
+watch(
+    () => configuratorStore.selectedFrameColor,
+    (color) => {
+        configuratorStore.steps.model.color.code = color?.color_code || ''
+        configuratorStore.steps.model.color.name = color?.color_name || ''
+    }
+)
+watch(
+    () => configuratorStore.selectedWatchModelSize,
+    (value) => {
+        console.log(value)
+        if (value?.watch_size) {
+            configuratorStore.steps.model.modelSize = value?.watch_size
+            configuratorStore.steps.model.isChoosen = true
+        }
+    }
+)
 </script>
 
 <template>
@@ -317,7 +334,7 @@ configuratorStore.$subscribe((_mutation, state) => {
             margin-top: 16px;
         }
         &Image {
-            max-width: 110px;
+            max-width: 170px;
             margin-bottom: 0;
         }
     }
@@ -348,7 +365,7 @@ configuratorStore.$subscribe((_mutation, state) => {
             width: fit-content;
         }
         &Image {
-            width: 35%;
+            flex-basis: 40%;
             min-height: 45vw;
         }
         &.choosen {
@@ -356,6 +373,16 @@ configuratorStore.$subscribe((_mutation, state) => {
         }
         &NextBtn {
             display: block;
+        }
+    }
+}
+@media (max-width: 400px) {
+    .stepItem {
+        &Info {
+            width: 40%;
+        }
+        &Image {
+            flex-basis: 38%;
         }
     }
 }

@@ -2,6 +2,7 @@
 import { ref, type Ref, computed } from 'vue'
 import orderPopupProduct from './order-popup-product/index.vue'
 import { useConfiguratorStore } from '@/store/configuratorStore'
+import { useNuxtApp } from '#imports'
 import inputField from '@/components/UI/input-field.vue'
 import radioButton from '@/components/UI/radio-button.vue'
 import checkboxButton from '@/components/UI/checkbox-button.vue'
@@ -20,6 +21,7 @@ type paymentListType = {
     image?: string
 }[]
 const configuratorStore = useConfiguratorStore()
+const { $lockScroll, $unlockScroll } = useNuxtApp()
 const popupVisible = computed(() => {
     return configuratorStore.orderPopupVisible
 })
@@ -103,6 +105,7 @@ watch(
     () => popupVisible.value,
     (boo: boolean) => {
         if (boo) {
+            $lockScroll()
             setTimeout(() => {
                 const map = new window.CDEKWidget({
                     from: 'Москва',
@@ -112,6 +115,8 @@ watch(
                     defaultLocation: 'Москва'
                 })
             }, 500)
+        } else {
+            $unlockScroll()
         }
     }
 )
