@@ -334,6 +334,7 @@ watch(
             margin-top: 16px;
         }
         &Image {
+            width: 38%;
             max-width: 170px;
             margin-bottom: 0;
         }
@@ -391,6 +392,11 @@ watch(
         &Title {
             font-size: 14px;
             line-height: 20px;
+        }
+        &Color {
+            min-width: 38px;
+            min-height: 38px;
+            padding: 10px;
         }
         &SizesItem {
             font-size: 12px;
