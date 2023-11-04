@@ -26,6 +26,9 @@ const deliveryItem: Ref<deliveryListItemType | null> = ref(null)
 const finalPrice = computed(() => {
     return configuratorStore.finalPrice
 })
+const onDeliveryTypeChoose = (item: deliveryListItemType) => {
+    deliveryItem.value = item
+}
 const closeOrderPopup = () => {
     configuratorStore.closeOrderPopup()
 }
@@ -74,9 +77,7 @@ const onPay = () => {
                     />
                 </div>
                 <order-popup-delivery
-                    @choose-delivery-type="
-                        (item: deliveryListItemType) => (deliveryItem = item)
-                    "
+                    @choose-delivery-type="onDeliveryTypeChoose"
                 />
                 <input-field
                     v-model="deliveryComment"

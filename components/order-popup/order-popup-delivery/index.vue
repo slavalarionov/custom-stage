@@ -59,6 +59,7 @@ const deliveryItemSelected = computed(() => {
     )
 })
 watch(deliveryItemSelected, (item) => {
+    console.log(item)
     emit('chooseDeliveryType', item)
     configuratorStore.deliveryPrice = item?.deliveryPrice || null
     if (
@@ -72,7 +73,8 @@ watch(deliveryItemSelected, (item) => {
     }
 })
 onMounted(() => {
-    emit('chooseDeliveryType', deliveryItemSelected)
+    console.log(deliveryItemSelected.value)
+    emit('chooseDeliveryType', deliveryItemSelected.value)
     configuratorStore.deliveryPrice =
         deliveryItemSelected.value?.deliveryPrice || null
     const map = new window.CDEKWidget({
