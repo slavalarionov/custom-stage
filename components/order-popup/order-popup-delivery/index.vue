@@ -1,0 +1,217 @@
+<script setup lang="ts">
+import { ref, reactive, onMounted } from 'vue' // "from '@vue/composition-api'" if you are using Vue <2.7
+/* import { useVuelidate } from '@vuelidate/core'
+import { required, email } from '@vuelidate/validators' */
+import { useConfiguratorStore } from '@/store/configuratorStore'
+import deliveryListType from '@/types/deliveryTypes'
+const emit = defineEmits(['chooseDeliveryType'])
+const configuratorStore = useConfiguratorStore()
+const deliveryList: Ref<deliveryListType> = ref([
+    {
+        deliveryType: 'СДЭК до пункта выдачи',
+        deliveryTime: 'от 3 дней',
+        deliveryPrice: 235,
+        value: 'point-delivery'
+    },
+    {
+        deliveryType: 'Постамат OmniCDEK',
+        deliveryTime: 'от 3 дней',
+        deliveryPrice: 235,
+        value: 'parcel-locker-omnicdek'
+    },
+    {
+        deliveryType: 'СДЭК курьером до двери',
+        deliveryTime: 'от 3 дней',
+        deliveryPrice: 375,
+        value: 'door-delivery'
+    },
+    {
+        deliveryType: 'Boxberry до пункта выдачи',
+        deliveryTime: 'от 3 дней',
+        deliveryPrice: 225,
+        value: 'boxberry-point'
+    },
+    {
+        deliveryType: 'Почта России 1 класс',
+        deliveryTime: '4-6 дней',
+        deliveryPrice: 250,
+        priceFixed: true,
+        value: 'post-office'
+    },
+    {
+        deliveryType: 'Я покупаю подарочный сертификат',
+        value: 'gift-certificate'
+    }
+])
+const deliveryCity: Ref<string> = ref('')
+const getPoint: Ref<string> = ref('')
+const deliveryPoint: Ref<string> = ref('')
+const deliveryClientName: Ref<string> = ref('')
+const mapVisible: Ref<boolean> = ref(false)
+const deliveryItemSelected = computed(() => {
+    return (
+        deliveryList.value.find(
+            (item) => item.deliveryType === selectedTypeOfDelivery.value
+        ) || null
+    )
+})
+const selectedTypeOfDelivery: Ref<string> = ref(
+    deliveryList.value[0].deliveryType
+)
+watch(deliveryItemSelected, (item) => {
+    configuratorStore.deliveryPrice = item?.deliveryPrice || null
+    if (
+        item?.value === 'point-delivery' ||
+        item?.value === 'parcel-locker-omnicdek' ||
+        item?.value === 'boxberry-point'
+    ) {
+        mapVisible.value = true
+    } else {
+        mapVisible.value = false
+    }
+})
+onMounted(() => {
+    emit('chooseDeliveryType', deliveryItemSelected)
+    configuratorStore.deliveryPrice =
+        deliveryItemSelected.value?.deliveryPrice || null
+    const map = new window.CDEKWidget({
+        from: 'Москва',
+        root: 'delivery-map',
+        apiKey: 'e9a17bb6-c30c-4ba7-b016-4fb493cca7a4',
+        servicePath: 'https://slavalarionov.store/service.php',
+        defaultLocation: 'Москва',
+        onChoose(mode, tarif, address) {
+            console.log(mode)
+            console.log(tarif)
+            console.log(address)
+        },
+        onReady(e) {
+            console.log(e)
+        }
+    })
+    mapVisible.value = true
+})
+</script>
+
+<template>
+    <div :class="s.orderDelivery">
+        <h4 :class="s.orderDeliveryTitle">Доставка</h4>
+        <input-field
+            v-model="deliveryCity"
+            title="Город:"
+            placeholder="Чебоксары, Чувашская Республика"
+            :class="[s.inputField, s.orderDeliveryCityField]"
+        />
+        <ul :class="s.orderDeliveryList">
+            <li
+                v-for="(item, idx) in deliveryList"
+                :key="idx"
+                :class="[s.orderDeliveryListItem]"
+            >
+                <radio-button
+                    v-model="selectedTypeOfDelivery"
+                    name="delivery-type"
+                    :value="item.deliveryType"
+                >
+                    <p :class="s.orderDeliveryListItemType">
+                        {{ item.deliveryType }}
+                    </p>
+                    <p
+                        v-if="item.deliveryTime"
+                        :class="s.orderDeliveryListItemTime"
+                    >
+                        &nbsp;{{ item.deliveryTime }}
+                    </p>
+                    <p
+                        v-if="item.deliveryPrice"
+                        :class="s.orderDeliveryListItemPrice"
+                    >
+                        ,
+                        {{
+                            !item.priceFixed && item.deliveryPrice
+                                ? 'от ' + item.deliveryPrice
+                                : item.deliveryPrice
+                        }}
+                        руб.
+                    </p>
+                </radio-button>
+            </li>
+        </ul>
+        <input-field
+            v-if="mapVisible"
+            v-model="getPoint"
+            title="Пункт получения:"
+            placeholder="Выберите пункт получения"
+            :class="[s.inputField, s.getPointField]"
+        />
+        <div
+            v-show="mapVisible"
+            id="delivery-map"
+            :class="s.orderDeliveryMap"
+        ></div>
+        <input-field
+            v-model="deliveryClientName"
+            title="Получатель (ФИО полностью):"
+            placeholder="Иванов Иван Иванович"
+            :class="[s.inputField, s.orderClientNameField]"
+        />
+    </div>
+</template>
+
+<style lang="scss" module="s">
+.orderDelivery {
+    margin: 60px 0 35px;
+}
+.orderDeliveryTitle {
+    color: #000;
+    font-size: 24px;
+    font-weight: 500;
+    line-height: normal;
+    letter-spacing: -0.24px;
+}
+.orderDeliveryCityField {
+    margin-top: 23px;
+}
+.orderDeliveryList {
+    margin-top: 44px;
+}
+.orderDeliveryListItem {
+    margin-bottom: 13px;
+    &:last-child {
+        margin-bottom: 0;
+    }
+}
+.orderDeliveryListItemType {
+    font-size: 17px;
+    line-height: normal;
+    font-weight: 500;
+    letter-spacing: -0.17px;
+    color: #000;
+}
+.orderDeliveryListItemTime {
+    font-size: 16px;
+    font-weight: 400;
+    color: #7f7f7f;
+    line-height: normal;
+    letter-spacing: -0.16px;
+}
+.orderDeliveryListItemPrice {
+    font-size: 16px;
+    font-weight: 400;
+    color: #7f7f7f;
+    line-height: normal;
+    letter-spacing: -0.16px;
+}
+.getPointField {
+    margin-top: 44px;
+}
+.orderDeliveryMap {
+    position: relative;
+    width: 100%;
+    height: 500px;
+    margin-top: 40px;
+}
+.orderClientNameField {
+    margin-top: 46px;
+}
+</style>
