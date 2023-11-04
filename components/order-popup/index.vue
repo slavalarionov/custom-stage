@@ -110,7 +110,7 @@ watch(
                     from: 'Москва',
                     root: 'delivery-map',
                     apiKey: 'e9a17bb6-c30c-4ba7-b016-4fb493cca7a4',
-                    servicePath: 'http://localhost/service.php',
+                    servicePath: 'https://slavalarionov.store/service.php',
                     defaultLocation: 'Москва'
                 })
             }, 500)
