@@ -1,6 +1,8 @@
+import buckleButterflyType from '@/types/buckleButterfly'
 import { useRuntimeConfig } from '#imports'
 import watchModelsApi from '@/api/watchModelsApi'
 import watchStrapsApi from '@/api/watchStrapsApi'
+import buckleButterflyApi from '@/api/buckleButterflyApi'
 import watchStrapParamsApi from '@/api/watchStrapParamsApi'
 import additionalOptionType, {
     additionalOptionsType
@@ -19,6 +21,7 @@ interface state {
     isLoading: boolean | null
     watchModels: watchModelsType | null
     watchStraps: singleWatchStrap[] | null
+    buckleButterfly: buckleButterflyType | null
     currentStepNum: number
     stepsAmount: number
     steps: configuratorSteps
@@ -35,6 +38,7 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
             isLoading: true,
             watchModels: null,
             watchStraps: null,
+            buckleButterfly: null,
             currentStepNum: 1,
             stepsAmount: 4,
             additionalOption: null,
@@ -107,6 +111,8 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
         },
         async getWatchStrapsData() {
             const { watchStraps } = await watchStrapsApi()
+            const { buckleButterfly } = await buckleButterflyApi()
+            this.buckleButterfly = buckleButterfly
             if (watchStraps) {
                 this.watchStraps = watchStraps
             }
@@ -318,6 +324,11 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
                         color.choosen = color.color_title === title
                     }
                 )
+            }
+        },
+        chooseBuckleButterfly() {
+            if (this.buckleButterfly) {
+                this.buckleButterfly.choosen = true
             }
         },
         chooseAdapterColor(title: string): void {

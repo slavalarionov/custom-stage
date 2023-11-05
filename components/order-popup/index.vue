@@ -10,6 +10,8 @@ import radioButton from '@/components/UI/radio-button.vue'
 import checkboxButton from '@/components/UI/checkbox-button.vue'
 import crossIcon from '@/components/icons/cross-icon.vue'
 import sharesTinkoffImage from '@/assets/img/shares.jpg'
+import cdekTarifsApi from '@/api/cdekTarifsApi'
+import cdekAuthApi from '@/api/cdekAuthApi'
 import primaryBtn from '@/components/UI/primary-btn.vue'
 import { deliveryListItemType } from '@/types/deliveryTypes'
 const configuratorStore = useConfiguratorStore()
@@ -47,6 +49,10 @@ watch(
 const onPay = () => {
     configuratorStore.pay()
 }
+onMounted(() => {
+    // cdekTarifsApi()
+    // cdekAuthApi()
+})
 </script>
 
 <template>

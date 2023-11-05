@@ -33,14 +33,8 @@ watch(
             const configuratorProgressEl = titleRef.value
             if (window.innerWidth < 550) {
                 window.scrollTo(0, 0)
-            } else {
-                console.log(configuratorProgressEl?.offsetTop)
-                if (configuratorProgressEl) {
-                    window.scrollTo(
-                        0,
-                        configuratorProgressEl.offsetTop + 80 || 0
-                    )
-                }
+            } else if (configuratorProgressEl) {
+                window.scrollTo(0, configuratorProgressEl.offsetTop + 80 || 0)
             }
         }, 300)
     }

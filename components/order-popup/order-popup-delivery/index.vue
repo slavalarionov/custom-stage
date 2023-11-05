@@ -61,7 +61,6 @@ const deliveryItemSelected = computed(() => {
     )
 })
 watch(deliveryItemSelected, (item) => {
-    console.log(item)
     emit('chooseDeliveryType', item)
     configuratorStore.deliveryPrice = item?.deliveryPrice || null
     if (
@@ -75,8 +74,6 @@ watch(deliveryItemSelected, (item) => {
     }
 })
 onMounted(() => {
-    console.log(config.public.SERVICE_PATH)
-    console.log(deliveryItemSelected.value)
     emit('chooseDeliveryType', deliveryItemSelected.value)
     configuratorStore.deliveryPrice =
         deliveryItemSelected.value?.deliveryPrice || null
@@ -90,9 +87,6 @@ onMounted(() => {
             console.log(mode)
             console.log(tarif)
             console.log(address)
-        },
-        onReady(e) {
-            console.log(e)
         }
     })
     mapVisible.value = true

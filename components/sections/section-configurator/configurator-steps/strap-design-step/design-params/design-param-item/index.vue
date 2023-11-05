@@ -15,6 +15,7 @@ const props = defineProps<{
 }>()
 type optionsDataType = {
     list: strapColorParam[]
+    hasButterflyBuckle?: boolean
     func: any
 }
 const configuratorStore = useConfiguratorStore()
@@ -49,6 +50,7 @@ const optionsData: ComputedRef<optionsDataType | null> = computed(() => {
     ) {
         return {
             list: props.selectedStrapModel.buckle_colors,
+            hasButterflyBuckle: props.selectedStrapModel.has_buckle_butterfly,
             func: configuratorStore.chooseBuckleColor
         }
     } else if (
@@ -60,6 +62,9 @@ const optionsData: ComputedRef<optionsDataType | null> = computed(() => {
             func: configuratorStore.chooseAdapterColor
         }
     } else return null
+})
+const buckleButtefly = computed(() => {
+    return configuratorStore.buckleButterfly?.data.attributes
 })
 const sliderRef: Ref<SwiperType | null> = ref(null)
 const initSlider = (swiper: SwiperType) => {
@@ -145,6 +150,34 @@ onMounted(() => {
                 }}</span>
             </swiper-slide>
         </swiper>
+        <div
+            v-if="
+                props.paramName === 'buckle_color' &&
+                optionsData?.hasButterflyBuckle
+            "
+            :class="[
+                s.paramBuckleButterfly,
+                { [s.choosen]: configuratorStore.buckleButterfly?.choosen }
+            ]"
+            @click="configuratorStore.chooseBuckleButterfly()"
+        >
+            <div :class="s.paramBuckleButterflyInner">
+                <p :class="s.paramBuckleButterflyName">
+                    {{ buckleButtefly?.buckle_name }}
+                </p>
+                <p :class="s.paramBuckleButterflyPrice">
+                    + {{ buckleButtefly?.buckle_price }} ₽
+                </p>
+            </div>
+            <img
+                :src="
+                    $config.public.API_BASE_URL +
+                    buckleButtefly?.buckle_image?.data?.attributes.url
+                "
+                alt=""
+                :class="s.paramBuckleButterflyImage"
+            />
+        </div>
         <swiper
             v-if="
                 optionsData &&
@@ -215,6 +248,7 @@ onMounted(() => {
 }
 .paramContent {
     margin-top: 36px;
+    padding: 2px 0;
 }
 .commonParamContent {
     margin-left: 0;
@@ -273,6 +307,44 @@ onMounted(() => {
         min-height: 30px;
         border-radius: 50%;
         margin-right: 16px;
+    }
+}
+.paramBuckleButterfly {
+    width: 100%;
+    max-width: 320px;
+    display: flex;
+    align-items: flex-start;
+    padding: 30px 36px 20px;
+    border-radius: 40px;
+    border: 1px solid transparent;
+    margin-top: 35px;
+    transition: 0.2s ease;
+    cursor: pointer;
+    &:hover {
+        border-color: #ccc;
+    }
+    &.choosen {
+        border-color: $secondary-color;
+    }
+    &Inner {
+    }
+    &Name {
+        font-size: 16px;
+        color: #333333;
+        line-height: normal;
+        letter-spacing: 0.8px;
+        margin-bottom: 6px;
+    }
+    &Price {
+        font-size: 16px;
+        font-weight: 300;
+        line-height: 20px;
+        color: #7a7a7a;
+    }
+    &Image {
+        width: 100%;
+        max-width: 140px;
+        margin-left: 15px;
     }
 }
 @media (max-width: 1100px) {

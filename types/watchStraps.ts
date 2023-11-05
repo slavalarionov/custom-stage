@@ -115,6 +115,7 @@ type watchStrapDataType = {
     final_view: finalView
     strap_params: strapParamsType
     is_available: boolean
+    has_buckle_butterfly: boolean
 }
 type singleWatchStrap = {
     choosen: boolean
