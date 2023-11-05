@@ -204,6 +204,7 @@ query($id: ID) {
                             }
                         }
                     }
+                    has_buckle_butterfly
                 }
             }
         }
