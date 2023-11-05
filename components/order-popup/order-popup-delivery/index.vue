@@ -2,10 +2,12 @@
 import { ref, reactive, onMounted } from 'vue' // "from '@vue/composition-api'" if you are using Vue <2.7
 /* import { useVuelidate } from '@vuelidate/core'
 import { required, email } from '@vuelidate/validators' */
+import { useRuntimeConfig } from '#imports'
 import { useConfiguratorStore } from '@/store/configuratorStore'
 import deliveryListType from '@/types/deliveryTypes'
 const emit = defineEmits(['chooseDeliveryType'])
 const configuratorStore = useConfiguratorStore()
+const config = useRuntimeConfig()
 const deliveryList: Ref<deliveryListType> = ref([
     {
         deliveryType: 'СДЭК до пункта выдачи',
@@ -73,6 +75,7 @@ watch(deliveryItemSelected, (item) => {
     }
 })
 onMounted(() => {
+    console.log(config.public.SERVICE_PATH)
     console.log(deliveryItemSelected.value)
     emit('chooseDeliveryType', deliveryItemSelected.value)
     configuratorStore.deliveryPrice =
@@ -81,7 +84,7 @@ onMounted(() => {
         from: 'Москва',
         root: 'delivery-map',
         apiKey: 'e9a17bb6-c30c-4ba7-b016-4fb493cca7a4',
-        servicePath: 'https://slavalarionov.store/service.php',
+        servicePath: config.public.SERVICE_PATH,
         defaultLocation: 'Москва',
         onChoose(mode, tarif, address) {
             console.log(mode)
