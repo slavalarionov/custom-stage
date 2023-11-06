@@ -54,6 +54,9 @@ const selectedTypeOfPayment: Ref<string> = ref(paymentTypeList.value[0].type)
     line-height: normal;
     letter-spacing: -0.17px;
     color: #000;
+    @media (max-width: 550px) {
+        font-size: 14px;
+    }
 }
 .paymentTypeList {
     margin-top: 20px;

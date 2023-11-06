@@ -379,7 +379,7 @@ const paramsInners = computed(() => {
     &.hideValue {
         display: flex;
         align-items: center;
-        padding: 13px 42px 13px 13px;
+        padding: 10px 42px 13px 13px;
     }
     &.colorPreview {
         & .paramsSelect .userSelect {

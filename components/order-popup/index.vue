@@ -149,6 +149,12 @@ onMounted(() => {
     z-index: 200;
     overflow-y: auto;
     padding: 50px 30px;
+    @media (max-width: 550px) {
+        padding: 30px 10px;
+    }
+    @media (max-width: 360px) {
+        padding: 20px 5px;
+    }
 }
 .orderContent {
     position: relative;
@@ -157,9 +163,15 @@ onMounted(() => {
     background: #fff;
     padding: 45px 38px;
     margin: auto;
-}
-.getPointField {
-    margin-top: 44px;
+    @media (max-width: 550px) {
+        padding: 40px 20px;
+    }
+    @media (max-width: 550px) {
+        padding: 30px 15px;
+    }
+    @media (max-width: 360px) {
+        padding: 20px 13px;
+    }
 }
 .closeOrderPopupBtn {
     position: absolute;
@@ -178,12 +190,22 @@ onMounted(() => {
         width: 100%;
         height: 100%;
     }
+    @media (max-width: 550px) {
+        right: 15px;
+        top: 15px;
+    }
 }
 .orderTitle {
     font-size: 24px;
     line-height: normal;
     font-weight: 500;
     color: #000;
+    @media (max-width: 550px) {
+        font-size: 20px;
+    }
+    @media (max-width: 360px) {
+        font-size: 18px;
+    }
 }
 .orderProductsSum {
     padding-top: 23px;
@@ -191,16 +213,28 @@ onMounted(() => {
     font-size: 18px;
     font-weight: 500;
     color: #000;
+    @media (max-width: 550px) {
+        font-size: 16px;
+        padding-top: 15px;
+    }
 }
 .inputField {
     margin-bottom: 35px;
     &:last-child {
         margin-bottom: 0;
     }
+    @media (max-width: 550px) {
+        margin-bottom: 20px;
+    }
 }
 .orderRememberDataCheckbox {
     &Text {
         margin-left: 10px;
+        @media (max-width: 550px) {
+            font-size: 14px;
+            line-height: 1.2;
+            max-width: 280px;
+        }
     }
 }
 .orderFinalPrice {
@@ -214,6 +248,9 @@ onMounted(() => {
     line-height: normal;
     letter-spacing: -0.17px;
     margin-top: 16px;
+    @media (max-width: 550px) {
+        font-size: 16px;
+    }
 }
 .orderDescription {
     margin-top: 25px;
@@ -225,6 +262,10 @@ onMounted(() => {
     & span {
         color: #0071be;
         font-weight: 400;
+    }
+    @media (max-width: 550px) {
+        font-size: 14px;
+        line-height: 1.4;
     }
 }
 .orderPayBtn {
@@ -240,6 +281,10 @@ onMounted(() => {
     & a {
         color: #333333;
         text-decoration: underline;
+    }
+    @media (max-width: 550px) {
+        font-size: 14px;
+        line-height: normal;
     }
 }
 </style>

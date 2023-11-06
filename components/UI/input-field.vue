@@ -54,6 +54,13 @@ const emit = defineEmits(['update:modelValue'])
     color: #000;
     letter-spacing: -0.17px;
     margin-bottom: 13px;
+    @media (max-width: 550px) {
+        font-size: 15px;
+    }
+    @media (max-width: 360px) {
+        font-size: 13px;
+        margin-bottom: 8px;
+    }
 }
 .input {
     display: block;
@@ -65,5 +72,11 @@ const emit = defineEmits(['update:modelValue'])
     letter-spacing: -0.16px;
     padding-bottom: 10px;
     border-bottom: 1px solid #ccc;
+    @media (max-width: 550px) {
+        font-size: 14px;
+    }
+    @media (max-width: 360px) {
+        font-size: 12px;
+    }
 }
 </style>

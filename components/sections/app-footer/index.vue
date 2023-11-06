@@ -179,6 +179,9 @@ import pinterestIcon from '@/components/icons/pinterest-icon.vue'
     @media (max-width: 850px) {
         padding: 50px 0;
     }
+    @media (max-width: 550px) {
+        padding: 40px 0;
+    }
 }
 .footerMain {
     width: 100%;

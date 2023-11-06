@@ -161,6 +161,9 @@ onMounted(() => {
 <style lang="scss" module="s">
 .orderDelivery {
     margin: 60px 0 35px;
+    @media (max-width: 550px) {
+        margin: 30px 0 20px;
+    }
 }
 .orderDeliveryTitle {
     color: #000;
@@ -168,17 +171,29 @@ onMounted(() => {
     font-weight: 500;
     line-height: normal;
     letter-spacing: -0.24px;
+    @media (max-width: 750px) {
+        font-size: 20px;
+    }
+    @media (max-width: 550px) {
+        font-size: 16px;
+    }
 }
 .orderDeliveryCityField {
     margin-top: 23px;
 }
 .orderDeliveryList {
     margin-top: 44px;
+    @media (max-width: 550px) {
+        margin-top: 20px;
+    }
 }
 .orderDeliveryListItem {
     margin-bottom: 13px;
     &:last-child {
         margin-bottom: 0;
+    }
+    @media (max-width: 400px) {
+        margin-bottom: 8px;
     }
 }
 .orderDeliveryListItemType {
@@ -187,6 +202,15 @@ onMounted(() => {
     font-weight: 500;
     letter-spacing: -0.17px;
     color: #000;
+    @media (max-width: 750px) {
+        font-size: 15px;
+    }
+    @media (max-width: 550px) {
+        font-size: 13px;
+    }
+    @media (max-width: 400px) {
+        font-size: 12px;
+    }
 }
 .orderDeliveryListItemTime {
     font-size: 16px;
@@ -194,6 +218,15 @@ onMounted(() => {
     color: #7f7f7f;
     line-height: normal;
     letter-spacing: -0.16px;
+    @media (max-width: 750px) {
+        font-size: 14px;
+    }
+    @media (max-width: 550px) {
+        font-size: 13px;
+    }
+    @media (max-width: 400px) {
+        font-size: 12px;
+    }
 }
 .orderDeliveryListItemPrice {
     font-size: 16px;
@@ -201,17 +234,35 @@ onMounted(() => {
     color: #7f7f7f;
     line-height: normal;
     letter-spacing: -0.16px;
+    @media (max-width: 750px) {
+        font-size: 14px;
+    }
+    @media (max-width: 550px) {
+        font-size: 13px;
+    }
+    @media (max-width: 400px) {
+        font-size: 12px;
+    }
 }
 .getPointField {
     margin-top: 44px;
+    @media (max-width: 550px) {
+        margin-top: 20px;
+    }
 }
 .orderDeliveryMap {
     position: relative;
     width: 100%;
     height: 500px;
     margin-top: 40px;
+    @media (max-width: 550px) {
+        height: 400px;
+    }
 }
 .orderClientNameField {
     margin-top: 46px;
+    @media (max-width: 550px) {
+        margin-top: 20px;
+    }
 }
 </style>

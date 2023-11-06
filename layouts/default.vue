@@ -6,11 +6,16 @@ import appFooter from '@/components/sections/app-footer/index.vue'
     <div :class="s.layout">
         <app-header />
         <slot></slot>
-        <app-footer />
+        <app-footer :class="s.footer" />
     </div>
 </template>
 <style lang="scss" module="s">
 .layout {
     min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+.footer {
+    margin-top: auto;
 }
 </style>

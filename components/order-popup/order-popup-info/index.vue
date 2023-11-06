@@ -34,6 +34,9 @@ const configuratorStore = useConfiguratorStore()
     margin-top: 65px;
     padding-bottom: 16px;
     border-bottom: 1px solid #ccc;
+    @media (max-width: 550px) {
+        margin-top: 40px;
+    }
 }
 .orderPriceInfoItem {
     width: 100%;
@@ -48,6 +51,9 @@ const configuratorStore = useConfiguratorStore()
     margin-bottom: 5px;
     &:last-child {
         margin-bottom: 0;
+    }
+    @media (max-width: 550px) {
+        font-size: 15px;
     }
 }
 .orderPriceInfoItemKey {

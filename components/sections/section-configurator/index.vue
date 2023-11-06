@@ -75,6 +75,9 @@ watch(
 <style lang="scss" module="s">
 .configuratorSection {
     padding: 60px 0;
+    @media (max-width: 550px) {
+        padding: 20px 0;
+    }
 }
 .configuratorTitle {
     max-width: 630px;
