@@ -10,9 +10,6 @@ const selectedStrapModel = computed(() => {
 const selectedLeatherColor = computed(() => {
     return configuratorStore.selectedLeatherColor || null
 })
-const selectedWatchModelFrameColors = computed(() => {
-    return configuratorStore.selectedWatchModelFrameColors || null
-})
 const productTitle = computed(() => {
     return `${selectedStrapModel.value?.strap_title} / ${selectedLeatherColor.value?.color_name}`
 })
@@ -36,16 +33,7 @@ const needPostcard = computed(() => {
 <template>
     <div :class="s.product">
         <div :class="s.productMain">
-            <preview-item
-                :class="s.previewItem"
-                :view="1"
-                :selected-strap="selectedStrapModel"
-                :frame-colors="selectedWatchModelFrameColors"
-                :main-image="
-                    selectedStrapModel?.view_1?.main_image?.data?.attributes
-                        ?.url || ''
-                "
-            />
+            <preview-item :class="s.previewItem" :view="1" />
             <div :class="s.productInfo">
                 <h4 :class="s.productName">{{ productTitle }}</h4>
                 <ul :class="s.productInfoList">

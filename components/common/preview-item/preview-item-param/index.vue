@@ -1,33 +1,49 @@
 <script setup lang="ts">
+import { useConfiguratorStore } from '@/store/configuratorStore'
 import { strapColorParam, watchStrapDataType } from '@/types/watchStraps'
-
 import frameColorsType from '@/types/frameColors'
+const configuratorStore = useConfiguratorStore()
 const props = defineProps<{
     paramList?: strapColorParam[]
     frameColors?: frameColorsType
     selectedStrapModel?: watchStrapDataType
     view: number
 }>()
+const selectedWatchModel = computed(() => {
+    return configuratorStore.selectedWatchModel
+})
 const assetsList = computed(() => {
     return (
         props.paramList?.map((item) =>
             props.view === 1
                 ? {
-                      view: item.view_1,
+                      view:
+                          selectedWatchModel.value?.model_name === 'ultra-1-2'
+                              ? item.ultra_view_1
+                              : item.view_1,
                       choosen: item.choosen
                   }
                 : props.view === 2
                 ? {
-                      view: item.view_2,
+                      view:
+                          selectedWatchModel.value?.model_name === 'ultra-1-2'
+                              ? item.ultra_view_2
+                              : item.view_2,
                       choosen: item.choosen
                   }
                 : props.view === 3
                 ? {
-                      view: item.view_3,
+                      view:
+                          selectedWatchModel.value?.model_name === 'ultra-1-2'
+                              ? item.ultra_view_3
+                              : item.view_3,
                       choosen: item.choosen
                   }
                 : {
-                      view: item.view_1,
+                      view:
+                          selectedWatchModel.value?.model_name === 'ultra-1-2'
+                              ? item.ultra_view_1
+                              : item.view_1,
                       choosen: item.choosen
                   }
         ) || null

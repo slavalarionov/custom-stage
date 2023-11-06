@@ -30,6 +30,22 @@ export default async function watchStrapParamsApi(id: number) {
         })
         onResult((res) => {
             const result = cloneDeep(res?.data) || null
+            const watchStrap = result.watchStrap.data.attributes.watch_strap
+            watchStrap.leather_colors = watchStrap.leather_colors.filter(
+                (color) => color.available
+            )
+            watchStrap.stitching_colors = watchStrap.stitching_colors.filter(
+                (color) => color.available
+            )
+            watchStrap.edge_colors = watchStrap.edge_colors.filter(
+                (color) => color.available
+            )
+            watchStrap.adapter_colors = watchStrap.adapter_colors.filter(
+                (color) => color.available
+            )
+            watchStrap.buckle_colors = watchStrap.buckle_colors.filter(
+                (color) => color.available
+            )
             if (result) {
                 resolve({
                     params: result.watchStrap.data.attributes.watch_strap

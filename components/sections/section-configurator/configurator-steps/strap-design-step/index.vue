@@ -20,9 +20,6 @@ const configuratorStore = useConfiguratorStore()
 const selectedStrapModel = computed(() => {
     return props.selectedStrapModel.attributes.watch_strap
 })
-const selectedWatchModelFrameColors = computed(() => {
-    return configuratorStore.selectedWatchModelFrameColors || null
-})
 const strapParams: ComputedRef<strapParamsType | null> = computed(() => {
     if (selectedStrapModel.value) {
         return selectedStrapModel.value.strap_params
@@ -86,8 +83,6 @@ const emit = defineEmits(['fixedView'])
                 <design-step-preview
                     ref="designStepPreviewRef"
                     :class="[s.stepColumn, s.stepLeftColumn]"
-                    :selected-strap="selectedStrapModel"
-                    :frame-colors="selectedWatchModelFrameColors"
                     :view-fixed="viewFixed"
                 />
                 <div :class="[s.stepColumn, s.stepRightColumn]">

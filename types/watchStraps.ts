@@ -10,6 +10,7 @@ type strapColorParam = {
     color_title: string
     color_code: string
     default_selected: boolean | null
+    available: boolean | null
     view_1: {
         data: {
             attributes: {
@@ -25,6 +26,27 @@ type strapColorParam = {
         }
     }
     view_3: {
+        data: {
+            attributes: {
+                url: string
+            }
+        }
+    }
+    ultra_view_1: {
+        data: {
+            attributes: {
+                url: string
+            }
+        }
+    }
+    ultra_view_2: {
+        data: {
+            attributes: {
+                url: string
+            }
+        }
+    }
+    ultra_view_3: {
         data: {
             attributes: {
                 url: string
@@ -53,6 +75,27 @@ type strapBuckleColorParam = {
         }
     }
     view_3: {
+        data: {
+            attributes: {
+                url: string
+            }
+        }
+    }
+    ultra_view_1: {
+        data: {
+            attributes: {
+                url: string
+            }
+        }
+    }
+    ultra_view_2: {
+        data: {
+            attributes: {
+                url: string
+            }
+        }
+    }
+    ultra_view_3: {
         data: {
             attributes: {
                 url: string
@@ -108,10 +151,13 @@ type watchStrapDataType = {
     stitching_colors: strapColorParam[]
     edge_colors: strapColorParam[]
     buckle_colors: strapColorParam[]
-    adapter_colors: strapBuckleColorParam[]
+    adapter_colors: strapColorParam[]
     view_1: strapViewImage
     view_2: strapViewImage
     view_3: strapViewImage
+    ultra_view_1: strapViewImage
+    ultra_view_2: strapViewImage
+    ultra_view_3: strapViewImage
     final_view: finalView
     strap_params: strapParamsType
     is_available: boolean

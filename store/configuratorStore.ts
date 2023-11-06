@@ -112,7 +112,7 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
         async getWatchStrapsData() {
             const { watchStraps } = await watchStrapsApi()
             const { buckleButterfly } = await buckleButterflyApi()
-            this.buckleButterfly = buckleButterfly
+            this.buckleButterfly = buckleButterfly || null
             if (watchStraps) {
                 this.watchStraps = watchStraps
             }

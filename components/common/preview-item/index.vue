@@ -1,49 +1,76 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, type ComputedRef } from 'vue'
 import previewItemParam from './preview-item-param/index.vue'
 import { watchStrapDataType } from '@/types/watchStraps'
 import frameColorsType from '@/types/frameColors'
+import { useConfiguratorStore } from '@/store/configuratorStore'
 const props = defineProps<{
     view: number
-    mainImage: string
-    selectedStrap: watchStrapDataType | null
-    frameColors?: frameColorsType | null
 }>()
+const configuratorStore = useConfiguratorStore()
 const leatherColors = computed(() => {
-    return props.selectedStrap?.leather_colors
+    return selectedStrap.value?.leather_colors
 })
 const stitchingColors = computed(() => {
-    return props.selectedStrap?.stitching_colors
+    return selectedStrap.value?.stitching_colors
 })
 const edgeColors = computed(() => {
-    return props.selectedStrap?.edge_colors
+    return selectedStrap.value?.edge_colors
 })
 const buckleColors = computed(() => {
-    return props.selectedStrap?.buckle_colors
+    return selectedStrap.value?.buckle_colors
 })
 const adapterColors = computed(() => {
-    return props.selectedStrap?.adapter_colors
+    return selectedStrap.value?.adapter_colors
 })
-const frameColors = computed(() => {
-    return props.frameColors || null
+const frameColors: ComputedRef<frameColorsType | null> = computed(() => {
+    return configuratorStore.selectedWatchModelFrameColors || null
+})
+const selectedWatchModel = computed(() => {
+    return configuratorStore.selectedWatchModel
+})
+const selectedStrap: ComputedRef<watchStrapDataType | null> = computed(() => {
+    return configuratorStore.selectedStrapModel?.attributes.watch_strap || null
+})
+const mainImage = computed(() => {
+    if (selectedWatchModel.value?.model_name === 'ultra-1-2') {
+        return props.view === 1
+            ? selectedStrap.value?.ultra_view_1?.main_image?.data?.attributes
+                  .url
+            : props.view === 2
+            ? selectedStrap.value?.ultra_view_2?.main_image?.data?.attributes
+                  .url
+            : props.view === 3
+            ? selectedStrap.value?.ultra_view_3?.main_image?.data?.attributes
+            : selectedStrap.value?.ultra_view_1?.main_image?.data?.attributes
+                  .url
+    } else {
+        return props.view === 1
+            ? selectedStrap.value?.view_1?.main_image?.data?.attributes.url
+            : props.view === 2
+            ? selectedStrap.value?.view_2?.main_image?.data?.attributes.url
+            : props.view === 3
+            ? selectedStrap.value?.view_3?.main_image?.data?.attributes.url
+            : selectedStrap.value?.view_1?.main_image?.data?.attributes.url
+    }
 })
 </script>
 
 <template>
-    <div v-if="props.selectedStrap" :class="s.previewItem">
+    <div v-if="selectedStrap" :class="s.previewItem">
         <div :class="s.previewItemInner">
             <img
-                v-if="props.mainImage"
+                v-if="mainImage"
                 rel="preload"
                 :class="s.previewMainImage"
-                :src="$config.public.API_BASE_URL + props.mainImage || ''"
+                :src="$config.public.API_BASE_URL + mainImage || ''"
                 alt=""
             />
             <preview-item-param
                 v-if="frameColors"
                 :view="props.view"
                 :frame-colors="frameColors"
-                :selected-strap-model="props.selectedStrap"
+                :selected-strap-model="selectedStrap"
             />
             <preview-item-param
                 v-if="leatherColors"

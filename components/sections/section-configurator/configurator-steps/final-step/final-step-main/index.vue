@@ -4,12 +4,6 @@ import { computed } from 'vue'
 import { useConfiguratorStore } from '@/store/configuratorStore'
 import previewItem from '@/components/common/preview-item/index.vue'
 const configuratorStore = useConfiguratorStore()
-const selectedStrapModel = computed(() => {
-    return configuratorStore.selectedStrapModel?.attributes.watch_strap || null
-})
-const selectedWatchModelFrameColors = computed(() => {
-    return configuratorStore.selectedWatchModelFrameColors || null
-})
 const finalImages = computed(() => {
     return configuratorStore.finalImages
 })
@@ -127,32 +121,14 @@ const loadRender = () => {
             <preview-item
                 :class="[s.mainDesignItem, s.mainDesignItem1]"
                 :view="1"
-                :frame-colors="selectedWatchModelFrameColors"
-                :selected-strap="selectedStrapModel"
-                :main-image="
-                    selectedStrapModel?.view_1?.main_image?.data?.attributes
-                        ?.url || ''
-                "
             />
             <preview-item
                 :class="[s.mainDesignItem, s.mainDesignItem3]"
                 :view="3"
-                :frame-colors="selectedWatchModelFrameColors"
-                :selected-strap="selectedStrapModel"
-                :main-image="
-                    selectedStrapModel?.view_3?.main_image?.data?.attributes
-                        ?.url || ''
-                "
             />
             <preview-item
                 :class="[s.mainDesignItem, s.mainDesignItem2]"
                 :view="2"
-                :frame-colors="selectedWatchModelFrameColors"
-                :selected-strap="selectedStrapModel"
-                :main-image="
-                    selectedStrapModel?.view_2?.main_image?.data?.attributes
-                        ?.url || ''
-                "
             />
         </div>
     </div>

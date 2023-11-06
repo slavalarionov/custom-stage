@@ -130,7 +130,7 @@ onMounted(() => {
             :space-between="10"
             :breakpoints="{
                 550: {
-                    spaceBetween: 20
+                    spaceBetween: 0
                 }
             }"
             @swiper="(swiper) => initSlider(swiper)"

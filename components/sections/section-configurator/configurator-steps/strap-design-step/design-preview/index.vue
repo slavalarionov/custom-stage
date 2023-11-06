@@ -1,10 +1,6 @@
 <script setup lang="ts">
 import previewItem from '@/components/common/preview-item/index.vue'
-import { watchStrapDataType } from '@/types/watchStraps'
-import frameColorsType from '@/types/frameColors'
 const props = defineProps<{
-    selectedStrap: watchStrapDataType
-    frameColors: frameColorsType | null
     viewFixed: boolean
 }>()
 </script>
@@ -12,35 +8,9 @@ const props = defineProps<{
 <template>
     <div :class="[s.preview, { [s.viewFixed]: props.viewFixed }]">
         <div :class="s.previewInner">
-            <preview-item
-                :class="[s.previewItem, s.previewItem1]"
-                :view="1"
-                :selected-strap="props.selectedStrap"
-                :frame-colors="props.frameColors"
-                :main-image="
-                    props.selectedStrap?.view_1?.main_image?.data?.attributes
-                        ?.url || ''
-                "
-            />
-            <preview-item
-                :class="[s.previewItem, s.previewItem2]"
-                :view="2"
-                :selected-strap="props.selectedStrap"
-                :main-image="
-                    props.selectedStrap?.view_2?.main_image?.data?.attributes
-                        ?.url || ''
-                "
-            />
-            <preview-item
-                :class="[s.previewItem, s.previewItem3]"
-                :view="3"
-                :selected-strap="props.selectedStrap"
-                :frame-colors="props.frameColors"
-                :main-image="
-                    props.selectedStrap?.view_3?.main_image?.data?.attributes
-                        ?.url || ''
-                "
-            />
+            <preview-item :class="[s.previewItem, s.previewItem1]" :view="1" />
+            <preview-item :class="[s.previewItem, s.previewItem2]" :view="2" />
+            <preview-item :class="[s.previewItem, s.previewItem3]" :view="3" />
         </div>
     </div>
 </template>
