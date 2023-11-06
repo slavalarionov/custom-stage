@@ -16,7 +16,6 @@ export default async function () {
             console.log(error)
         })
         onResult((e) => {
-            console.log(e)
             const result = cloneDeep(e.data)
             if (result) {
                 const buckleButterfly = result.buckleButterfly

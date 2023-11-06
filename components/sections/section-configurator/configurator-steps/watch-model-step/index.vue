@@ -28,7 +28,6 @@ watch(
 watch(
     () => configuratorStore.selectedWatchModelSize,
     (value) => {
-        console.log(value)
         if (value?.watch_size) {
             configuratorStore.steps.model.modelSize = value?.watch_size
             configuratorStore.steps.model.isChoosen = true

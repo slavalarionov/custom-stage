@@ -22,5 +22,4 @@ export default async function () {
             mode: 'no-cors'
         }
     )
-    console.log(response)
 }

@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import mergeImages from 'merge-images'
+import JSZip from 'jszip'
+import { saveAs } from 'file-saver'
 import { computed } from 'vue'
 import { useConfiguratorStore } from '@/store/configuratorStore'
 import previewItem from '@/components/common/preview-item/index.vue'
@@ -29,16 +31,12 @@ const loadRender = () => {
             configuratorStore.setFinalImage(1, b64)
         }),
         mergeImages(view2Images.value, {
-            crossOrigin: 'Anonymous',
-            width: 3000,
-            height: 1500
+            crossOrigin: 'Anonymous'
         }).then((b64) => {
             configuratorStore.setFinalImage(2, b64)
         }),
         mergeImages(view3Images.value, {
-            crossOrigin: 'Anonymous',
-            width: 4000,
-            height: 3000
+            crossOrigin: 'Anonymous'
         }).then((b64) => {
             configuratorStore.setFinalImage(3, b64)
         })
@@ -53,44 +51,37 @@ const loadRender = () => {
                 finalImages.value.view2 &&
                 finalImages.value.view3
             ) {
-                mergeImages(
-                    [
-                        {
-                            src: finalImages.value.view1,
-                            x: 0,
-                            y: 500
-                        },
-                        {
-                            src: finalImages.value.view2,
-                            x: 3500,
-                            y: 500
-                        },
-                        {
-                            src: finalImages.value.view3,
-                            x: 1500,
-                            y: 500
-                        }
-                    ],
+                function dataURLtoBase64(dataURL) {
+                    const base64String = dataURL.split(',')[1]
+                    return base64String
+                }
+                const zip = new JSZip()
+                const imagesFolder = zip.folder('render')
+                imagesFolder?.file(
+                    'вид-1.png',
+                    dataURLtoBase64(finalImages.value.view1),
                     {
-                        crossOrigin: 'Anonymous',
-                        width: 6500,
-                        height: 3000
+                        base64: true
                     }
                 )
-                    .catch((err) => {
-                        console.log(err)
-                        configuratorStore.isLoading = false
-                    })
-                    .then((b64) => {
-                        configuratorStore.isLoading = false
-                        configuratorStore.setCompleteImage(b64)
-                        if (completeImage.value) {
-                            const link = document.createElement('a')
-                            link.href = completeImage.value
-                            link.download = 'render.png'
-                            link.click()
-                        }
-                    })
+                imagesFolder?.file(
+                    'вид-2.png',
+                    dataURLtoBase64(finalImages.value.view2),
+                    {
+                        base64: true
+                    }
+                )
+                imagesFolder?.file(
+                    'вид-3.png',
+                    dataURLtoBase64(finalImages.value.view3),
+                    {
+                        base64: true
+                    }
+                )
+                zip.generateAsync({ type: 'blob' }).then(function (content) {
+                    saveAs(content, 'render.zip')
+                    configuratorStore.isLoading = false
+                })
             }
         })
 }

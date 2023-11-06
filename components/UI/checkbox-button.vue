@@ -7,7 +7,6 @@ const props = defineProps<{
     modelValue?: boolean
 }>()
 const onChange = (e: Event) => {
-    console.log((e.target as HTMLInputElement).checked)
     emit('update:modelValue', (e.target as HTMLInputElement).checked)
 }
 const emit = defineEmits(['update:modelValue'])

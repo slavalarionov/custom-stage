@@ -84,9 +84,9 @@ onMounted(() => {
         servicePath: config.public.SERVICE_PATH,
         defaultLocation: 'Москва',
         onChoose(mode, tarif, address) {
-            console.log(mode)
-            console.log(tarif)
-            console.log(address)
+            // console.log(mode)
+            // console.log(tarif)
+            // console.log(address)
         }
     })
     mapVisible.value = true
