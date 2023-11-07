@@ -67,7 +67,7 @@
 .fade-right-static-enter-active,
 .fade-right-static-leave-active {
     position: absolute !important;
-    transition: opacity, transform, .4s ease;
+    transition: opacity, transform, .5s ease;
 }
 .fade-left-static-enter-from,
 .fade-left-static-leave-to {
@@ -77,5 +77,5 @@
 .fade-left-static-enter-active,
 .fade-left-static-leave-active {
     position: absolute !important;
-    transition: opacity, transform, .4s ease;
+    transition: opacity, transform, .5s ease;
 }

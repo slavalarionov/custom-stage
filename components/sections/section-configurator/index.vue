@@ -50,7 +50,7 @@ watch(
                 Создай уникальный ремешок для своих Apple Watch
             </h2>
             <transition name="fade-up">
-                <div v-if="watchModels" :class="s.configuratorContent">
+                <div :class="s.configuratorContent">
                     <configurator-steps-progress
                         :steps="configuratorStepsArr"
                     />
@@ -61,10 +61,14 @@ watch(
                         ]"
                     ></div>
                     <configurator-controls
+                        v-if="watchModels"
                         :selected-watch-model="selectedWatchModel"
                         :current-step-num="currentStepNum"
                     />
-                    <configurator-steps @fixed-view="onFixedView" />
+                    <configurator-steps
+                        v-if="watchModels"
+                        @fixed-view="onFixedView"
+                    />
                 </div>
             </transition>
         </div>

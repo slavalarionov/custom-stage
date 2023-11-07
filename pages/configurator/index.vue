@@ -75,9 +75,7 @@ onMounted(() => {
     <div :class="s.page">
         <app-breadcrumbs :class="s.breadcrumbs" :list="breadcrumbs" />
         <transition name="fade">
-            <section-configurator
-                v-if="configuratorStore.watchModels?.length"
-            />
+            <section-configurator />
         </transition>
         <data-loader :class="s.loader" :visible="isLoading === true" />
     </div>

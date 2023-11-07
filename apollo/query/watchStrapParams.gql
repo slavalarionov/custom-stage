@@ -288,6 +288,13 @@ query($id: ID) {
                                 }
                             }
                         }
+                        ultra_main_image {
+                            data {
+                                attributes {
+                                    url
+                                }
+                            }
+                        }
                     }
                     view_2 {
                         main_image {
@@ -297,9 +304,23 @@ query($id: ID) {
                                 }
                             }
                         }
+                        ultra_main_image {
+                            data {
+                                attributes {
+                                    url
+                                }
+                            }
+                        }
                     }
                     view_3 {
                         main_image {
+                            data {
+                                attributes {
+                                    url
+                                }
+                            }
+                        }
+                        ultra_main_image {
                             data {
                                 attributes {
                                     url

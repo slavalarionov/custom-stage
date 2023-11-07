@@ -118,6 +118,13 @@ type strapViewImage = {
             }
         }
     }
+    ultra_main_image: {
+        data: {
+            attributes: {
+                url: string
+            }
+        }
+    }
 }
 type finalView = {
     data: {
@@ -155,9 +162,6 @@ type watchStrapDataType = {
     view_1: strapViewImage
     view_2: strapViewImage
     view_3: strapViewImage
-    ultra_view_1: strapViewImage
-    ultra_view_2: strapViewImage
-    ultra_view_3: strapViewImage
     final_view: finalView
     strap_params: strapParamsType
     is_available: boolean

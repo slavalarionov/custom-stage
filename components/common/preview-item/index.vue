@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, type ComputedRef } from 'vue'
+import { computed, type ComputedRef, watch } from 'vue'
 import previewItemParam from './preview-item-param/index.vue'
 import { watchStrapDataType } from '@/types/watchStraps'
 import frameColorsType from '@/types/frameColors'
@@ -35,14 +35,15 @@ const selectedStrap: ComputedRef<watchStrapDataType | null> = computed(() => {
 const mainImage = computed(() => {
     if (selectedWatchModel.value?.model_name === 'ultra-1-2') {
         return props.view === 1
-            ? selectedStrap.value?.ultra_view_1?.main_image?.data?.attributes
+            ? selectedStrap.value?.view_1?.ultra_main_image?.data?.attributes
                   .url
             : props.view === 2
-            ? selectedStrap.value?.ultra_view_2?.main_image?.data?.attributes
+            ? selectedStrap.value?.view_2?.ultra_main_image?.data?.attributes
                   .url
             : props.view === 3
-            ? selectedStrap.value?.ultra_view_3?.main_image?.data?.attributes
-            : selectedStrap.value?.ultra_view_1?.main_image?.data?.attributes
+            ? selectedStrap.value?.view_3?.ultra_main_image?.data?.attributes
+                  .url
+            : selectedStrap.value?.view_1?.ultra_main_image?.data?.attributes
                   .url
     } else {
         return props.view === 1
@@ -54,6 +55,12 @@ const mainImage = computed(() => {
             : selectedStrap.value?.view_1?.main_image?.data?.attributes.url
     }
 })
+watch(
+    () => mainImage.value,
+    (value) => {
+        console.log(value)
+    }
+)
 </script>
 
 <template>
