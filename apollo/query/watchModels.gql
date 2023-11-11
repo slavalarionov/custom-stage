@@ -63,6 +63,8 @@ query {
     additionalOption {
         data {
             attributes {
+                title
+                description
                 additional_options {
                     option_name
                     option_title

@@ -148,7 +148,7 @@ import pinterestIcon from '@/components/icons/pinterest-icon.vue'
             </div>
             <div :class="s.footerBottom">
                 <p :class="s.footerOwner">
-                    ©2022 ИП Ларионов Вячеслав Владимирович
+                    ©2023 ИП Ларионов Вячеслав Владимирович
                 </p>
                 <div :class="s.footerBottomInner">
                     <div :class="s.footerBottomCol">
@@ -157,12 +157,12 @@ import pinterestIcon from '@/components/icons/pinterest-icon.vue'
                     </div>
                     <div :class="s.footerBottomCol">
                         <a
-                            href="https://slavalarionov.com/terms"
+                            href="https://slavalarionov.com/slavalarionovstore/terms"
                             :class="s.footerBottomLink"
                             >Условия использования</a
                         >
                         <a
-                            href="https://slavalarionov.com/policy"
+                            href="https://slavalarionov.com/slavalarionovstore/policy"
                             :class="s.footerBottomLink"
                             >Политика конфиденциальности</a
                         >

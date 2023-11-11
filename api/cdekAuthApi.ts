@@ -18,8 +18,8 @@ export default async function () {
             headers: {
                 'Content-Type': 'application/x-www-form-urlencoded'
             },
-            method: 'POST',
-            mode: 'no-cors'
+            method: 'POST'
         }
     )
+    console.log(response)
 }

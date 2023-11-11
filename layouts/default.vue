@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import appHeader from '@/components/sections/app-header/index.vue'
 import appFooter from '@/components/sections/app-footer/index.vue'
 </script>
 

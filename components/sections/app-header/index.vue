@@ -39,7 +39,6 @@ const otherNavItems = [
                     :nav-items="otherNavItems"
                 />
             </div>
-            <cart-link class="cart-link header__cart-link" />
         </div>
     </header>
 </template>

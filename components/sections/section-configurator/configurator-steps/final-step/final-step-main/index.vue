@@ -90,12 +90,14 @@ const loadRender = () => {
 <template>
     <div :class="s.main">
         <div :class="s.mainData">
-            <h3 :class="s.mainTitle">Дизайн почти готов</h3>
+            <h3 :class="s.mainTitle">
+                {{ configuratorStore.additionalOption?.data.attributes.title }}
+            </h3>
             <p :class="s.mainDescription">
-                Вы создали свой уникальный ремешок и он просто прекрасен! А
-                теперь займемся апсейлом. Ремешок можно красиво упокавать в нашу
-                фирменную коробку. А тажке нанести инициалы, что особенно
-                подчеркнет вашу индивидуальность!
+                {{
+                    configuratorStore.additionalOption?.data.attributes
+                        .description
+                }}
             </p>
             <div
                 ref="downloadBtn"
