@@ -51,6 +51,9 @@ export default defineNuxtConfig({
                 scss: {
                     additionalData: '@use "@/assets/scss/_variables.scss" as *;'
                 }
+            },
+            modules: {
+                generateScopedName: '[hash:base64:8]'
             }
         },
         plugins: []
