@@ -49,7 +49,7 @@ watch(
             <h2 ref="titleRef" :class="s.configuratorTitle">
                 Создай уникальный ремешок для своих Apple Watch
             </h2>
-            <transition name="fade-up">
+            <transition name="fade">
                 <div :class="s.configuratorContent">
                     <configurator-steps-progress
                         :steps="configuratorStepsArr"

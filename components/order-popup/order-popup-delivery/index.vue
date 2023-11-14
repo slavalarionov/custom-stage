@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { ref, reactive, onMounted } from 'vue' // "from '@vue/composition-api'" if you are using Vue <2.7
+import { ref, reactive, onMounted } from 'vue'
 /* import { useVuelidate } from '@vuelidate/core'
 import { required, email } from '@vuelidate/validators' */
+import searchField from '@/components/common/search-field/index.vue'
 import { useRuntimeConfig } from '#imports'
+import cdekPvzApi from '@/api/cdekPvzApi'
 import { useConfiguratorStore } from '@/store/configuratorStore'
 import deliveryListType from '@/types/deliveryTypes'
 const emit = defineEmits(['chooseDeliveryType'])
@@ -48,6 +50,7 @@ const deliveryList: Ref<deliveryListType> = ref([
 const deliveryCity: Ref<string> = ref('')
 const getPoint: Ref<string> = ref('')
 const deliveryPoint: Ref<string> = ref('')
+const mapInstance: Ref<any> = ref()
 const deliveryClientName: Ref<string> = ref('')
 const mapVisible: Ref<boolean> = ref(false)
 const selectedTypeOfDelivery: Ref<string> = ref(
@@ -60,6 +63,11 @@ const deliveryItemSelected = computed(() => {
         ) || null
     )
 })
+const onCitySelect = async ([lon, lat], code: number) => {
+    mapInstance.value.updateLocation([lon, lat])
+    const res = await cdekPvzApi(code)
+    console.log(res)
+}
 watch(deliveryItemSelected, (item) => {
     emit('chooseDeliveryType', item)
     configuratorStore.deliveryPrice = item?.deliveryPrice || null
@@ -77,18 +85,20 @@ onMounted(() => {
     emit('chooseDeliveryType', deliveryItemSelected.value)
     configuratorStore.deliveryPrice =
         deliveryItemSelected.value?.deliveryPrice || null
-    const map = new window.CDEKWidget({
-        from: 'Москва',
-        root: 'delivery-map',
-        apiKey: 'e9a17bb6-c30c-4ba7-b016-4fb493cca7a4',
-        servicePath: config.public.SERVICE_PATH,
-        defaultLocation: 'Москва',
-        onChoose(mode, tarif, address) {
-            // console.log(mode)
-            // console.log(tarif)
-            // console.log(address)
-        }
-    })
+    if (!mapInstance.value) {
+        mapInstance.value = new window.CDEKWidget({
+            from: 'Салават',
+            root: 'delivery-map',
+            apiKey: 'e9a17bb6-c30c-4ba7-b016-4fb493cca7a4',
+            servicePath: config.public.SERVICE_PATH,
+            defaultLocation: 'Москва',
+            onChoose(mode, tarif, address) {
+                // console.log(mode)
+                // console.log(tarif)
+                // console.log(address)
+            }
+        })
+    }
     mapVisible.value = true
 })
 </script>
@@ -96,12 +106,7 @@ onMounted(() => {
 <template>
     <div :class="s.orderDelivery">
         <h4 :class="s.orderDeliveryTitle">Доставка</h4>
-        <input-field
-            v-model="deliveryCity"
-            title="Город:"
-            placeholder="Чебоксары, Чувашская Республика"
-            :class="[s.inputField, s.orderDeliveryCityField]"
-        />
+        <search-field :class="s.searchCityField" @city-select="onCitySelect" />
         <ul :class="s.orderDeliveryList">
             <li
                 v-for="(item, idx) in deliveryList"
@@ -178,8 +183,10 @@ onMounted(() => {
         font-size: 16px;
     }
 }
-.orderDeliveryCityField {
+.searchCityField {
     margin-top: 23px;
+}
+.orderDeliveryCityField {
 }
 .orderDeliveryList {
     margin-top: 44px;

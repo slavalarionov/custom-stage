@@ -5,7 +5,7 @@ const props = defineProps<{
     placeholder?: string
     mask?: string
 }>()
-const emit = defineEmits(['update:modelValue'])
+const emit = defineEmits(['update:modelValue', 'focus', 'blur'])
 </script>
 
 <template>
@@ -25,6 +25,8 @@ const emit = defineEmits(['update:modelValue'])
                     ($event.target as HTMLInputElement).value
                 )
             "
+            @focus="emit('focus')"
+            @blur="emit('blur')"
         />
         <input
             v-else
@@ -38,6 +40,8 @@ const emit = defineEmits(['update:modelValue'])
                     ($event.target as HTMLInputElement).value
                 )
             "
+            @focus="emit('focus')"
+            @blur="emit('blur')"
         />
     </label>
 </template>

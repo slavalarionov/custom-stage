@@ -11,7 +11,7 @@ import checkboxButton from '@/components/UI/checkbox-button.vue'
 import crossIcon from '@/components/icons/cross-icon.vue'
 import sharesTinkoffImage from '@/assets/img/shares.jpg'
 import cdekTarifsApi from '@/api/cdekTarifsApi'
-import cdekAuthApi from '@/api/cdekAuthApi'
+import cdekCitiesApi from '@/api/cdekCitiesApi'
 import primaryBtn from '@/components/UI/primary-btn.vue'
 import { deliveryListItemType } from '@/types/deliveryTypes'
 const configuratorStore = useConfiguratorStore()
@@ -51,7 +51,7 @@ const onPay = () => {
 }
 onMounted(() => {
     // cdekTarifsApi()
-    // cdekAuthApi()
+    // cdekCitiesApi('Москва')
 })
 </script>
 
