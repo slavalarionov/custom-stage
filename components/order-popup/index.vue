@@ -57,7 +57,7 @@ onMounted(() => {
 
 <template>
     <transition name="fade">
-        <div v-if="popupVisible" :class="s.order">
+        <div v-show="popupVisible" :class="s.order">
             <div :class="s.orderContent">
                 <button :class="s.closeOrderPopupBtn" @click="closeOrderPopup">
                     <cross-icon :class="s.closeOrderPopupBtnIcon" />
@@ -83,6 +83,7 @@ onMounted(() => {
                     />
                 </div>
                 <order-popup-delivery
+                    :visible="popupVisible"
                     @choose-delivery-type="onDeliveryTypeChoose"
                 />
                 <input-field

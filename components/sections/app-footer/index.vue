@@ -21,6 +21,8 @@ import pinterestIcon from '@/components/icons/pinterest-icon.vue'
                                 src="@/assets/img/ozon.svg"
                                 alt="ozon"
                                 :class="s.footerOtherMarketsLinkImage"
+                                width="160"
+                                height="35"
                             />
                         </a>
                         <a
@@ -31,6 +33,8 @@ import pinterestIcon from '@/components/icons/pinterest-icon.vue'
                                 src="@/assets/img/yandex-market.svg"
                                 alt="ozon"
                                 :class="s.footerOtherMarketsLinkImage"
+                                width="160"
+                                height="30"
                             />
                         </a>
                     </div>

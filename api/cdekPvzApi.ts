@@ -1,21 +1,16 @@
 type responseType = {
+    address: string
+    addressComment: string
+    city: string
     cityCode: number
-    cityName: string
-    cityUuid: string
-    country: string
-    countryCode: string
-    kladr: string
-    latitude: number
-    longitude: number
-    region: string
-    subRegion: string
-    regionCode: number
+    code: string
+    name: string
 }[]
-export default async function (code: number) {
-    if (code) {
+export default async function (cityCode: number) {
+    if (cityCode) {
         const payload = {
             type: 'pvz-list',
-            cityCode: code
+            cityCode
         }
         const response = await fetch('http://localhost/slava-larionov-cdek/', {
             method: 'POST',

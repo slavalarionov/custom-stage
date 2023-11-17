@@ -2,11 +2,19 @@
 import { ref, reactive, onMounted } from 'vue'
 /* import { useVuelidate } from '@vuelidate/core'
 import { required, email } from '@vuelidate/validators' */
-import searchField from '@/components/common/search-field/index.vue'
+import citySearchField from '@/components/common/city-search-field/index.vue'
+import pvzSearchField from '@/components/common/pvz-search-field/index.vue'
 import { useRuntimeConfig } from '#imports'
-import cdekPvzApi from '@/api/cdekPvzApi'
+import cdekCalcApi from '@/api/cdekCalcApi'
 import { useConfiguratorStore } from '@/store/configuratorStore'
 import deliveryListType from '@/types/deliveryTypes'
+import { deliveryCitiesListItemType } from '@/types/deliveryCities'
+import deliveryPointsListType, {
+    deliveryPointsListItemType
+} from '@/types/deliveryPoints'
+const props = defineProps<{
+    visible: boolean
+}>()
 const emit = defineEmits(['chooseDeliveryType'])
 const configuratorStore = useConfiguratorStore()
 const config = useRuntimeConfig()
@@ -30,12 +38,6 @@ const deliveryList: Ref<deliveryListType> = ref([
         value: 'door-delivery'
     },
     {
-        deliveryType: 'Boxberry до пункта выдачи',
-        deliveryTime: 'от 3 дней',
-        deliveryPrice: 225,
-        value: 'boxberry-point'
-    },
-    {
         deliveryType: 'Почта России 1 класс',
         deliveryTime: '4-6 дней',
         deliveryPrice: 250,
@@ -47,15 +49,20 @@ const deliveryList: Ref<deliveryListType> = ref([
         value: 'gift-certificate'
     }
 ])
-const deliveryCity: Ref<string> = ref('')
+const defaultCity: Ref<string> = ref('Москва')
 const getPoint: Ref<string> = ref('')
-const deliveryPoint: Ref<string> = ref('')
-const mapInstance: Ref<any> = ref()
+// const deliveryPoint: Ref<string> = ref('')
+const mapInstance: Ref<any> = ref(null)
+const deliveryCityCode: Ref<number | null> = ref(null)
+const deliveryCity: Ref<string> = ref('')
 const deliveryClientName: Ref<string> = ref('')
 const mapVisible: Ref<boolean> = ref(false)
+const hasDeliveryPoints: Ref<boolean> = ref(false)
+const mapReady: Ref<boolean> = ref(false)
 const selectedTypeOfDelivery: Ref<string> = ref(
     deliveryList.value[0].deliveryType
 )
+const deliveryPointsList: Ref<deliveryPointsListType> = ref([])
 const deliveryItemSelected = computed(() => {
     return (
         deliveryList.value.find(
@@ -63,15 +70,30 @@ const deliveryItemSelected = computed(() => {
         ) || null
     )
 })
-const onCitySelect = async ([lon, lat], code: number) => {
-    mapInstance.value.updateLocation([lon, lat])
-    const res = await cdekPvzApi(code)
-    console.log(res)
+const onCitySelect = async ([lon, lat], item: deliveryCitiesListItemType) => {
+    if (mapInstance.value) {
+        mapInstance.value.updateLocation([lon, lat])
+    }
+    deliveryCity.value = item.cityName
+    deliveryCityCode.value = item.cityCode
+    // const res = await cdekCalcApi(item.cityCode)
+    // console.log(res)
+}
+const onPointSelect = async (item: deliveryPointsListItemType) => {
+    
+}
+const onSearchFieldClear = () => {
+    deliveryCity.value = ''
+    deliveryCityCode.value = null
+    hasDeliveryPoints.value = false
+}
+const onPointsLoaded = () => {
+    hasDeliveryPoints.value = true
 }
 watch(deliveryItemSelected, (item) => {
     emit('chooseDeliveryType', item)
     configuratorStore.deliveryPrice = item?.deliveryPrice || null
-    if (
+    /* if (
         item?.value === 'point-delivery' ||
         item?.value === 'parcel-locker-omnicdek' ||
         item?.value === 'boxberry-point'
@@ -79,34 +101,49 @@ watch(deliveryItemSelected, (item) => {
         mapVisible.value = true
     } else {
         mapVisible.value = false
-    }
+    } */
 })
-onMounted(() => {
-    emit('chooseDeliveryType', deliveryItemSelected.value)
-    configuratorStore.deliveryPrice =
-        deliveryItemSelected.value?.deliveryPrice || null
-    if (!mapInstance.value) {
-        mapInstance.value = new window.CDEKWidget({
-            from: 'Салават',
-            root: 'delivery-map',
-            apiKey: 'e9a17bb6-c30c-4ba7-b016-4fb493cca7a4',
-            servicePath: config.public.SERVICE_PATH,
-            defaultLocation: 'Москва',
-            onChoose(mode, tarif, address) {
-                // console.log(mode)
-                // console.log(tarif)
-                // console.log(address)
+watch(
+    () => props.visible,
+    (boo: boolean) => {
+        if (boo) {
+            emit('chooseDeliveryType', deliveryItemSelected.value)
+            configuratorStore.deliveryPrice =
+                deliveryItemSelected.value?.deliveryPrice || null
+            if (!mapInstance.value) {
+                setTimeout(() => {
+                    mapInstance.value = new window.CDEKWidget({
+                        from: defaultCity.value,
+                        root: 'delivery-map',
+                        apiKey: 'e9a17bb6-c30c-4ba7-b016-4fb493cca7a4',
+                        servicePath: config.public.SERVICE_PATH,
+                        defaultLocation: defaultCity.value,
+                        onChoose(_mode: any, _tarif: any, _address: any) {
+                            // console.log(mode)
+                            // console.log(tarif)
+                            // console.log(address)
+                        }
+                    })
+                    mapReady.value = true
+                }, 1000)
+                mapVisible.value = true
             }
-        })
+        }
     }
-    mapVisible.value = true
-})
+)
+onMounted(() => {})
 </script>
 
 <template>
     <div :class="s.orderDelivery">
         <h4 :class="s.orderDeliveryTitle">Доставка</h4>
-        <search-field :class="s.searchCityField" @city-select="onCitySelect" />
+        <city-search-field
+            :class="s.searchCityField"
+            :default-city="defaultCity"
+            :popup-loaded="mapReady"
+            @city-select="onCitySelect"
+            @field-clear="onSearchFieldClear"
+        />
         <ul :class="s.orderDeliveryList">
             <li
                 v-for="(item, idx) in deliveryList"
@@ -142,15 +179,22 @@ onMounted(() => {
                 </radio-button>
             </li>
         </ul>
-        <input-field
-            v-if="mapVisible"
-            v-model="getPoint"
-            title="Пункт получения:"
-            placeholder="Выберите пункт получения"
-            :class="[s.inputField, s.getPointField]"
+        <pvz-search-field
+            v-show="deliveryCity"
+            :class="s.getPointField"
+            :city-code="deliveryCityCode"
+            :delivery-type="deliveryItemSelected"
+            @point-select="onPointSelect"
+            @points-loaded="onPointsLoaded"
         />
+        <!-- <search-field
+            :class="s.getPointField"
+            search-type="delivery-point"
+            :search-menu-list="deliveryPointsList"
+            @city-select="onDeliveryPointSelect"
+        /> -->
         <div
-            v-show="mapVisible"
+            v-show="mapVisible && deliveryCity && hasDeliveryPoints"
             id="delivery-map"
             :class="s.orderDeliveryMap"
         ></div>
@@ -252,7 +296,9 @@ onMounted(() => {
     }
 }
 .getPointField {
+    position: relative;
     margin-top: 44px;
+    z-index: 100;
     @media (max-width: 550px) {
         margin-top: 20px;
     }
@@ -262,6 +308,8 @@ onMounted(() => {
     width: 100%;
     height: 500px;
     margin-top: 40px;
+    background: #ccc;
+    z-index: 50;
     @media (max-width: 550px) {
         height: 400px;
     }
