@@ -46,6 +46,7 @@ const onItemClick = () => {
 watch(
     () => props.newValue,
     (str: string | undefined) => {
+        console.log(str)
         if (str) {
             searchValue.value = str
         }

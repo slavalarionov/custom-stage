@@ -17,8 +17,12 @@ export default async function (cityCode: number) {
             body: JSON.stringify(payload)
         })
         if (response.ok) {
-            const res: responseType = await response.json()
-            return res
+            try {
+                const res: responseType = await response.json()
+                return res
+            } catch (err) {
+                console.log(err)
+            }
         }
         return null
     }

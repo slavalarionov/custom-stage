@@ -11,7 +11,9 @@ const props = defineProps<{
 }>()
 const emit = defineEmits(['citySelect', 'fieldClear'])
 const citiesSearchMenuItems: Ref<deliveryCitiesListType | null> = ref(null)
-const searchNewValue: Ref<string> = ref('')
+const searchNewValue: ComputedRef<string> = computed(() => {
+    return props.defaultCity
+})
 const searchHandler = async (city: string) => {
     const res = await cdekCitiesApi(city)
     console.log(res)
@@ -49,7 +51,6 @@ const searchResultEmpty: ComputedRef<boolean | null> = computed(() => {
 const onItemClick = (id: number) => {
     if (citiesSearchMenuItems.value && citiesSearchMenuItems.value[id]) {
         citiesSearchMenuItems.value[id].selected = true
-        searchNewValue.value = citiesSearchMenuItems.value[id].cityName
     }
 }
 const selectedMenuItem: ComputedRef<deliveryCitiesListItemType | null> =
@@ -71,7 +72,6 @@ watch(
     () => props.popupLoaded,
     async (boo) => {
         if (boo && props.defaultCity) {
-            searchNewValue.value = props.defaultCity
             const res = await cdekCitiesApi(props.defaultCity)
             if (res) {
                 citiesSearchMenuItems.value = res

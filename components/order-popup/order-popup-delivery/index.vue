@@ -4,7 +4,7 @@ import { ref, reactive, onMounted } from 'vue'
 import { required, email } from '@vuelidate/validators' */
 import citySearchField from '@/components/common/city-search-field/index.vue'
 import pvzSearchField from '@/components/common/pvz-search-field/index.vue'
-import { useRuntimeConfig } from '#imports'
+import { Ref, useRuntimeConfig } from '#imports'
 import cdekCalcApi from '@/api/cdekCalcApi'
 import { useConfiguratorStore } from '@/store/configuratorStore'
 import deliveryListType from '@/types/deliveryTypes'
@@ -49,8 +49,9 @@ const deliveryList: Ref<deliveryListType> = ref([
         value: 'gift-certificate'
     }
 ])
-const defaultCity: Ref<string> = ref('Москва')
+const defaultCity: Ref<string> = ref('')
 const getPoint: Ref<string> = ref('')
+const deliveryInfoLoaded: Ref<boolean> = ref(false)
 // const deliveryPoint: Ref<string> = ref('')
 const mapInstance: Ref<any> = ref(null)
 const deliveryCityCode: Ref<number | null> = ref(null)
@@ -62,7 +63,6 @@ const mapReady: Ref<boolean> = ref(false)
 const selectedTypeOfDelivery: Ref<string> = ref(
     deliveryList.value[0].deliveryType
 )
-const deliveryPointsList: Ref<deliveryPointsListType> = ref([])
 const deliveryItemSelected = computed(() => {
     return (
         deliveryList.value.find(
@@ -76,12 +76,13 @@ const onCitySelect = async ([lon, lat], item: deliveryCitiesListItemType) => {
     }
     deliveryCity.value = item.cityName
     deliveryCityCode.value = item.cityCode
-    // const res = await cdekCalcApi(item.cityCode)
-    // console.log(res)
+    deliveryInfoLoaded.value = false
+    hasDeliveryPoints.value = false
+    const res = await cdekCalcApi(item.cityCode)
+    console.log(res)
+    deliveryInfoLoaded.value = true
 }
-const onPointSelect = async (item: deliveryPointsListItemType) => {
-    
-}
+const onPointSelect = async (item: deliveryPointsListItemType) => {}
 const onSearchFieldClear = () => {
     deliveryCity.value = ''
     deliveryCityCode.value = null
@@ -90,6 +91,14 @@ const onSearchFieldClear = () => {
 const onPointsLoaded = () => {
     hasDeliveryPoints.value = true
 }
+watch(
+    () => props.visible,
+    (boo: boolean) => {
+        if (boo) {
+            defaultCity.value = 'Москва'
+        }
+    }
+)
 watch(deliveryItemSelected, (item) => {
     emit('chooseDeliveryType', item)
     configuratorStore.deliveryPrice = item?.deliveryPrice || null
@@ -144,7 +153,10 @@ onMounted(() => {})
             @city-select="onCitySelect"
             @field-clear="onSearchFieldClear"
         />
-        <ul :class="s.orderDeliveryList">
+        <ul
+            v-if="deliveryInfoLoaded && hasDeliveryPoints"
+            :class="s.orderDeliveryList"
+        >
             <li
                 v-for="(item, idx) in deliveryList"
                 :key="idx"
