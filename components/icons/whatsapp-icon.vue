@@ -17,6 +17,8 @@ const props = withDefaults(
         y="0px"
         viewBox="0 0 733.9 740"
         xml:space="preserve"
+        width="30px"
+        height="30px"
         :class="s.icon"
     >
         <path
