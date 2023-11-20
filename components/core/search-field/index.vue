@@ -2,12 +2,15 @@
 import { ref, type Ref, watch, type ComputedRef } from 'vue'
 import inputField from '@/components/UI/input-field.vue'
 const props = defineProps<{
+    isLoading: boolean
     title?: string
     placeholder?: string
     emptyResultText?: string
     isResultEmpty: boolean | null
     newValue?: string
+    modelValue?: string
     type?: 'filter'
+    readonly?: boolean
 }>()
 const emit = defineEmits(['requestEnter', 'menuItemSelect', 'fieldChange'])
 const searchValue: Ref<string> = ref('')
@@ -46,10 +49,7 @@ const onItemClick = () => {
 watch(
     () => props.newValue,
     (str: string | undefined) => {
-        console.log(str)
-        if (str) {
-            searchValue.value = str
-        }
+        searchValue.value = str || ''
     }
 )
 </script>
@@ -61,10 +61,18 @@ watch(
             v-model="searchValue"
             :title="props.title || ''"
             :placeholder="props.placeholder || ''"
+            :readonly="props.readonly"
             :class="[s.inputField, s.orderDeliveryfield]"
             @focus="onFocus"
             @blur="onBlur"
             @change="onInputChange"
+            @click.prevent.stop
+        />
+        <data-loader
+            :visible="props.isLoading"
+            :class="s.dataLoaderSpinner"
+            type="small"
+            :border-colors="['#cccccc', '#01416D']"
         />
         <transition name="fade-up">
             <div
@@ -85,7 +93,13 @@ watch(
 <style lang="scss" module="s">
 .fieldWrapper {
     position: relative;
-    z-index: 200;
+}
+.dataLoaderSpinner {
+    position: absolute;
+    top: 50%;
+    right: 20px;
+    left: auto;
+    transform: translate(0, -50%);
 }
 .inputField {
 }

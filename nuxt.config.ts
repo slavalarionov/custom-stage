@@ -61,7 +61,8 @@ export default defineNuxtConfig({
     runtimeConfig: {
         public: {
             API_BASE_URL: process.env.STRAPI_URL || 'http://localhost:1337',
-            SERVICE_PATH: process.env.SERVICE_PATH
+            SERVICE_PATH: process.env.SERVICE_PATH,
+            DADATA_API_KEY: process.env.DADATA_API_KEY
         }
     },
     imports: {

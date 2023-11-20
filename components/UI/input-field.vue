@@ -4,6 +4,7 @@ const props = defineProps<{
     modelValue?: string
     placeholder?: string
     mask?: string
+    readonly?: boolean
 }>()
 const emit = defineEmits(['update:modelValue', 'focus', 'blur'])
 </script>
@@ -19,6 +20,7 @@ const emit = defineEmits(['update:modelValue', 'focus', 'blur'])
             :class="s.input"
             :placeholder="props.placeholder"
             :value="props.modelValue"
+            :readonly="props.readonly"
             @input="
                 emit(
                     'update:modelValue',
@@ -34,6 +36,7 @@ const emit = defineEmits(['update:modelValue', 'focus', 'blur'])
             :class="s.input"
             :placeholder="props.placeholder"
             :value="props.modelValue"
+            :readonly="props.readonly"
             @input="
                 emit(
                     'update:modelValue',

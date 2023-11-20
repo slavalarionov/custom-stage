@@ -24,6 +24,7 @@ const tel: Ref<string> = ref('')
 const deliveryComment: Ref<string> = ref('')
 const deliveryPromoCode: Ref<string> = ref('')
 const rememberFormData: Ref<boolean> = ref(false)
+const isFormDataCorrect: Ref<boolean> = ref(false)
 const deliveryItem: Ref<deliveryListItemType | null> = ref(null)
 const finalPrice = computed(() => {
     return configuratorStore.finalPrice
@@ -47,7 +48,9 @@ watch(
     }
 )
 const onPay = () => {
-    configuratorStore.pay()
+    if (isFormDataCorrect.value) {
+        configuratorStore.pay()
+    }
 }
 onMounted(() => {
     // cdekTarifsApi()

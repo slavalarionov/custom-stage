@@ -2,44 +2,77 @@
 import { ref, type Ref, type ComputedRef } from 'vue'
 import searchField from '@/components/core/search-field/index.vue'
 import cdekPvzApi from '@/api/cdekPvzApi'
-import deliveryPointsListType, {
-    deliveryPointsListItemType
-} from '@/types/deliveryPoints'
-import { deliveryListItemType } from '@/types/deliveryTypes'
+import type deliveryPointsListType from '@/types/deliveryPoints'
+import type { deliveryPointsListItemType } from '@/types/deliveryPoints'
+import type { deliveryListItemType } from '@/types/deliveryTypes'
+import widgetDeliveryPointInfoType from '@/types/cdekWidget'
 const props = defineProps<{
     cityCode: number | null
     deliveryType: deliveryListItemType | null
+    available: boolean
+    widgetDeliveryPoint: widgetDeliveryPointInfoType | null
 }>()
-const emit = defineEmits(['pointSelect', 'pointsLoaded'])
+const emit = defineEmits([
+    'pointSelect',
+    'widgetUpdateSelectedPoint',
+    'pointsLoaded',
+    'changePostamatPoints',
+    'changeDeliveryPoints'
+])
 const pointsSearchMenuItems: Ref<deliveryPointsListType | null> = ref(null)
 const searchNewValue: Ref<string> = ref('')
+const isLoading: Ref<boolean> = ref(false)
 const searchQuery: Ref<string> = ref('')
 const inputHandler = (str: string) => {
     searchQuery.value = str
 }
 const searchHandler = async (code: number) => {
     if (code !== null) {
+        isLoading.value = true
         const res = await cdekPvzApi(code)
         if (res) {
             pointsSearchMenuItems.value = res
-            emit('pointsLoaded')
         } else {
             pointsSearchMenuItems.value = []
         }
+        emit('pointsLoaded', {
+            hasPostamatDeliveryPoints: hasPostamatDeliveryPoints.value,
+            hasUsualDeliveryPoints: hasDeliveryPoints.value
+        })
+        isLoading.value = false
     }
 }
 const deliveryType = computed(() => {
     return props.deliveryType
+})
+const requirePostamat = computed(() => {
+    return deliveryType.value?.value === 'parcel-locker-omnicdek'
+})
+const requirePointDelivery = computed(() => {
+    return deliveryType.value?.value === 'point-delivery'
+})
+const hasDeliveryPoints = computed(() => {
+    if (pointsSearchMenuItems.value) {
+        return !!pointsSearchMenuItems.value?.find(
+            (item) =>
+                item.name.toLocaleLowerCase().includes('постамат') === false
+        )
+    }
+    return null
+})
+const hasPostamatDeliveryPoints = computed(() => {
+    if (pointsSearchMenuItems.value) {
+        return !!pointsSearchMenuItems.value?.find((item) =>
+            item.name.toLocaleLowerCase().includes('постамат')
+        )
+    }
+    return null
 })
 const filteredMenuItems: ComputedRef<deliveryPointsListType | null> = computed(
     () => {
         if (pointsSearchMenuItems.value) {
             const res: deliveryPointsListType = []
             const value = searchQuery.value.toLocaleLowerCase()
-            const requirePostamat =
-                deliveryType.value?.value === 'parcel-locker-omnicdek'
-            const requirePointDelivery =
-                deliveryType.value?.value === 'point-delivery'
             for (const item of pointsSearchMenuItems.value) {
                 const includesName = item.name
                     .toLocaleLowerCase()
@@ -47,9 +80,9 @@ const filteredMenuItems: ComputedRef<deliveryPointsListType | null> = computed(
                 const includesAddress = item.address
                     .toLocaleLowerCase()
                     .includes(value)
-                const itemValid = requirePostamat
+                const itemValid = requirePostamat.value
                     ? item.name.toLocaleLowerCase().includes('постамат')
-                    : requirePointDelivery
+                    : requirePointDelivery.value
                     ? item.name.toLocaleLowerCase().includes('постамат') ===
                       false
                     : true
@@ -68,40 +101,65 @@ const searchResultEmpty: ComputedRef<boolean | null> = computed(() => {
     }
     return null
 })
-const onItemClick = (id: number) => {
-    if (pointsSearchMenuItems.value) {
-        pointsSearchMenuItems.value[id].selected = true
-        searchNewValue.value = pointsSearchMenuItems.value[id].cityName
+const onItemClick = (item: deliveryPointsListItemType) => {
+    if (filteredMenuItems.value) {
+        searchQuery.value = item.name
+        searchNewValue.value = item.name
+        emit('pointSelect', item)
     }
 }
-const selectedMenuItem: ComputedRef<deliveryPointsListItemType | null> =
-    computed(() => {
-        if (pointsSearchMenuItems.value) {
-            return (
-                pointsSearchMenuItems.value.find((item) => item.selected) ||
-                null
-            )
-        }
-        return null
-    })
+watch(
+    () => hasDeliveryPoints.value,
+    (boo) => {
+        emit('changeDeliveryPoints', boo)
+    }
+)
+watch(
+    () => hasPostamatDeliveryPoints.value,
+    (boo) => {
+        emit('changePostamatPoints', boo)
+    }
+)
 watch(
     () => props.cityCode,
     (code) => {
+        searchQuery.value = ''
+        searchNewValue.value = ''
         if (code) {
+            pointsSearchMenuItems.value = null
             searchHandler(code)
         }
     }
 )
-watch(selectedMenuItem, (item) => {
-    if (item) {
-        emit('pointSelect', item)
+watch(
+    () => deliveryType.value,
+    () => {
+        searchQuery.value = ''
+        searchNewValue.value = ''
     }
-})
+)
+watch(
+    () => props.widgetDeliveryPoint,
+    async (point) => {
+        if (point) {
+            searchQuery.value = point.name
+            searchNewValue.value = point.name
+            await searchHandler(point.city_code)
+            const item = pointsSearchMenuItems.value?.find(
+                (item) => item.postalCode === point.postal_code
+            )
+            if (item) {
+                emit('widgetUpdateSelectedPoint', item)
+            }
+        }
+    }
+)
 </script>
 
 <template>
     <search-field
-        v-if="pointsSearchMenuItems?.length"
+        v-if="pointsSearchMenuItems?.length && props.available"
+        :is-loading="isLoading"
         title="Пункт получения:"
         placeholder="Выберите пункт получения"
         empty-result-text="Результат пуст"
@@ -112,10 +170,10 @@ watch(selectedMenuItem, (item) => {
     >
         <template #menuItems>
             <div
-                v-for="(item, idx) in filteredMenuItems"
+                v-for="item in filteredMenuItems"
                 :key="item.code"
                 :class="s.searchMenuItem"
-                @click="onItemClick(idx)"
+                @click="onItemClick(item)"
             >
                 <p :class="s.searchMenuItemName">
                     {{ item.name }}

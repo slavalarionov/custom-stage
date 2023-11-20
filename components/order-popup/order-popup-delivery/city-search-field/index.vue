@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, type Ref, type ComputedRef } from 'vue'
+import { is } from '@babel/types'
 import searchField from '@/components/core/search-field/index.vue'
 import cdekCitiesApi from '@/api/cdekCitiesApi'
 import deliveryCitiesListType, {
@@ -8,20 +9,24 @@ import deliveryCitiesListType, {
 const props = defineProps<{
     defaultCity: string
     popupLoaded: boolean
+    isReadonly?: boolean
+    newCity: string
 }>()
 const emit = defineEmits(['citySelect', 'fieldClear'])
 const citiesSearchMenuItems: Ref<deliveryCitiesListType | null> = ref(null)
-const searchNewValue: ComputedRef<string> = computed(() => {
-    return props.defaultCity
-})
+const isLoading: Ref<boolean> = ref(false)
+const popupLoadedOnce: Ref<boolean> = ref(false)
+const initialDataLoaded: Ref<boolean> = ref(false)
+const searchNewValue: Ref<string> = ref(props.defaultCity)
 const searchHandler = async (city: string) => {
+    isLoading.value = !popupLoadedOnce.value
     const res = await cdekCitiesApi(city)
-    console.log(res)
     if (res) {
         citiesSearchMenuItems.value = res
     } else {
         citiesSearchMenuItems.value = []
     }
+    isLoading.value = false
 }
 const onFieldChange = (str: string) => {
     if (!str || !citiesSearchMenuItems.value?.length) {
@@ -51,6 +56,7 @@ const searchResultEmpty: ComputedRef<boolean | null> = computed(() => {
 const onItemClick = (id: number) => {
     if (citiesSearchMenuItems.value && citiesSearchMenuItems.value[id]) {
         citiesSearchMenuItems.value[id].selected = true
+        console.log(citiesSearchMenuItems.value[id])
     }
 }
 const selectedMenuItem: ComputedRef<deliveryCitiesListItemType | null> =
@@ -71,7 +77,8 @@ watch(selectedMenuItem, (item) => {
 watch(
     () => props.popupLoaded,
     async (boo) => {
-        if (boo && props.defaultCity) {
+        if (boo && props.defaultCity && !popupLoadedOnce.value) {
+            popupLoadedOnce.value = true
             const res = await cdekCitiesApi(props.defaultCity)
             if (res) {
                 citiesSearchMenuItems.value = res
@@ -86,18 +93,33 @@ watch(
             } else {
                 citiesSearchMenuItems.value = []
             }
+            initialDataLoaded.value = true
         }
+    }
+)
+watch(
+    () => props.defaultCity,
+    (city: string) => {
+        searchNewValue.value = city
+    }
+)
+watch(
+    () => props.newCity,
+    (city: string) => {
+        searchNewValue.value = city
     }
 )
 </script>
 
 <template>
     <search-field
+        :is-loading="isLoading && initialDataLoaded"
         title="Город:"
         placeholder="Чебоксары, Чувашская Республика"
         empty-result-text="Город не найден"
         :is-result-empty="searchResultEmpty"
         :new-value="searchNewValue"
+        :readonly="props.isReadonly"
         @request-enter="searchHandler"
         @field-change="onFieldChange"
     >

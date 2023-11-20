@@ -1,11 +1,4 @@
-type responseType = {
-    address: string
-    addressComment: string
-    city: string
-    cityCode: number
-    code: string
-    name: string
-}[]
+import type deliveryPointsListType from '@/types/deliveryPoints'
 export default async function (cityCode: number) {
     if (cityCode) {
         const payload = {
@@ -17,8 +10,12 @@ export default async function (cityCode: number) {
             body: JSON.stringify(payload)
         })
         if (response.ok) {
-            const res: responseType = await response.json()
-            return res
+            try {
+                const res: deliveryPointsListType = await response.json()
+                return res
+            } catch (err) {
+                console.log(err)
+            }
         }
         return null
     }

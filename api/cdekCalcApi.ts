@@ -1,10 +1,6 @@
 type responseType = {
-    address: string
-    addressComment: string
-    city: string
-    cityCode: number
-    code: string
-    name: string
+    price: number
+    minDays: number
 }[]
 export default async function (cityCode: number) {
     if (cityCode) {
