@@ -1,17 +1,15 @@
 <script setup lang="ts">
 import { ref, type Ref, computed } from 'vue'
+import { useVuelidate } from '@vuelidate/core'
+import { required, email } from '@vuelidate/validators'
 import orderPopupProduct from './order-popup-product/index.vue'
 import orderPopupInfo from './order-popup-info/index.vue'
 import orderPopupPaymentType from './order-popup-payment-type/index.vue'
 import { useConfiguratorStore } from '@/store/configuratorStore'
-import { useNuxtApp } from '#imports'
+import { ComputedRef, useNuxtApp } from '#imports'
 import inputField from '@/components/UI/input-field.vue'
-import radioButton from '@/components/UI/radio-button.vue'
 import checkboxButton from '@/components/UI/checkbox-button.vue'
 import crossIcon from '@/components/icons/cross-icon.vue'
-import sharesTinkoffImage from '@/assets/img/shares.jpg'
-import cdekTarifsApi from '@/api/cdekTarifsApi'
-import cdekCitiesApi from '@/api/cdekCitiesApi'
 import primaryBtn from '@/components/UI/primary-btn.vue'
 import { deliveryListItemType } from '@/types/deliveryTypes'
 const configuratorStore = useConfiguratorStore()
@@ -19,12 +17,25 @@ const { $lockScroll, $unlockScroll } = useNuxtApp()
 const popupVisible = computed(() => {
     return configuratorStore.orderPopupVisible
 })
-const email: Ref<string> = ref('')
-const tel: Ref<string> = ref('')
+const state = reactive({
+    email: '',
+    tel: '',
+    receiver: ''
+})
+const rules = {
+    email: { required, email }, // Matches state.firstName
+    tel: { required }, // Matches state.lastName
+    receiver: { required } // Matches state.lastName
+}
+
+const v$ = useVuelidate(rules, state)
 const deliveryComment: Ref<string> = ref('')
 const deliveryPromoCode: Ref<string> = ref('')
 const rememberFormData: Ref<boolean> = ref(false)
-const isFormDataCorrect: Ref<boolean> = ref(false)
+const needValidate: Ref<boolean> = ref(false)
+const isFormDataCorrect: ComputedRef<boolean> = computed(() => {
+    return v$.value.$dirty && !v$.value.$errors
+})
 const deliveryItem: Ref<deliveryListItemType | null> = ref(null)
 const finalPrice = computed(() => {
     return configuratorStore.finalPrice
@@ -36,18 +47,29 @@ const closeOrderPopup = () => {
     configuratorStore.closeOrderPopup()
 }
 watch(
+    () => deliveryItem.value,
+    (item) => {
+        configuratorStore.deliveryPrice = item?.deliveryPrice || 0
+    },
+    {
+        deep: true
+    }
+)
+watch(
     () => popupVisible.value,
     (boo: boolean) => {
         if (boo) {
             $lockScroll()
-            /* configuratorStore.deliveryPrice =
-                deliveryItemSelected.value?.deliveryPrice || null */
+            configuratorStore.deliveryPrice =
+                deliveryItem.value?.deliveryPrice || 0
         } else {
             $unlockScroll()
         }
     }
 )
 const onPay = () => {
+    v$.value.$validate()
+    needValidate.value = true
     if (isFormDataCorrect.value) {
         configuratorStore.pay()
     }
@@ -72,20 +94,25 @@ onMounted(() => {
                 </p>
                 <div :class="s.orderContacts">
                     <input-field
-                        v-model="email"
+                        v-model="state.email"
                         title="E-mail:"
                         placeholder="example@site.com"
+                        error-message="Email обязателен к заполнению"
+                        :is-valid="!(v$.$dirty && v$.email.$error)"
                         :class="s.inputField"
                     />
                     <input-field
-                        v-model="tel"
+                        v-model="state.tel"
                         title="Телефон:"
                         placeholder="+7 (999) 999-99-99"
                         mask="+7 (###) ###-##-##"
+                        error-message="Телефон обязателен к заполнению"
+                        :is-valid="!(v$.$dirty && v$.tel.$error)"
                         :class="s.inputField"
                     />
                 </div>
                 <order-popup-delivery
+                    v-model:need-validate="needValidate"
                     :visible="popupVisible"
                     @choose-delivery-type="onDeliveryTypeChoose"
                 />

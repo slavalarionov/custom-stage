@@ -1,8 +1,10 @@
+import { useRuntimeConfig } from 'nuxt/app'
 import type addressListType from 'types/address'
 type responseType = addressListType
 
 export default async function (id: string, query: string) {
-    const url = 'http://localhost/slava-larionov-cdek/address.php'
+    const config = useRuntimeConfig()
+    const url = `${config.public.BACKEND_BASE_ADDRESS}address.php`
     const options = {
         method: 'POST',
         body: JSON.stringify({
@@ -16,7 +18,6 @@ export default async function (id: string, query: string) {
     if (response.ok) {
         try {
             const res: responseType = await response.json()
-            console.log(res)
             return res
         } catch (err) {
             console.log(err)

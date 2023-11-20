@@ -56,7 +56,6 @@ const searchResultEmpty: ComputedRef<boolean | null> = computed(() => {
 const onItemClick = (id: number) => {
     if (citiesSearchMenuItems.value && citiesSearchMenuItems.value[id]) {
         citiesSearchMenuItems.value[id].selected = true
-        console.log(citiesSearchMenuItems.value[id])
     }
 }
 const selectedMenuItem: ComputedRef<deliveryCitiesListItemType | null> =

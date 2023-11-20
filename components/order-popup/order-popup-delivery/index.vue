@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
-/* import { useVuelidate } from '@vuelidate/core'
-import { required, email } from '@vuelidate/validators' */
+import { useVuelidate } from '@vuelidate/core'
+import { required, email } from '@vuelidate/validators'
 import deliveryAddress from './delivery-address/index.vue'
 import citySearchField from './city-search-field/index.vue'
 import pvzSearchField from './pvz-search-field/index.vue'
 import { Ref, useRuntimeConfig } from '#imports'
 import cdekCalcApi from '@/api/cdekCalcApi'
+import deliveryInfoApi from '@/api/deliveryInfoApi'
 import { useConfiguratorStore } from '@/store/configuratorStore'
 import type deliveryListType from '@/types/deliveryTypes'
 import type { deliveryEnumsType } from '@/types/deliveryTypes'
@@ -16,10 +17,19 @@ import type selectedDeliverypoint from '@/types/selectedDeliveryPoint'
 import type widgetDeliveryPointInfoType from '@/types/cdekWidget'
 const props = defineProps<{
     visible: boolean
+    needValidate: boolean
 }>()
-const emit = defineEmits(['chooseDeliveryType'])
+const emit = defineEmits(['chooseDeliveryType', 'updateNeedValidate'])
 const configuratorStore = useConfiguratorStore()
 const config = useRuntimeConfig()
+const state = reactive({
+    receiver: ''
+})
+const rules = {
+    receiver: { required } // Matches state.lastName
+}
+
+const v$ = useVuelidate(rules, state)
 const defaultCity: Ref<string> = ref('')
 const deliveryInfoLoaded: ComputedRef<boolean> = computed(() => {
     return !!(
@@ -205,8 +215,8 @@ const onCitySelect = async ([lon, lat], item: deliveryCitiesListItemType) => {
             const deliveryPointItem = deliveryList.value[0]
             const deliveryPostamatItem = deliveryList.value[1]
             const deliveryCurierItem = deliveryList.value[2]
-            const pointRes = res[0]
-            const deliveryRes = res[1]
+            const pointRes = res.find((item) => item.tariffId === 136)
+            const deliveryRes = res.find((item) => item.tariffId === 137)
             if (pointRes) {
                 deliveryPointItem.deliveryPrice = pointRes.price
                 deliveryPointItem.deliveryTime = `от ${
@@ -220,10 +230,24 @@ const onCitySelect = async ([lon, lat], item: deliveryCitiesListItemType) => {
             } else {
                 hasDeliveryPoints.value = false
             }
+            if (!pointRes && deliveryRes) {
+                deliveryPointItem.deliveryPrice = Math.round(
+                    deliveryRes.price * 0.88
+                )
+                deliveryPointItem.deliveryTime = `от ${
+                    deliveryRes.minDays
+                } ${numWord(deliveryRes.minDays, ['дня', 'дней', 'дней'])}`
+                deliveryPostamatItem.deliveryPrice = Math.round(
+                    deliveryRes.price * 0.88
+                )
+                deliveryPostamatItem.deliveryTime = `от ${
+                    deliveryRes.minDays
+                } ${numWord(deliveryRes.minDays, ['дня', 'дней', 'дней'])}`
+            }
             if (deliveryRes) {
                 deliveryCurierItem.deliveryPrice = deliveryRes.price
                 deliveryCurierItem.deliveryTime = `от ${
-                    pointRes.minDays
+                    deliveryRes.minDays
                 } ${numWord(deliveryRes.minDays, ['дня', 'дней', 'дней'])}`
             }
         } else {
@@ -235,7 +259,6 @@ const onCitySelect = async ([lon, lat], item: deliveryCitiesListItemType) => {
     deliveryPointsLoaded.value = true
 }
 const onPointSelect = (item: deliveryPointsListItemType) => {
-    console.log(item)
     selectedDeliveryTypeInfo.value.name = item.name
     selectedDeliveryTypeInfo.value.address = item.address
     selectedDeliveryTypeInfo.value.selected = true
@@ -295,6 +318,36 @@ watch(
     () => !!(hasUsualDeliveryPoints.value || hasPostamatPoints.value),
     (boo: boolean) => {
         deliveryList.value[2].available = boo
+    }
+)
+watch(
+    () => deliveryInfoLoaded.value,
+    (boo) => {
+        canCityChoose.value = true
+        if (boo) {
+            const currentItem = deliveryList.value.find((item) => {
+                return item.deliveryType === selectedTypeOfDelivery.value
+            })
+            if (!(currentItem && currentItem.available)) {
+                const availableItem = deliveryList.value.find((item) => {
+                    return item.available
+                })
+                if (availableItem) {
+                    selectedTypeOfDelivery.value = availableItem.deliveryType
+                }
+            }
+            if (
+                deliveryItemSelected.value?.value !== 'gift-certificate' &&
+                initialLoaded.value
+            ) {
+                selectedTypeOfDelivery.value =
+                    deliveryList.value.find((item) => item.available)
+                        ?.deliveryType || ''
+            }
+            if (!initialLoaded.value) {
+                initialLoaded.value = true
+            }
+        }
     }
 )
 watch(
@@ -361,32 +414,11 @@ watch(deliveryItemSelected, (item, prevItem) => {
     } */
 })
 watch(
-    () => deliveryInfoLoaded.value,
-    (boo) => {
-        canCityChoose.value = true
+    () => props.needValidate,
+    async (boo: boolean) => {
         if (boo) {
-            const currentItem = deliveryList.value.find((item) => {
-                return item.deliveryType === selectedTypeOfDelivery.value
-            })
-            if (!(currentItem && currentItem.available)) {
-                const availableItem = deliveryList.value.find((item) => {
-                    return item.available
-                })
-                if (availableItem) {
-                    selectedTypeOfDelivery.value = availableItem.deliveryType
-                }
-            }
-            if (
-                deliveryItemSelected.value?.value !== 'gift-certificate' &&
-                initialLoaded.value
-            ) {
-                selectedTypeOfDelivery.value =
-                    deliveryList.value.find((item) => item.available)
-                        ?.deliveryType || ''
-            }
-            if (!initialLoaded.value) {
-                initialLoaded.value = true
-            }
+            await v$.value.$validate()
+            emit('updateNeedValidate', false)
         }
     }
 )
@@ -400,7 +432,17 @@ watch(
         }
     }
 )
-onMounted(() => {})
+onMounted(async () => {
+    const res = await deliveryInfoApi()
+    if (res) {
+        deliveryList.value[3].deliveryType =
+            res.deliveryInfo.data.attributes.delivery_mail_data.label
+        deliveryList.value[3].deliveryTime =
+            res.deliveryInfo.data.attributes.delivery_mail_data.delivery_time
+        deliveryList.value[3].deliveryPrice =
+            res.deliveryInfo.data.attributes.delivery_mail_data.price
+    }
+})
 </script>
 
 <template>
@@ -515,9 +557,11 @@ onMounted(() => {})
             заказа и доставим Яндекс.Доставкой
         </p>
         <input-field
-            v-model="deliveryClientName"
+            v-model="state.receiver"
             title="Получатель (ФИО полностью):"
             placeholder="Иванов Иван Иванович"
+            error-message="ФИО обязательно к заполнению"
+            :is-valid="!(v$.$dirty && v$.receiver.$error)"
             :class="[s.inputField, s.orderClientNameField]"
         />
         <delivery-address

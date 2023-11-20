@@ -1,3 +1,4 @@
+import { useRuntimeConfig } from 'nuxt/app'
 type responseType = {
     cityCode: number
     cityName: string
@@ -12,15 +13,19 @@ type responseType = {
     regionCode: number
 }[]
 export default async function (cityName: string) {
+    const config = useRuntimeConfig()
     if (cityName) {
         const payload = {
             type: 'cities-list',
             name: cityName
         }
-        const response = await fetch('http://localhost/slava-larionov-cdek/', {
-            method: 'POST',
-            body: JSON.stringify(payload)
-        })
+        const response = await fetch(
+            `${config.public.BACKEND_BASE_ADDRESS}cdek.php`,
+            {
+                method: 'POST',
+                body: JSON.stringify(payload)
+            }
+        )
         if (response.ok) {
             try {
                 const res: responseType = await response.json()
