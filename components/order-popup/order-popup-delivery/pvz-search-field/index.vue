@@ -142,15 +142,24 @@ watch(
     () => props.widgetDeliveryPoint,
     async (point) => {
         if (point) {
+            console.log(point.type)
+            console.log(props.deliveryType?.deliveryType)
             searchQuery.value = point.name
             searchNewValue.value = point.name
-            await searchHandler(point.city_code)
-            const item = pointsSearchMenuItems.value?.find(
-                (item) => item.postalCode === point.postal_code
-            )
-            if (item) {
-                emit('widgetUpdateSelectedPoint', item)
+            isLoading.value = true
+            const res = await cdekPvzApi(point.city_code)
+            if (res) {
+                pointsSearchMenuItems.value = res
+                const item = filteredMenuItems.value?.find(
+                    (item) => item.postalCode === point.postal_code
+                )
+                if (item) {
+                    emit('widgetUpdateSelectedPoint', item)
+                }
+            } else {
+                pointsSearchMenuItems.value = []
             }
+            isLoading.value = false
         }
     }
 )

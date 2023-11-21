@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { ref, type Ref, type ComputedRef } from 'vue'
-import { is } from '@babel/types'
 import searchField from '@/components/core/search-field/index.vue'
 import cdekCitiesApi from '@/api/cdekCitiesApi'
 import deliveryCitiesListType, {
@@ -8,7 +7,7 @@ import deliveryCitiesListType, {
 } from '@/types/deliveryCities'
 const props = defineProps<{
     defaultCity: string
-    popupLoaded: boolean
+    cityChoose: boolean | null
     isReadonly?: boolean
     newCity: string
 }>()
@@ -17,7 +16,7 @@ const citiesSearchMenuItems: Ref<deliveryCitiesListType | null> = ref(null)
 const isLoading: Ref<boolean> = ref(false)
 const popupLoadedOnce: Ref<boolean> = ref(false)
 const initialDataLoaded: Ref<boolean> = ref(false)
-const searchNewValue: Ref<string> = ref(props.defaultCity)
+const searchNewValue: Ref<string> = ref('')
 const searchHandler = async (city: string) => {
     isLoading.value = !popupLoadedOnce.value
     const res = await cdekCitiesApi(city)
@@ -74,9 +73,11 @@ watch(selectedMenuItem, (item) => {
     }
 })
 watch(
-    () => props.popupLoaded,
+    () => props.cityChoose && props.defaultCity,
     async (boo) => {
+        console.log(props.defaultCity)
         if (boo && props.defaultCity && !popupLoadedOnce.value) {
+            searchNewValue.value = props.defaultCity
             popupLoadedOnce.value = true
             const res = await cdekCitiesApi(props.defaultCity)
             if (res) {

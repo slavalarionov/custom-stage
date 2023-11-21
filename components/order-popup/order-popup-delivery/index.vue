@@ -30,25 +30,27 @@ const rules = {
 }
 
 const v$ = useVuelidate(rules, state)
-const defaultCity: Ref<string> = ref('')
+const defaultCity: Ref<string> = ref('Санкт-петербург')
 const deliveryInfoLoaded: ComputedRef<boolean> = computed(() => {
     return !!(
         deliveryPointsLoaded.value &&
         (mapNeeded.value ? mapReady.value : true) &&
         hasPostamatPoints.value !== null &&
         hasUsualDeliveryPoints.value !== null &&
-        deliveryCity.value
+        deliveryCity.value !== ''
     )
 })
+
+const currentDeliveryPoint: Ref<deliveryPointsListItemType | null> = ref(null)
 const hasPostamatPoints: Ref<boolean | null> = ref(null)
 const hasUsualDeliveryPoints: Ref<boolean | null> = ref(null)
 const mapInstance: Ref<any> = ref(null)
 const currentCityLocation: Ref<[number, number] | null> = ref(null)
 const deliveryCityCode: Ref<number | null> = ref(null)
 const deliveryCity: Ref<string> = ref('')
-const deliveryClientName: Ref<string> = ref('')
 const mailDeliveryAddress: Ref<string> = ref('')
-const canCityChoose: Ref<boolean> = ref(false)
+const cityChoose: Ref<boolean | null> = ref(null)
+const canCityChoose: Ref<boolean> = ref(true)
 const hasDeliveryPoints: Ref<boolean | null> = ref(false)
 const initialLoaded: Ref<boolean> = ref(false)
 const deliveryPointsLoaded: Ref<boolean> = ref(false)
@@ -156,18 +158,34 @@ const initMap = () => {
             _tarif: any,
             address: widgetDeliveryPointInfoType
         ) {
-            if (
-                widgetDeliveryPoint.value?.postal_code !== address.postal_code
+            if (address?.type === 'PVZ') {
+                selectedTypeOfDelivery.value =
+                    deliveryList.value[0].deliveryType
+            } else if (address?.type === 'POSTAMAT') {
+                selectedTypeOfDelivery.value =
+                    deliveryList.value[1].deliveryType
+            }
+            console.log(address?.type)
+            console.log(selectedTypeOfDelivery.value)
+            console.log(deliveryItemSelected.value?.deliveryType)
+            selectedDeliveryTypeInfo.value.name = address.name
+            selectedDeliveryTypeInfo.value.address = address.address
+            selectedDeliveryTypeInfo.value.workTime = address.work_time
+            widgetDeliveryPoint.value = address
+            deliveryCity.value = address.city
+            // selectedDeliveryTypeInfo.value.selected = true
+            /* if (
+                currentDeliveryPoint.value?.postalCode !== address.postal_code
             ) {
-                selectedDeliveryTypeInfo.value.name = address.name
+            } else {
+                selectedDeliveryTypeInfo.value.selected = true
+            } */
+            /* selectedDeliveryTypeInfo.value.name = address.name
                 selectedDeliveryTypeInfo.value.address = address.address
                 selectedDeliveryTypeInfo.value.workTime = address.work_time
                 widgetDeliveryPoint.value = address
                 deliveryCity.value = address.city
-            } else {
-                selectedDeliveryTypeInfo.value.selected = true
-            }
-            // selectedDeliveryTypeInfo.value.selected = true
+            selectedDeliveryTypeInfo.value.selected = true */
         },
         onReady() {}
     })
@@ -178,7 +196,7 @@ const changeDeliveryTypeHadler = () => {
 }
 const numWord = (num: number, words: Array<string>) => {
     num = Math.abs(num) % 100
-    var num = num % 10
+    num = num % 10
     if (num > 10 && num < 20) return words[2]
     if (num > 1 && num < 5) return words[1]
     if (num === 1) return words[0]
@@ -210,6 +228,7 @@ const onCitySelect = async ([lon, lat], item: deliveryCitiesListItemType) => {
     deliveryCity.value = item.cityName
     deliveryCityCode.value = item.cityCode
     const res = await cdekCalcApi(item.cityCode)
+    console.log(res)
     if (res) {
         if (res.length) {
             const deliveryPointItem = deliveryList.value[0]
@@ -259,6 +278,7 @@ const onCitySelect = async ([lon, lat], item: deliveryCitiesListItemType) => {
     deliveryPointsLoaded.value = true
 }
 const onPointSelect = (item: deliveryPointsListItemType) => {
+    currentDeliveryPoint.value = item
     selectedDeliveryTypeInfo.value.name = item.name
     selectedDeliveryTypeInfo.value.address = item.address
     selectedDeliveryTypeInfo.value.selected = true
@@ -269,11 +289,6 @@ const onPointSelect = (item: deliveryPointsListItemType) => {
 }
 const onWidgetPointUpdate = (item: deliveryPointsListItemType) => {
     onPointSelect(item)
-    if (item.type === 'PVZ') {
-        selectedTypeOfDelivery.value = deliveryList.value[0].deliveryType
-    } else if (item.type === 'POSTAMAT') {
-        selectedTypeOfDelivery.value = deliveryList.value[1].deliveryType
-    }
     selectedDeliveryTypeInfo.value.selected = true
 }
 const onSearchFieldClear = () => {
@@ -295,35 +310,29 @@ const onPostamatDeliveryPointsChange = (boo: boolean) => {
     hasPostamatPoints.value = boo
 }
 watch(
-    () => props.visible,
-    (boo: boolean) => {
-        if (boo) {
-            defaultCity.value = 'Москва'
-        }
+    () => hasUsualDeliveryPoints.value,
+    (boo) => {
+        console.log(boo)
+        deliveryList.value[0].available = !!boo
     }
 )
 watch(
-    () => !!hasUsualDeliveryPoints.value,
-    (boo: boolean) => {
-        deliveryList.value[0].available = boo
-    }
-)
-watch(
-    () => !!hasPostamatPoints.value,
-    (boo: boolean) => {
-        deliveryList.value[1].available = boo
+    () => hasPostamatPoints.value,
+    (boo) => {
+        deliveryList.value[1].available = !!boo
     }
 )
 watch(
     () => !!(hasUsualDeliveryPoints.value || hasPostamatPoints.value),
     (boo: boolean) => {
-        deliveryList.value[2].available = boo
+        deliveryList.value[2].available = !!boo
     }
 )
 watch(
     () => deliveryInfoLoaded.value,
     (boo) => {
         canCityChoose.value = true
+        cityChoose.value = true
         if (boo) {
             const currentItem = deliveryList.value.find((item) => {
                 return item.deliveryType === selectedTypeOfDelivery.value
@@ -359,6 +368,7 @@ watch(
     }
 )
 watch(deliveryItemSelected, (item, prevItem) => {
+    selectedDeliveryTypeInfo.value.selected = false
     emit('chooseDeliveryType', item)
     if (
         item?.value === 'parcel-locker-omnicdek' ||
@@ -426,6 +436,13 @@ watch(
     () => props.visible,
     (boo: boolean) => {
         if (boo) {
+            cityChoose.value = !deliveryCity.value && defaultCity.value !== ''
+            if (cityChoose.value) {
+                canCityChoose.value = false
+            }
+            /* if (!deliveryCity.value && defaultCity.value ) {
+                cityChoose.value = defaultCity.value === ''
+            } */
             emit('chooseDeliveryType', deliveryItemSelected.value)
             configuratorStore.deliveryPrice =
                 deliveryItemSelected.value?.deliveryPrice || null
@@ -449,12 +466,11 @@ onMounted(async () => {
     <div :class="s.orderDelivery">
         <h4 :class="s.orderDeliveryTitle">Доставка</h4>
         <city-search-field
-            v-show="!isPointDeliveryChoosen"
             :is-readonly="!canCityChoose"
             :class="s.searchCityField"
             :default-city="defaultCity"
             :new-city="deliveryCity"
-            :popup-loaded="props.visible"
+            :city-choose="cityChoose"
             @city-select="onCitySelect"
             @field-clear="onSearchFieldClear"
         />
@@ -472,10 +488,7 @@ onMounted(async () => {
                 Загрузка данных доставки...
             </p>
         </div>
-        <ul
-            v-show="deliveryInfoLoaded && !isPointDeliveryChoosen"
-            :class="s.orderDeliveryList"
-        >
+        <ul v-show="deliveryInfoLoaded" :class="s.orderDeliveryList">
             <li
                 v-for="(item, idx) in deliveryList"
                 v-show="item.available"
@@ -556,28 +569,6 @@ onMounted(async () => {
             Согласуем удобное для вас место и время доставки по готовности
             заказа и доставим Яндекс.Доставкой
         </p>
-        <input-field
-            v-model="state.receiver"
-            title="Получатель (ФИО полностью):"
-            placeholder="Иванов Иван Иванович"
-            error-message="ФИО обязательно к заполнению"
-            :is-valid="!(v$.$dirty && v$.receiver.$error)"
-            :class="[s.inputField, s.orderClientNameField]"
-        />
-        <delivery-address
-            v-if="
-                deliveryItemSelected?.value === 'door-delivery' &&
-                deliveryInfoLoaded &&
-                deliveryPointsLoaded
-            "
-            :city-name="deliveryCity"
-        />
-        <input-field
-            v-if="deliveryItemSelected?.value === 'post-office'"
-            v-model="mailDeliveryAddress"
-            :class="s.mailDeliveryAddress"
-            title="Адрес"
-        />
         <transition name="fade">
             <div v-if="isPointDeliveryChoosen" :class="s.selectedPoint">
                 <p :class="s.selectedPointTitle">Пункт получения:</p>
@@ -620,6 +611,28 @@ onMounted(async () => {
                 </button>
             </div>
         </transition>
+        <input-field
+            v-model="state.receiver"
+            title="Получатель (ФИО полностью):"
+            placeholder="Иванов Иван Иванович"
+            error-message="ФИО обязательно к заполнению"
+            :is-valid="!(v$.$dirty && v$.receiver.$error)"
+            :class="[s.inputField, s.orderClientNameField]"
+        />
+        <delivery-address
+            v-if="
+                deliveryItemSelected?.value === 'door-delivery' &&
+                deliveryInfoLoaded &&
+                deliveryPointsLoaded
+            "
+            :city-name="deliveryCity"
+        />
+        <input-field
+            v-if="deliveryItemSelected?.value === 'post-office'"
+            v-model="mailDeliveryAddress"
+            :class="s.mailDeliveryAddress"
+            title="Адрес"
+        />
     </div>
 </template>
 
