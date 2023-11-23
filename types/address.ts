@@ -32,10 +32,13 @@ type addressListItemType = {
         street_type: string
         street_type_full: string
         street_with_type: string
+        fias_id: string
         tax_office: string
         tax_office_legal: string
     }
     selected: boolean
+    value: string
+    unrestricted_value: string
 }
 type addressListType = addressListItemType[]
 

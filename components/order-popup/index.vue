@@ -17,24 +17,24 @@ const { $lockScroll, $unlockScroll } = useNuxtApp()
 const popupVisible = computed(() => {
     return configuratorStore.orderPopupVisible
 })
+const telLengthValidate = (value: string) => {
+    return value.replace(/[^0-9]/g, '').length === 11
+}
 const state = reactive({
     email: '',
-    tel: '',
-    receiver: ''
+    tel: ''
 })
 const rules = {
-    email: { required, email }, // Matches state.firstName
-    tel: { required }, // Matches state.lastName
-    receiver: { required } // Matches state.lastName
+    email: { required, email },
+    tel: { required, telLengthValidate }
 }
-
 const v$ = useVuelidate(rules, state)
 const deliveryComment: Ref<string> = ref('')
 const deliveryPromoCode: Ref<string> = ref('')
 const rememberFormData: Ref<boolean> = ref(false)
 const needValidate: Ref<boolean> = ref(false)
 const isFormDataCorrect: ComputedRef<boolean> = computed(() => {
-    return v$.value.$dirty && !v$.value.$errors
+    return v$.value.$dirty && !v$.value.$errors.length
 })
 const deliveryItem: Ref<deliveryListItemType | null> = ref(null)
 const finalPrice = computed(() => {
@@ -42,6 +42,9 @@ const finalPrice = computed(() => {
 })
 const onDeliveryTypeChoose = (item: deliveryListItemType) => {
     deliveryItem.value = item
+}
+const onDeliveryTypeClear = () => {
+    deliveryItem.value = null
 }
 const closeOrderPopup = () => {
     configuratorStore.closeOrderPopup()
@@ -67,11 +70,12 @@ watch(
         }
     }
 )
-const onPay = () => {
-    v$.value.$validate()
+const onPay = async () => {
     needValidate.value = true
+    await v$.value.$validate()
     if (isFormDataCorrect.value) {
-        configuratorStore.pay()
+        console.log('pay')
+        // configuratorStore.pay()
     }
 }
 onMounted(() => {
@@ -97,7 +101,11 @@ onMounted(() => {
                         v-model="state.email"
                         title="E-mail:"
                         placeholder="example@site.com"
-                        error-message="Email обязателен к заполнению"
+                        :error-message="
+                            v$.email.$model.length > 0
+                                ? 'Пожалуйста, введите корректный email'
+                                : 'Пожалуйста, введите email'
+                        "
                         :is-valid="!(v$.$dirty && v$.email.$error)"
                         :class="s.inputField"
                     />
@@ -106,7 +114,11 @@ onMounted(() => {
                         title="Телефон:"
                         placeholder="+7 (999) 999-99-99"
                         mask="+7 (###) ###-##-##"
-                        error-message="Телефон обязателен к заполнению"
+                        :error-message="
+                            v$.tel.$model.length > 0
+                                ? 'Пожалуйста, ввежите полный номер телефона'
+                                : 'Пожалуйста, введите номер телефона'
+                        "
                         :is-valid="!(v$.$dirty && v$.tel.$error)"
                         :class="s.inputField"
                     />
@@ -115,6 +127,7 @@ onMounted(() => {
                     v-model:need-validate="needValidate"
                     :visible="popupVisible"
                     @choose-delivery-type="onDeliveryTypeChoose"
+                    @delivery-type-clear="onDeliveryTypeClear"
                 />
                 <input-field
                     v-model="deliveryComment"
@@ -137,6 +150,12 @@ onMounted(() => {
                     </p>
                 </checkbox-button>
                 <order-popup-payment-type />
+                <p
+                    v-if="!isFormDataCorrect && v$.$dirty"
+                    :class="s.orderErrorMessage"
+                >
+                    Пожалуйста, заполните все обязательные поля
+                </p>
                 <order-popup-info :delivery-item="deliveryItem" />
                 <div :class="s.orderFinalPrice">
                     <p :class="s.orderFinalPriceTitle">Итого:</p>
@@ -267,6 +286,14 @@ onMounted(() => {
             max-width: 280px;
         }
     }
+}
+.orderErrorMessage {
+    font-size: 20px;
+    padding: 20px;
+    background: rgb(255, 59, 59);
+    color: #fff;
+    margin-top: 45px;
+    border-radius: 12px;
 }
 .orderFinalPrice {
     display: flex;

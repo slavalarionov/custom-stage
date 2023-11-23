@@ -1,28 +1,41 @@
 <script setup lang="ts">
-import { ref, type Ref, type ComputedRef } from 'vue'
+import { ref, type Ref, reactive, type ComputedRef } from 'vue'
+import { useVuelidate } from '@vuelidate/core'
+import { requiredIf } from '@vuelidate/validators'
 import searchField from '@/components/core/search-field/index.vue'
 import addressSearchApi from '@/api/addressSearchApi'
 import addressListType, { addressListItemType } from 'types/address'
-
 const props = defineProps<{
+    modelValue: string
     cityName: string
+    needValidate: boolean
 }>()
-const emit = defineEmits(['streetFound', 'streetSelect'])
+const emit = defineEmits(['streetFound', 'streetSelect', 'update:modelValue'])
+const correctStreetSelectedRule = () =>
+    !!selectedMenuItem.value || isSearching.value
 const searchMenuItems: Ref<addressListType | null> = ref(null)
-const searchNewValue: Ref<string> = ref('')
 const isLoading: Ref<boolean> = ref(false)
-const searchQuery: Ref<string> = ref('')
-const inputHandler = (str: string) => {
-    searchNewValue.value = str
-    searchQuery.value = str
-    if (searchQuery.value !== '') {
+const state = reactive({
+    street: ''
+})
+const rules = {
+    street: {
+        required: requiredIf(() => props.needValidate),
+        correctStreetSelectedRule
+    }
+}
+const v$ = useVuelidate(rules, state)
+const isSearching: Ref<boolean> = ref(false)
+const requestHandler = (_str: string) => {
+    isSearching.value = true
+    if (state.street !== '') {
         searchHandler(props.cityName)
     }
 }
 const searchHandler = async (cityName: string) => {
     if (cityName !== null) {
         isLoading.value = true
-        const res = await addressSearchApi(searchQuery.value, cityName)
+        const res = await addressSearchApi(state.street, cityName)
         if (res) {
             if (!res.length) {
                 searchMenuItems.value = []
@@ -37,6 +50,15 @@ const searchHandler = async (cityName: string) => {
     }
     isLoading.value = false
 }
+const inputChangeHandler = () => {
+    if (!searchMenuItems.value?.length || state.street === '') {
+        state.street = ''
+    }
+    isSearching.value = false
+}
+const inputHandler = () => {
+    isSearching.value = true
+}
 const searchResultEmpty: ComputedRef<boolean | null> = computed(() => {
     if (searchMenuItems.value) {
         return !(searchMenuItems.value?.length > 0)
@@ -47,15 +69,17 @@ const onItemClick = (id: number) => {
     if (searchMenuItems.value) {
         searchMenuItems.value[id].selected = true
         const selectedItem = searchMenuItems.value[id]
-        searchNewValue.value = `${selectedItem.data.street_type} ${selectedItem.data.street}`
+        state.street = `${selectedItem.data.street_type} ${selectedItem.data.street}`
     }
 }
 const selectedMenuItem: ComputedRef<addressListItemType | null> = computed(
     () => {
-        if (searchMenuItems.value) {
-            return searchMenuItems.value.find((item) => item.selected) || null
-        }
-        return null
+        const item = searchMenuItems.value?.find(
+            (item) =>
+                `${item.data.street_type} ${item.data.street}`.toLocaleLowerCase() ===
+                state.street.toLocaleLowerCase()
+        )
+        return item || null
     }
 )
 watch(selectedMenuItem, (item) => {
@@ -64,13 +88,27 @@ watch(selectedMenuItem, (item) => {
     }
 })
 watch(
+    () => state.street,
+    (value) => {
+        emit('update:modelValue', value)
+    }
+)
+watch(
     () => props.cityName,
     (name) => {
         if (name !== '') {
             searchHandler(name)
         } else {
-            searchNewValue.value = ''
+            state.street = ''
             searchMenuItems.value = []
+        }
+    }
+)
+watch(
+    () => props.needValidate,
+    (boo: boolean) => {
+        if (boo) {
+            v$.value.$validate()
         }
     }
 )
@@ -78,13 +116,17 @@ watch(
 
 <template>
     <search-field
+        v-model="state.street"
         :is-loading="isLoading"
         title="Улица"
         placeholder="Начните вводить адрес"
         :is-result-empty="searchResultEmpty"
-        :new-value="searchNewValue"
         empty-result-text="По вашему запросу ничего не найдено"
-        @request-enter="inputHandler"
+        error-message="Пожалуйста, выберите улицу из списка"
+        :is-valid="!(v$.$dirty && v$.street.$error)"
+        @field-change="inputChangeHandler"
+        @field-input="inputHandler"
+        @request-enter="requestHandler"
     >
         <template #menuItems>
             <div

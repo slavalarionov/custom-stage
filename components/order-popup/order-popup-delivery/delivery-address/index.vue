@@ -1,14 +1,19 @@
 <script setup lang="ts">
-import { ref, type Ref } from 'vue'
-// import { VueDadata } from 'vue-dadata'
+import { ref, type Ref, reactive } from 'vue'
 import streetSearchField from './street-search-field/index.vue'
 import buildingSearchField from './building-search-field/index.vue'
 import inputField from '@/components/UI/input-field.vue'
 import type { addressListItemType } from 'types/address'
 const props = defineProps<{
     cityName: string
+    needValidate: boolean
 }>()
-const appartamentNum: Ref<string> = ref('')
+const state = reactive({
+    street: '',
+    building: '',
+    appartament: ''
+})
+const emit = defineEmits(['update:fieldsValid'])
 const selectedStreetFiasId: Ref<string | null> = ref(null)
 const onStreetSelect = (item: addressListItemType) => {
     selectedStreetFiasId.value = item.data.street_fias_id
@@ -18,17 +23,21 @@ const onStreetSelect = (item: addressListItemType) => {
 <template>
     <div :class="s.address">
         <street-search-field
+            v-model="state.street"
+            :need-validate="props.needValidate"
             :class="s.streetSearch"
             :city-name="props.cityName"
             @street-select="onStreetSelect"
         />
         <building-search-field
+            v-model="state.building"
+            :need-validate="props.needValidate"
             :class="s.buildingSearch"
             :city-name="props.cityName"
             :street-fias-id="selectedStreetFiasId"
         />
         <input-field
-            v-model="appartamentNum"
+            v-model="state.appartament"
             :class="s.appartamentNum"
             title="Квартира/офис"
         />

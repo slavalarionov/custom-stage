@@ -7,12 +7,19 @@ const props = defineProps<{
     placeholder?: string
     emptyResultText?: string
     isResultEmpty: boolean | null
-    newValue?: string
-    modelValue?: string
+    modelValue: string
     type?: 'filter'
     readonly?: boolean
+    errorMessage?: string
+    isValid?: boolean
 }>()
-const emit = defineEmits(['requestEnter', 'menuItemSelect', 'fieldChange'])
+const emit = defineEmits([
+    'requestEnter',
+    'fieldInput',
+    'menuItemSelect',
+    'fieldChange',
+    'update:modelValue'
+])
 const searchValue: Ref<string> = ref('')
 const inputRef = ref<InstanceType<typeof inputField>>()
 const inputFocused: Ref<boolean> = ref(false)
@@ -25,13 +32,17 @@ const searchMenuVisible: ComputedRef<boolean> = computed(() => {
 const onInputChange = () => {
     emit('fieldChange', searchValue.value)
 }
-const searchTimeout: Ref<any> = ref(null)
-watch(searchValue, (value: string) => {
+const onInput = (e: InputEvent) => {
+    searchValue.value = (e.target as HTMLInputElement).value
+    console.log(searchValue.value)
     clearTimeout(searchTimeout.value)
     searchTimeout.value = setTimeout(() => {
-        emit('requestEnter', value)
+        emit('requestEnter', searchValue.value)
     }, 300)
-})
+    emit('update:modelValue', searchValue.value)
+    emit('fieldInput', searchValue.value)
+}
+const searchTimeout: Ref<any> = ref(null)
 const onFocus = () => {
     inputFocused.value = true
 }
@@ -47,9 +58,9 @@ const onItemClick = () => {
     emit('menuItemSelect')
 }
 watch(
-    () => props.newValue,
-    (str: string | undefined) => {
-        searchValue.value = str || ''
+    () => props.modelValue,
+    (value: string) => {
+        searchValue.value = value
     }
 )
 </script>
@@ -62,10 +73,13 @@ watch(
             :title="props.title || ''"
             :placeholder="props.placeholder || ''"
             :readonly="props.readonly"
+            :error-message="props.errorMessage"
+            :is-valid="props.isValid"
             :class="[s.inputField, s.orderDeliveryfield]"
             @focus="onFocus"
             @blur="onBlur"
             @change="onInputChange"
+            @input="onInput"
             @click.prevent.stop
         />
         <data-loader

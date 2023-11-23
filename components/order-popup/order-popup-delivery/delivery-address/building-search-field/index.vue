@@ -1,27 +1,41 @@
 <script setup lang="ts">
-import { ref, type Ref, type ComputedRef } from 'vue'
+import { ref, type Ref, reactive, type ComputedRef } from 'vue'
+import { useVuelidate } from '@vuelidate/core'
+import { requiredIf } from '@vuelidate/validators'
 import searchField from '@/components/core/search-field/index.vue'
 import buildingSearchApi from '@/api/buildingSearchApi'
 import addressListType, { addressListItemType } from 'types/address'
 
 const props = defineProps<{
     streetFiasId: string | null
+    needValidate: boolean
 }>()
-const emit = defineEmits(['streetFound', 'streetSelected'])
+const emit = defineEmits(['streetFound', 'streetSelected', 'update:modelValue'])
+const correctStreetSelectedRule = () =>
+    !!selectedMenuItem.value || isSearching.value
+const state = reactive({
+    building: ''
+})
+const rules = {
+    building: {
+        required: requiredIf(() => props.needValidate),
+        correctStreetSelectedRule
+    }
+}
+const v$ = useVuelidate(rules, state)
+const isSearching: Ref<boolean> = ref(false)
 const searchMenuItems: Ref<addressListType | null> = ref(null)
-const searchNewValue: Ref<string> = ref('')
 const isLoading: Ref<boolean> = ref(false)
-const searchQuery: Ref<string> = ref('')
-const inputHandler = (str: string) => {
-    searchQuery.value = str
-    if (props.streetFiasId && searchQuery.value) {
-        searchHandler(props.streetFiasId, searchQuery.value)
+const requestHandler = (_str: string) => {
+    if (props.streetFiasId && state.building) {
+        searchHandler(props.streetFiasId, state.building)
     }
 }
 const searchHandler = async (id: string, query: string) => {
     if (id !== null) {
         const res = await buildingSearchApi(id, query)
         if (res) {
+            console.log(res)
             searchMenuItems.value = res
             emit('streetFound')
         } else {
@@ -35,19 +49,28 @@ const searchResultEmpty: ComputedRef<boolean | null> = computed(() => {
     }
     return null
 })
-const onItemClick = (fiasId: string) => {
+const inputChangeHandler = () => {
+    if (!searchMenuItems.value?.length || state.building === '') {
+        state.building = ''
+    }
+    isSearching.value = false
+}
+const inputHandler = () => {
+    isSearching.value = true
+}
+const onItemClick = (value: string) => {
     if (searchMenuItems.value) {
         const selectedItem = searchMenuItems.value?.find(
-            (item) => item.data.house_fias_id === fiasId
+            (item) => item.value === value
         )
         if (selectedItem) {
-            searchQuery.value = `${selectedItem.data.house}${
+            state.building = `${selectedItem.data.house}${
                 selectedItem.data.block
                     ? ', стр. ' + selectedItem.data.block
                     : ''
             }`
             selectedItem.selected = true
-            searchNewValue.value = `${selectedItem.data.house}${
+            state.building = `${selectedItem.data.house}${
                 selectedItem.data.block
                     ? ', стр. ' + selectedItem.data.block
                     : ''
@@ -57,10 +80,13 @@ const onItemClick = (fiasId: string) => {
 }
 const selectedMenuItem: ComputedRef<addressListItemType | null> = computed(
     () => {
-        if (searchMenuItems.value) {
-            return searchMenuItems.value.find((item) => item.selected) || null
-        }
-        return null
+        const item = searchMenuItems.value?.find(
+            (item) =>
+                `${item.data.house}${
+                    item.data.block ? ', стр. ' + item.data.block : ''
+                }`.toLocaleLowerCase() === state.building.toLocaleLowerCase()
+        )
+        return item || null
     }
 )
 watch(selectedMenuItem, (item) => {
@@ -69,10 +95,25 @@ watch(selectedMenuItem, (item) => {
     }
 })
 watch(
+    () => state.building,
+    (value) => {
+        emit('update:modelValue', value)
+    }
+)
+watch(
     () => props.streetFiasId,
     (id) => {
+        console.log(id)
         if (id !== null) {
-            searchHandler(id, searchQuery.value)
+            searchHandler(id, state.building)
+        }
+    }
+)
+watch(
+    () => props.needValidate,
+    (boo: boolean) => {
+        if (boo) {
+            v$.value.$validate()
         }
     }
 )
@@ -80,19 +121,23 @@ watch(
 
 <template>
     <search-field
+        v-model="state.building"
         :is-loading="isLoading"
         title="Дом"
         :is-result-empty="searchResultEmpty"
         empty-result-text="Результат пуст"
-        :new-value="searchNewValue"
-        @request-enter="inputHandler"
+        error-message="Пожалуйста, выберите дом из списка"
+        :is-valid="!(v$.$dirty && v$.building.$error)"
+        @field-change="inputChangeHandler"
+        @field-input="inputHandler"
+        @request-enter="requestHandler"
     >
         <template #menuItems>
             <div
-                v-for="(item, idx) in searchMenuItems"
+                v-for="item in searchMenuItems"
                 :key="item.data.house_fias_id"
                 :class="s.searchMenuItem"
-                @click="onItemClick(item.data.house_fias_id)"
+                @click="onItemClick(item.value)"
             >
                 <p :class="s.searchMenuItemType">
                     {{ item.data.house_type }}.&nbsp;

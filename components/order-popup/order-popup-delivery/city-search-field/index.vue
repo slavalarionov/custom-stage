@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { ref, type Ref, type ComputedRef } from 'vue'
+import { useVuelidate } from '@vuelidate/core'
+import { required } from '@vuelidate/validators'
 import searchField from '@/components/core/search-field/index.vue'
 import cdekCitiesApi from '@/api/cdekCitiesApi'
 import deliveryCitiesListType, {
@@ -10,13 +12,21 @@ const props = defineProps<{
     cityChoose: boolean | null
     isReadonly?: boolean
     newCity: string
+    needValidate?: boolean
 }>()
 const emit = defineEmits(['citySelect', 'fieldClear'])
+const state = reactive({
+    deliveryCity: ''
+})
+const rules = {
+    deliveryCity: { required }
+}
+const v$ = useVuelidate(rules, state)
 const citiesSearchMenuItems: Ref<deliveryCitiesListType | null> = ref(null)
 const isLoading: Ref<boolean> = ref(false)
 const popupLoadedOnce: Ref<boolean> = ref(false)
 const initialDataLoaded: Ref<boolean> = ref(false)
-const searchNewValue: Ref<string> = ref('')
+// const deliveryCity: Ref<string> = ref('')
 const searchHandler = async (city: string) => {
     isLoading.value = !popupLoadedOnce.value
     const res = await cdekCitiesApi(city)
@@ -27,8 +37,9 @@ const searchHandler = async (city: string) => {
     }
     isLoading.value = false
 }
-const onFieldChange = (str: string) => {
-    if (!str || !citiesSearchMenuItems.value?.length) {
+const onFieldChange = () => {
+    if (!citiesSearchMenuItems.value?.length) {
+        state.deliveryCity = ''
         emit('fieldClear')
         return
     }
@@ -75,21 +86,25 @@ watch(selectedMenuItem, (item) => {
 watch(
     () => props.cityChoose && props.defaultCity,
     async (boo) => {
-        console.log(props.defaultCity)
         if (boo && props.defaultCity && !popupLoadedOnce.value) {
-            searchNewValue.value = props.defaultCity
+            state.deliveryCity = props.defaultCity
             popupLoadedOnce.value = true
             const res = await cdekCitiesApi(props.defaultCity)
             if (res) {
-                citiesSearchMenuItems.value = res
-                emit(
-                    'citySelect',
-                    [
-                        citiesSearchMenuItems.value[0].longitude,
-                        citiesSearchMenuItems.value[0].latitude
-                    ],
-                    citiesSearchMenuItems.value[0]
-                )
+                console.log(res)
+                if (res.length) {
+                    citiesSearchMenuItems.value = res
+                    emit(
+                        'citySelect',
+                        [
+                            citiesSearchMenuItems.value[0].longitude,
+                            citiesSearchMenuItems.value[0].latitude
+                        ],
+                        citiesSearchMenuItems.value[0]
+                    )
+                } else {
+                    emit('fieldClear')
+                }
             } else {
                 citiesSearchMenuItems.value = []
             }
@@ -100,26 +115,36 @@ watch(
 watch(
     () => props.defaultCity,
     (city: string) => {
-        searchNewValue.value = city
+        state.deliveryCity = city
     }
 )
 watch(
     () => props.newCity,
     (city: string) => {
-        searchNewValue.value = city
+        state.deliveryCity = city
+    }
+)
+watch(
+    () => props.needValidate,
+    (bool: boolean) => {
+        if (bool) {
+            v$.value.$validate()
+        }
     }
 )
 </script>
 
 <template>
     <search-field
+        v-model="state.deliveryCity"
         :is-loading="isLoading && initialDataLoaded"
         title="Город:"
         placeholder="Чебоксары, Чувашская Республика"
         empty-result-text="Город не найден"
         :is-result-empty="searchResultEmpty"
-        :new-value="searchNewValue"
         :readonly="props.isReadonly"
+        error-message="Пожалуйста, выберете город"
+        :is-valid="!(v$.$dirty && v$.deliveryCity.$error)"
         @request-enter="searchHandler"
         @field-change="onFieldChange"
     >

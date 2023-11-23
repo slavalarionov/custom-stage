@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { ref, type Ref, type ComputedRef } from 'vue'
+import { useVuelidate } from '@vuelidate/core'
+import { required, requiredIf } from '@vuelidate/validators'
 import searchField from '@/components/core/search-field/index.vue'
 import cdekPvzApi from '@/api/cdekPvzApi'
 import type deliveryPointsListType from '@/types/deliveryPoints'
@@ -11,6 +13,7 @@ const props = defineProps<{
     deliveryType: deliveryListItemType | null
     available: boolean
     widgetDeliveryPoint: widgetDeliveryPointInfoType | null
+    needValidate: boolean
 }>()
 const emit = defineEmits([
     'pointSelect',
@@ -19,12 +22,32 @@ const emit = defineEmits([
     'changePostamatPoints',
     'changeDeliveryPoints'
 ])
+const correctPointSelectedRule = () =>
+    props.available ? selectedMenuItem.value || isSearching.value : true
+const state = reactive({
+    pvzPointValue: ''
+})
+const rules = {
+    pvzPointValue: {
+        required: requiredIf(() => props.available),
+        correctPointSelectedRule
+    }
+}
+const v$ = useVuelidate(rules, state)
+const isSearching: Ref<boolean> = ref(false)
 const pointsSearchMenuItems: Ref<deliveryPointsListType | null> = ref(null)
-const searchNewValue: Ref<string> = ref('')
 const isLoading: Ref<boolean> = ref(false)
-const searchQuery: Ref<string> = ref('')
-const inputHandler = (str: string) => {
-    searchQuery.value = str
+const requestHandler = (str: string) => {
+    state.pvzPointValue = str
+}
+const inputHandler = () => {
+    isSearching.value = true
+}
+const inputChangeHandler = () => {
+    isSearching.value = false
+    if (!filteredMenuItems.value?.length || state.pvzPointValue === '') {
+        state.pvzPointValue = ''
+    }
 }
 const searchHandler = async (code: number) => {
     if (code !== null) {
@@ -72,7 +95,7 @@ const filteredMenuItems: ComputedRef<deliveryPointsListType | null> = computed(
     () => {
         if (pointsSearchMenuItems.value) {
             const res: deliveryPointsListType = []
-            const value = searchQuery.value.toLocaleLowerCase()
+            const value = state.pvzPointValue.toLocaleLowerCase()
             for (const item of pointsSearchMenuItems.value) {
                 const includesName = item.name
                     .toLocaleLowerCase()
@@ -95,6 +118,14 @@ const filteredMenuItems: ComputedRef<deliveryPointsListType | null> = computed(
         return null
     }
 )
+const selectedMenuItem: ComputedRef<deliveryPointsListItemType | null> =
+    computed(() => {
+        const item = filteredMenuItems.value?.find(
+            (item) => item.name === state.pvzPointValue
+        )
+        return item || null
+    })
+
 const searchResultEmpty: ComputedRef<boolean | null> = computed(() => {
     if (pointsSearchMenuItems.value) {
         return !(pointsSearchMenuItems.value.length > 0)
@@ -103,8 +134,8 @@ const searchResultEmpty: ComputedRef<boolean | null> = computed(() => {
 })
 const onItemClick = (item: deliveryPointsListItemType) => {
     if (filteredMenuItems.value) {
-        searchQuery.value = item.name
-        searchNewValue.value = item.name
+        state.pvzPointValue = item.name
+        state.pvzPointValue = item.name
         emit('pointSelect', item)
     }
 }
@@ -123,8 +154,8 @@ watch(
 watch(
     () => props.cityCode,
     (code) => {
-        searchQuery.value = ''
-        searchNewValue.value = ''
+        state.pvzPointValue = ''
+        state.pvzPointValue = ''
         if (code) {
             pointsSearchMenuItems.value = null
             searchHandler(code)
@@ -134,18 +165,24 @@ watch(
 watch(
     () => deliveryType.value,
     () => {
-        searchQuery.value = ''
-        searchNewValue.value = ''
+        state.pvzPointValue = ''
+        state.pvzPointValue = ''
+    }
+)
+watch(
+    () => props.needValidate,
+    (boo: boolean) => {
+        if (boo) {
+            v$.value.$validate()
+        }
     }
 )
 watch(
     () => props.widgetDeliveryPoint,
     async (point) => {
         if (point) {
-            console.log(point.type)
-            console.log(props.deliveryType?.deliveryType)
-            searchQuery.value = point.name
-            searchNewValue.value = point.name
+            state.pvzPointValue = point.name
+            state.pvzPointValue = point.name
             isLoading.value = true
             const res = await cdekPvzApi(point.city_code)
             if (res) {
@@ -168,14 +205,18 @@ watch(
 <template>
     <search-field
         v-if="pointsSearchMenuItems?.length && props.available"
+        v-model="state.pvzPointValue"
         :is-loading="isLoading"
         title="Пункт получения:"
         placeholder="Выберите пункт получения"
         empty-result-text="Результат пуст"
         :is-result-empty="searchResultEmpty"
+        :is-valid="!(v$.$dirty && v$.pvzPointValue.$error && props.available)"
+        error-message="Пожалуйста, выберите пункт получения"
         type="filter"
-        :new-value="searchNewValue"
-        @request-enter="inputHandler"
+        @request-enter="requestHandler"
+        @field-input="inputHandler"
+        @field-change="inputChangeHandler"
     >
         <template #menuItems>
             <div
