@@ -4,19 +4,20 @@ import watchModelsApi from '@/api/watchModelsApi'
 import watchStrapsApi from '@/api/watchStrapsApi'
 import buckleButterflyApi from '@/api/buckleButterflyApi'
 import watchStrapParamsApi from '@/api/watchStrapParamsApi'
-import additionalOptionType, {
-    additionalOptionsType
-} from '@/types/additionalOption'
-import watchModelsType, { singleWatchModelType } from 'types/watchModels'
-import watchModelSizesType from 'types/watchModelSizes'
-import frameColorsType from 'types/frameColors'
-import configuratorSteps from 'types/configuratorSteps'
-import watchStrapsType, {
+import type additionalOptionType from '@/types/additionalOption'
+import type { additionalOptionsType } from '@/types/additionalOption'
+import type watchModelsType from 'types/watchModels'
+import type { singleWatchModelType } from 'types/watchModels'
+import type watchModelSizesType from 'types/watchModelSizes'
+import type frameColorsType from 'types/frameColors'
+import type configuratorSteps from 'types/configuratorSteps'
+import type watchStrapsType from 'types/watchStraps'
+import type {
     singleWatchStrap,
     strapParamsType,
     strapColorParam
 } from 'types/watchStraps'
-import finalImagesListType from '@/types/finalImages'
+import type finalImagesListType from '@/types/finalImages'
 interface state {
     isLoading: boolean | null
     watchModels: watchModelsType | null
@@ -31,6 +32,7 @@ interface state {
     orderPopupVisible: boolean
     productAmount: number
     deliveryPrice: number | null
+    closestReadyDate: string
 }
 export const useConfiguratorStore = defineStore('configuratorStore', {
     state(): state {
@@ -92,7 +94,8 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
             completeImage: null,
             orderPopupVisible: false,
             productAmount: 1,
-            deliveryPrice: null
+            deliveryPrice: null,
+            closestReadyDate: ''
         }
     },
     actions: {
@@ -359,6 +362,9 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
             if (this.productAmount > 1) {
                 this.productAmount--
             }
+        },
+        setClosestReadyDate(str: string) {
+            this.closestReadyDate = str
         }
     },
     getters: {

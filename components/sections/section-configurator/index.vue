@@ -4,7 +4,8 @@ import configuratorControls from '@/components/sections/section-configurator/con
 import configuratorSteps from '@/components/sections/section-configurator/configurator-steps/index.vue'
 import ConfiguratorStepsProgress from '@/components/sections/section-configurator/configurator-steps-progress/index.vue'
 import orderPopup from '@/components/order-popup/index.vue'
-import watchModelsType, { singleWatchModelType } from '@/types/watchModels'
+import type watchModelsType from '@/types/watchModels'
+import type { singleWatchModelType } from '@/types/watchModels'
 const configuratorStore = useConfiguratorStore()
 const configuratorStepsArr = computed(() => {
     return configuratorStore.steps

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import configuratorFrameColors from './configurator-frame-colors/index.vue'
-import watchModelsType from 'types/watchModels'
-import frameColorsType from '@/types/frameColors'
+import type watchModelsType from 'types/watchModels'
+import type frameColorsType from '@/types/frameColors'
 const props = defineProps<{
     watchModels: watchModelsType | null
 }>()

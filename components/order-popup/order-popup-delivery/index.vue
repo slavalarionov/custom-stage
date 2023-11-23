@@ -22,7 +22,8 @@ const props = defineProps<{
 const emit = defineEmits([
     'chooseDeliveryType',
     'deliveryTypeClear',
-    'updateNeedValidate'
+    'updateNeedValidate',
+    'updateClosestDate'
 ])
 const configuratorStore = useConfiguratorStore()
 const config = useRuntimeConfig()
@@ -384,7 +385,7 @@ watch(
         deliveryList.value[5].available = equal
     }
 )
-watch(deliveryItemSelected, (item, prevItem) => {
+watch(deliveryItemSelected, (item) => {
     selectedDeliveryTypeInfo.value.selected = false
     emit('chooseDeliveryType', item)
     if (

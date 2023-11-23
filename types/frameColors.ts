@@ -28,6 +28,4 @@ type frameColors = {
         }
     }
 }[]
-export type {
-    frameColors as default
-}
+export type { frameColors as default }

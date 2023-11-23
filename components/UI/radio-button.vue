@@ -4,7 +4,7 @@ const props = defineProps<{
     id?: string
     value?: string
     name?: string
-    modelValue?: string
+    modelValue?: string | any
 }>()
 const isChecked = computed(() => {
     return props.value === props.modelValue

@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import markRightIcon from '@/components/icons/mark-right-icon.vue'
 const props = defineProps<{
     totalPrice: number | null
+    readyDate: string
 }>()
 const sharesPrice = computed(() => {
     return Math.round((props.totalPrice && props.totalPrice / 4) || 0) || ''
@@ -41,7 +42,7 @@ const emit = defineEmits(['pay'])
         </primary-btn>
         <div :class="s.stepPayDescription">
             <p :class="s.stepPayDescriptionReadyDate">
-                Примерная дата готовности 15 сентября.
+                Примерная дата готовности {{ props.readyDate }}.
             </p>
             <p :class="s.stepPayDescriptionText">
                 Перед отправкой мы пришлём Вам подробный видеообзор вашего

@@ -11,7 +11,8 @@ import inputField from '@/components/UI/input-field.vue'
 import checkboxButton from '@/components/UI/checkbox-button.vue'
 import crossIcon from '@/components/icons/cross-icon.vue'
 import primaryBtn from '@/components/UI/primary-btn.vue'
-import { deliveryListItemType } from '@/types/deliveryTypes'
+import promoCodeApi from '@/api/promoCodeApi'
+import type { deliveryListItemType } from '@/types/deliveryTypes'
 const configuratorStore = useConfiguratorStore()
 const { $lockScroll, $unlockScroll } = useNuxtApp()
 const popupVisible = computed(() => {
@@ -32,6 +33,7 @@ const v$ = useVuelidate(rules, state)
 const deliveryComment: Ref<string> = ref('')
 const deliveryPromoCode: Ref<string> = ref('')
 const rememberFormData: Ref<boolean> = ref(false)
+const closestDate: Ref<string> = ref('')
 const needValidate: Ref<boolean> = ref(false)
 const isFormDataCorrect: ComputedRef<boolean> = computed(() => {
     return v$.value.$dirty && !v$.value.$errors.length
@@ -58,6 +60,12 @@ watch(
         deep: true
     }
 )
+/* watch(
+    () => deliveryPromoCode.value,
+    (str: string) => {
+        promoCodeApi(str)
+    }
+) */
 watch(
     () => popupVisible.value,
     (boo: boolean) => {
@@ -163,7 +171,8 @@ onMounted(() => {
                 </div>
                 <div :class="s.orderDescription">
                     <p :class="s.orderDescriptionText">
-                        Примерная дата готовности: <span>15 сентября</span>
+                        Примерная дата готовности:
+                        <span>{{ configuratorStore.closestReadyDate }}</span>
                     </p>
                     <p :class="s.orderDescriptionText">
                         Перед отправкой мы пришлём вам подробный видеообзор

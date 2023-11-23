@@ -54,6 +54,15 @@ type strapColorParam = {
         }
     }
 }
+type adapterColorParam = strapColorParam & {
+    preview: {
+        data: {
+            attributes: {
+                url: string
+            }
+        }
+    }
+}
 type strapBuckleColorParam = {
     choosen: boolean
     color_name: string
@@ -158,7 +167,7 @@ type watchStrapDataType = {
     stitching_colors: strapColorParam[]
     edge_colors: strapColorParam[]
     buckle_colors: strapColorParam[]
-    adapter_colors: strapColorParam[]
+    adapter_colors: adapterColorParam[]
     view_1: strapViewImage
     view_2: strapViewImage
     view_3: strapViewImage

@@ -1,0 +1,13 @@
+query ($code: StringFilterInput) {
+    promoCode {
+        data {
+            attributes {
+                promo_codes(filters: { code: $code }) {
+                    type
+                    discount
+                    code
+                }
+            }
+        }
+    }
+}

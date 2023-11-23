@@ -4,9 +4,8 @@ import { useVuelidate } from '@vuelidate/core'
 import { required } from '@vuelidate/validators'
 import searchField from '@/components/core/search-field/index.vue'
 import cdekCitiesApi from '@/api/cdekCitiesApi'
-import deliveryCitiesListType, {
-    deliveryCitiesListItemType
-} from '@/types/deliveryCities'
+import deliveryCitiesListType from '@/types/deliveryCities'
+import type { deliveryCitiesListItemType } from '@/types/deliveryCities'
 const props = defineProps<{
     defaultCity: string
     cityChoose: boolean | null

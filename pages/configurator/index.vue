@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import deliveryInfoApi from '@/api/deliveryInfoApi'
+import { useConfiguratorStore } from '@/store/configuratorStore'
 useHead({
     script: [
         { src: 'https://widget.cloudpayments.ru/bundles/cloudpayments.js' },
@@ -60,13 +62,25 @@ watch(
 const isLoading = computed(() => {
     return configuratorStore.isLoading
 })
-onMounted(() => {
+onMounted(async () => {
     if (!configuratorStore.watchModels) {
         router.push({
             query: { step: configuratorStore.steps.model.queryParam }
         })
         configuratorStore.isLoading = true
         Promise.allSettled([configuratorStore.getWatchData()])
+    }
+    const res = await deliveryInfoApi()
+    if (res) {
+        const date = new Date(
+            res.deliveryInfo.data.attributes.closest_delivery_date
+        )
+        const options = {
+            month: 'long',
+            day: 'numeric'
+        }
+        const dateString = date.toLocaleDateString('ru-RU', options)
+        configuratorStore.setClosestReadyDate(dateString)
     }
 })
 </script>

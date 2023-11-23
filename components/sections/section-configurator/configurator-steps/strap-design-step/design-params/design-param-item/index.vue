@@ -3,7 +3,7 @@ import { computed, type ComputedRef, onMounted } from 'vue'
 import { Swiper, SwiperSlide } from 'swiper/vue'
 import type { Swiper as SwiperType } from 'swiper/types'
 import { useConfiguratorStore } from '@/store/configuratorStore'
-import { watchStrapDataType, strapColorParam } from '@/types/watchStraps'
+import type { watchStrapDataType, strapColorParam } from '@/types/watchStraps'
 import 'swiper/css'
 const props = defineProps<{
     id: number
@@ -204,7 +204,7 @@ onMounted(() => {
                     s.adapterParamOption,
                     { [s.choosen]: option.choosen }
                 ]"
-                @click="optionsData.func(option.color_title)"
+                @click="optionsData?.func(option.color_title)"
             >
                 <div :class="s.paramOptionPreviewImgInner">
                     <img

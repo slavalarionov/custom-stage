@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { ref, type Ref, type ComputedRef } from 'vue'
 import { useVuelidate } from '@vuelidate/core'
-import { required, requiredIf } from '@vuelidate/validators'
+import { requiredIf } from '@vuelidate/validators'
 import searchField from '@/components/core/search-field/index.vue'
 import cdekPvzApi from '@/api/cdekPvzApi'
 import type deliveryPointsListType from '@/types/deliveryPoints'
 import type { deliveryPointsListItemType } from '@/types/deliveryPoints'
 import type { deliveryListItemType } from '@/types/deliveryTypes'
-import widgetDeliveryPointInfoType from '@/types/cdekWidget'
+import type widgetDeliveryPointInfoType from '@/types/cdekWidget'
 const props = defineProps<{
     cityCode: number | null
     deliveryType: deliveryListItemType | null
