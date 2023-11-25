@@ -1,8 +1,18 @@
 <script setup lang="ts">
+import { computed, ref, watch } from 'vue'
+import type { Ref } from 'vue'
 const configuratorStore = useConfiguratorStore()
 const additionalOptions = computed(() => {
     return configuratorStore.additionalOption?.data.attributes
         .additional_options
+})
+const initialsText: Ref<string> = ref('')
+const postCardText: Ref<string> = ref('')
+watch(initialsText, (val: string) => {
+    configuratorStore.steps.final.initialsText = val
+})
+watch(postCardText, (val: string) => {
+    configuratorStore.steps.final.postCardText = val
 })
 </script>
 
@@ -35,6 +45,7 @@ const additionalOptions = computed(() => {
                 </div>
                 <input
                     v-if="option.option_name === 'initials'"
+                    v-model="initialsText"
                     :class="s.captionOptionInput"
                     placeholder="А.А."
                     :maxlength="4"
@@ -42,6 +53,7 @@ const additionalOptions = computed(() => {
                 />
                 <textarea
                     v-else-if="option.option_name === 'postcard'"
+                    v-model="postCardText"
                     :class="[s.captionOptionInput, s.postCardInput]"
                     placeholder="Надпись"
                     @click.prevent.stop

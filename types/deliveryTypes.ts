@@ -10,7 +10,7 @@ type deliveryEnumsType =
 type deliveryValuesEnumsType =
     | 'point-delivery'
     | 'parcel-locker-omnicdek'
-    | 'door-delivery'
+    | 'cdek-door-delivery'
     | 'post-office'
     | 'gift-certificate'
     | 'city-courier-delivery'

@@ -67,6 +67,105 @@ const animationArr = ref([
         name: 'fade-left-static'
     }
 ])
+watch(
+    () => configuratorStore.selectedWatchModel,
+    (model) => {
+        configuratorStore.steps.model.isChoosen = !!model
+    }
+)
+watch(
+    () => configuratorStore.selectedWatchModelSize,
+    (size) => {
+        configuratorStore.steps.model.modelSize = size?.watch_size || ''
+    }
+)
+watch(
+    () => configuratorStore.isStrapParamsSelected,
+    (boo) => {
+        configuratorStore.steps.strapDesign.isChoosen = boo
+    }
+)
+watch(
+    () => configuratorStore.selectedLeatherColor,
+    (color) => {
+        configuratorStore.steps.strapDesign.leatherColor.title =
+            color?.color_title || ''
+        configuratorStore.steps.strapDesign.leatherColor.name =
+            color?.color_name || ''
+    }
+)
+watch(
+    () => configuratorStore.selectedLeatherColor,
+    (color) => {
+        configuratorStore.steps.strapDesign.leatherColor.title =
+            color?.color_title || ''
+        configuratorStore.steps.strapDesign.leatherColor.name =
+            color?.color_name || ''
+    }
+)
+watch(
+    () => configuratorStore.selectedEdgeColor,
+    (color) => {
+        configuratorStore.steps.strapDesign.edgeColor.title =
+            color?.color_title || ''
+        configuratorStore.steps.strapDesign.edgeColor.name =
+            color?.color_name || ''
+    }
+)
+watch(
+    () => configuratorStore.selectedStitchingColor,
+    (color) => {
+        configuratorStore.steps.strapDesign.stitchingColor.title =
+            color?.color_title || ''
+        configuratorStore.steps.strapDesign.stitchingColor.name =
+            color?.color_name || ''
+    }
+)
+watch(
+    () => configuratorStore.selectedBuckleColor,
+    (color) => {
+        configuratorStore.steps.strapDesign.buckleColor.title =
+            color?.color_title || ''
+        configuratorStore.steps.strapDesign.buckleColor.name =
+            color?.color_name || ''
+    }
+)
+watch(
+    () => configuratorStore.selectedAdapterColor,
+    (color) => {
+        configuratorStore.steps.strapDesign.adapterColor.title =
+            color?.color_title || ''
+        configuratorStore.steps.strapDesign.adapterColor.name =
+            color?.color_name || ''
+    }
+)
+watch(
+    () =>
+        configuratorStore.additionalOption?.data.attributes.additional_options.find(
+            (option) => option.option_name === 'initials'
+        )?.choosen,
+    (boo) => {
+        configuratorStore.steps.final.needInitials = !!boo
+    }
+)
+watch(
+    () =>
+        configuratorStore.additionalOption?.data.attributes.additional_options.find(
+            (option) => option.option_name === 'present_box'
+        )?.choosen,
+    (boo) => {
+        configuratorStore.steps.final.needPresentBox = !!boo
+    }
+)
+watch(
+    () =>
+        configuratorStore.additionalOption?.data.attributes.additional_options.find(
+            (option) => option.option_name === 'postcard'
+        )?.choosen,
+    (boo) => {
+        configuratorStore.steps.final.needPostcard = !!boo
+    }
+)
 const onFixedView = (value: boolean) => {
     emit('fixedView', value)
 }

@@ -33,6 +33,7 @@ interface state {
     productAmount: number
     deliveryPrice: number | null
     closestReadyDate: string
+    orderNumber: string | null
 }
 export const useConfiguratorStore = defineStore('configuratorStore', {
     state(): state {
@@ -70,20 +71,39 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
                     title: 'Создайте уникальный дизайн',
                     queryParam: 'design',
                     isChoosen: null,
-                    leatherColor: null,
-                    stitchingColor: null,
-                    edgeColor: null,
-                    buckleColor: null,
-                    adapterColor: null,
+                    leatherColor: {
+                        title: '',
+                        name: ''
+                    },
+                    stitchingColor: {
+                        title: '',
+                        name: ''
+                    },
+                    edgeColor: {
+                        title: '',
+                        name: ''
+                    },
+                    buckleColor: {
+                        title: '',
+                        name: ''
+                    },
+                    adapterColor: {
+                        title: '',
+                        name: ''
+                    },
                     price: null
                 },
-                caption: {
+                final: {
                     id: 4,
                     title: 'Добавьте надпись на ремешок',
                     queryParam: 'caption',
                     isChoosen: null,
                     additionalOptionsPrice: 0,
-                    captionText: null
+                    needInitials: false,
+                    needPresentBox: false,
+                    needPostcard: false,
+                    postCardText: null,
+                    initialsText: null
                 }
             },
             finalImages: {
@@ -95,7 +115,8 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
             orderPopupVisible: false,
             productAmount: 1,
             deliveryPrice: null,
-            closestReadyDate: ''
+            closestReadyDate: '',
+            orderNumber: null
         }
     },
     actions: {
@@ -153,15 +174,18 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
                     }
                 },
                 {
-                    onSuccess: function () {
+                    onSuccess: function (res: any) {
+                        console.log(res)
                         // success
                         // действие при успешной оплате
                     },
-                    onFail: function () {
+                    onFail: function (res: any) {
+                        console.log(res)
                         // fail
                         // действие при неуспешной оплате
                     },
-                    onComplete: function () {
+                    onComplete: function (res: any) {
+                        console.log(res)
                         // Вызывается как только виджет получает от api.cloudpayments ответ с результатом транзакции.
                         // например вызов вашей аналитики
                     }
@@ -179,7 +203,7 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
                         item.watch_sizes[sizeId].choosen = true
                         this.steps.model.modelSize =
                             item.watch_sizes[sizeId].watch_size
-                        this.steps.model.modelName = item.watch_model_name
+                        this.steps.model.modelName = item.model_name
                         if (!item.frame_colors.find((color) => color.choosen)) {
                             this.chooseFrameColor()
                         }
@@ -375,10 +399,8 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
                         return model
                     }
                 }
-                this.steps.model.isChoosen = false
                 return null
             }
-            this.steps.model.isChoosen = false
             return null
         },
         selectedWatchModelAllSizes(): watchModelSizesType | null {
@@ -393,7 +415,6 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
                     this.selectedWatchModelAllSizes.find(
                         (size) => size.choosen
                     ) || null
-                this.steps.model.modelSize = size?.watch_size || ''
                 return size
             }
             return null
@@ -528,10 +549,8 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
         },
         isStrapParamsSelected(): boolean {
             if (this.selectedLeatherColor !== null) {
-                this.steps.strapDesign.isChoosen = true
                 return true
             }
-            this.steps.strapDesign.isChoosen = false
             return false
         },
         selectedAdditionalOptions(): additionalOptionsType | null {

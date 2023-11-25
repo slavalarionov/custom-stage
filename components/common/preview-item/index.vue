@@ -33,7 +33,11 @@ const selectedStrap: ComputedRef<watchStrapDataType | null> = computed(() => {
     return configuratorStore.selectedStrapModel?.attributes.watch_strap || null
 })
 const mainImage = computed(() => {
-    if (selectedWatchModel.value?.model_name === 'ultra-1-2') {
+    if (
+        selectedWatchModel.value?.model_name
+            .toLocaleLowerCase()
+            .includes('ultra')
+    ) {
         return props.view === 1
             ? selectedStrap.value?.view_1?.ultra_main_image?.data?.attributes
                   .url

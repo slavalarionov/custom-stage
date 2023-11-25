@@ -20,7 +20,8 @@ const emit = defineEmits([
     'widgetUpdateSelectedPoint',
     'pointsLoaded',
     'changePostamatPoints',
-    'changeDeliveryPoints'
+    'changeDeliveryPoints',
+    'fieldClear'
 ])
 const correctPointSelectedRule = () =>
     props.available ? selectedMenuItem.value || isSearching.value : true
@@ -47,6 +48,7 @@ const inputChangeHandler = () => {
     isSearching.value = false
     if (!filteredMenuItems.value?.length || state.pvzPointValue === '') {
         state.pvzPointValue = ''
+        emit('fieldClear')
     }
 }
 const searchHandler = async (code: number) => {

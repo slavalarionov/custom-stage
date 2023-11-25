@@ -11,7 +11,7 @@ const selectedLeatherColor = computed(() => {
     return configuratorStore.selectedLeatherColor || null
 })
 const productTitle = computed(() => {
-    return `${selectedStrapModel.value?.strap_title} / ${selectedLeatherColor.value?.color_name}`
+    return `${strapStep.value.strapName} / ${designStep.value.leatherColor.name}`
 })
 const needInitials = computed(() => {
     return configuratorStore.additionalOption?.data.attributes.additional_options.find(
@@ -28,6 +28,18 @@ const needPostcard = computed(() => {
         (option) => option.option_name === 'postcard'
     )?.choosen
 })
+const modelStep = computed(() => {
+    return configuratorStore.steps.model
+})
+const strapStep = computed(() => {
+    return configuratorStore.steps.strap
+})
+const designStep = computed(() => {
+    return configuratorStore.steps.strapDesign
+})
+const finalStep = computed(() => {
+    return configuratorStore.steps.final
+})
 </script>
 
 <template>
@@ -39,34 +51,24 @@ const needPostcard = computed(() => {
                 <ul :class="s.productInfoList">
                     <li :class="s.productInfoListItem">
                         Размер корпуса Apple Watch:
-                        {{
-                            configuratorStore.selectedWatchModelSize?.watch_size
-                        }}
+                        {{ modelStep.modelSize + 'mm' }}
                         мм
                     </li>
                     <li :class="s.productInfoListItem">
                         Цвет адаптеров (крепление к часам):
-                        {{
-                            configuratorStore.selectedAdapterColor?.color_title
-                        }}
+                        {{ designStep.adapterColor.title }}
                     </li>
                     <li :class="s.productInfoListItem">
                         Цвет пряжки (застежки):
-                        {{ configuratorStore.selectedBuckleColor?.color_title }}
+                        {{ designStep.buckleColor.title }}
                     </li>
                     <li :class="s.productInfoListItem">
                         Цвет строчки:
-                        {{
-                            configuratorStore.selectedStitchingColor
-                                ?.color_title || 'в тон'
-                        }}
+                        {{ designStep.stitchingColor.title || 'в тон' }}
                     </li>
                     <li :class="s.productInfoListItem">
                         Цвет края:
-                        {{
-                            configuratorStore.selectedEdgeColor?.color_title ||
-                            'в тон'
-                        }}
+                        {{ designStep.edgeColor.title || 'в тон' }}
                     </li>
                     <li :class="s.productInfoListItem">
                         Нанести инициалы?:

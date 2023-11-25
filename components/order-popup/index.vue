@@ -2,6 +2,7 @@
 import { ref, type Ref, computed } from 'vue'
 import { useVuelidate } from '@vuelidate/core'
 import { required, email } from '@vuelidate/validators'
+import type deliveryStateType from './deliveryState'
 import orderPopupProduct from './order-popup-product/index.vue'
 import orderPopupInfo from './order-popup-info/index.vue'
 import orderPopupPaymentType from './order-popup-payment-type/index.vue'
@@ -12,7 +13,10 @@ import checkboxButton from '@/components/UI/checkbox-button.vue'
 import crossIcon from '@/components/icons/cross-icon.vue'
 import primaryBtn from '@/components/UI/primary-btn.vue'
 import promoCodeApi from '@/api/promoCodeApi'
+import sendEmailApi from '@/api/sendEmailApi'
 import type { deliveryListItemType } from '@/types/deliveryTypes'
+import type selectedDeliverypoint from '@/types/selectedDeliveryPoint'
+import type deliveryAddressInfoType from '@/types/deliveryAddressInfo'
 const configuratorStore = useConfiguratorStore()
 const { $lockScroll, $unlockScroll } = useNuxtApp()
 const popupVisible = computed(() => {
@@ -23,22 +27,39 @@ const telLengthValidate = (value: string) => {
 }
 const state = reactive({
     email: '',
-    tel: ''
+    tel: '',
+    deliveryCity: '',
+    receiver: '',
+    mailAddress: '',
+    curierAddress: '',
+    deliveryComment: '',
+    deliveryPromoCode: ''
 })
 const rules = {
     email: { required, email },
     tel: { required, telLengthValidate }
 }
 const v$ = useVuelidate(rules, state)
-const deliveryComment: Ref<string> = ref('')
-const deliveryPromoCode: Ref<string> = ref('')
 const rememberFormData: Ref<boolean> = ref(false)
-const closestDate: Ref<string> = ref('')
+const deliveryPoint: Ref<selectedDeliverypoint | null> = ref(null)
+const deliveryAddressInfo: Ref<deliveryAddressInfoType | null> = ref(null)
 const needValidate: Ref<boolean> = ref(false)
 const isFormDataCorrect: ComputedRef<boolean> = computed(() => {
-    return v$.value.$dirty && !v$.value.$errors.length
+    return v$.value.$dirty && !v$.value.$errors.length && !!deliveryItem.value
 })
 const deliveryItem: Ref<deliveryListItemType | null> = ref(null)
+const modelStep = computed(() => {
+    return configuratorStore.steps.model
+})
+const strapStep = computed(() => {
+    return configuratorStore.steps.strap
+})
+const designStep = computed(() => {
+    return configuratorStore.steps.strapDesign
+})
+const finalStep = computed(() => {
+    return configuratorStore.steps.final
+})
 const finalPrice = computed(() => {
     return configuratorStore.finalPrice
 })
@@ -51,6 +72,111 @@ const onDeliveryTypeClear = () => {
 const closeOrderPopup = () => {
     configuratorStore.closeOrderPopup()
 }
+const fillFormData = () => {
+    const formData = new FormData()
+    formData.append(
+        'Номер заказа',
+        configuratorStore.orderNumber || generateOrderNumber(10)
+    )
+    formData.append('Модель apple watch', modelStep.value.modelName || '')
+    formData.append('Модель ремешка', strapStep.value.strapName || '')
+    formData.append(
+        'Цвет корпуса apple watch',
+        modelStep.value.color.name || ''
+    )
+    formData.append(
+        'Размер корпуса Apple Watch',
+        modelStep.value.modelSize + 'мм' || 'Не выбран'
+    )
+    formData.append(
+        'Цвет кожи',
+        designStep.value.leatherColor.name || 'Не выбран'
+    )
+    formData.append(
+        'Цвет адаптеров (крепление к часам)',
+        designStep.value.adapterColor.title || 'Не выбран'
+    )
+    formData.append(
+        'цвет пряжки (застежки)',
+        designStep.value.buckleColor.title || 'Не выбран'
+    )
+    formData.append(
+        'Цвет строчки',
+        designStep.value.stitchingColor.title || 'Не выбран'
+    )
+    formData.append(
+        'Цвет края',
+        designStep.value.edgeColor.title || 'Не выбран'
+    )
+    formData.append(
+        'Нужны инициалы?',
+        finalStep.value.needInitials
+            ? `Да, (${finalStep.value.initialsText || 'Текст не набран'})`
+            : 'Нет'
+    )
+    formData.append(
+        'Нужна подарочная упаковка?',
+        finalStep.value.needPresentBox ? 'Да' : 'Нет'
+    )
+    formData.append(
+        'Нужна открытка?',
+        finalStep.value.needPostcard
+            ? `Да, (${finalStep.value.postCardText || 'Текст не набран'})`
+            : 'Нет'
+    )
+    formData.append('Email', state.email)
+    formData.append('Номер телефона', state.tel)
+    formData.append('Город доставки', state.deliveryCity)
+    formData.append('Способ доставки', deliveryItem.value?.deliveryType || '')
+    if (
+        (deliveryItem.value?.deliveryType === 'СДЭК до пункта выдачи' ||
+            deliveryItem.value?.deliveryType === 'Постамат OmniCDEK') &&
+        deliveryPoint.value
+    ) {
+        formData.append(
+            'Название пункта выдачи',
+            deliveryPoint.value.name || ''
+        )
+        formData.append(
+            'Адрес пункта выдачи',
+            deliveryPoint.value.address || ''
+        )
+        formData.append(
+            'Время работы пункта выдачи',
+            deliveryPoint.value.workTime || ''
+        )
+        formData.append(
+            'Телефон пункта выдачи',
+            deliveryPoint.value.phone || ''
+        )
+    } else if (
+        deliveryItem.value?.deliveryType === 'СДЭК курьером до двери' &&
+        deliveryAddressInfo.value
+    ) {
+        formData.append('Улица', deliveryAddressInfo.value.street || '')
+        formData.append('Дом', deliveryAddressInfo.value.building || '')
+        formData.append('Квартира', deliveryAddressInfo.value.appartament || '')
+    } else if (deliveryItem.value?.deliveryType === 'Почта России 1 класс') {
+        formData.append('Адрес', state.mailAddress || '')
+    } else if (
+        deliveryItem.value?.deliveryType ===
+        'Доставка курьером по Санкт-Петербургу'
+    ) {
+        formData.append('Адрес', state.curierAddress || '')
+    }
+    formData.append('Получатель', state.receiver)
+    state.deliveryComment &&
+        formData.append('Комментарий к заказу', state.deliveryComment)
+    state.deliveryPromoCode &&
+        formData.append('Использованный промокод', state.deliveryPromoCode)
+    formData.append('Стоимость товара', `${configuratorStore.amountPrice} руб`)
+    formData.append(
+        'Стоимость доставки',
+        `${deliveryItem.value?.deliveryPrice || 0} руб`
+    )
+    formData.append('Итоговая сумма', `${configuratorStore.finalPrice} руб`)
+    return formData
+}
 watch(
     () => deliveryItem.value,
     (item) => {
@@ -60,12 +186,12 @@ watch(
         deep: true
     }
 )
-/* watch(
-    () => deliveryPromoCode.value,
+watch(
+    () => state.deliveryPromoCode,
     (str: string) => {
         promoCodeApi(str)
     }
-) */
+)
 watch(
     () => popupVisible.value,
     (boo: boolean) => {
@@ -78,11 +204,32 @@ watch(
         }
     }
 )
+const onDeliveryStateUpdate = (delState: deliveryStateType) => {
+    state.deliveryCity = delState.deliveryCity
+    state.curierAddress = delState.curierAddress
+    state.mailAddress = delState.mailAddress
+    state.receiver = delState.receiver
+}
+const onDeliveryPointUpdate = (point: selectedDeliverypoint) => {
+    deliveryPoint.value = point
+}
+const onDeliveryAddressUpdate = (info: deliveryAddressInfoType) => {
+    deliveryAddressInfo.value = info
+}
+function generateOrderNumber(length: number) {
+    let res = ''
+    for (let i = 0; i < length; ++i) {
+        res += Math.floor(Math.random() * 10)
+    }
+    configuratorStore.orderNumber = '№' + res
+    return '№' + res
+}
 const onPay = async () => {
     needValidate.value = true
     await v$.value.$validate()
     if (isFormDataCorrect.value) {
-        console.log('pay')
+        const formData = fillFormData()
+        await sendEmailApi(formData)
         // configuratorStore.pay()
     }
 }
@@ -136,15 +283,18 @@ onMounted(() => {
                     :visible="popupVisible"
                     @choose-delivery-type="onDeliveryTypeChoose"
                     @delivery-type-clear="onDeliveryTypeClear"
+                    @update-state="onDeliveryStateUpdate"
+                    @update-delivery-point="onDeliveryPointUpdate"
+                    @update-delivery-address-info="onDeliveryAddressUpdate"
                 />
                 <input-field
-                    v-model="deliveryComment"
+                    v-model="state.deliveryComment"
                     title="Комментарий к заказу:"
                     placeholder="Например, обхват запястья"
                     :class="[s.inputField, s.orderCommentField]"
                 />
                 <input-field
-                    v-model="deliveryPromoCode"
+                    v-model="state.deliveryPromoCode"
                     title="Промокод"
                     :class="[s.inputField, s.orderPromoCodeField]"
                 />

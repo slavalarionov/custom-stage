@@ -13,11 +13,20 @@ const state = reactive({
     building: '',
     appartament: ''
 })
-const emit = defineEmits(['update:fieldsValid'])
+const emit = defineEmits(['updateDeliveryState'])
 const selectedStreetFiasId: Ref<string | null> = ref(null)
 const onStreetSelect = (item: addressListItemType) => {
     selectedStreetFiasId.value = item.data.street_fias_id
 }
+watch(
+    () => state,
+    () => {
+        emit('updateDeliveryState', state)
+    },
+    {
+        deep: true
+    }
+)
 </script>
 
 <template>

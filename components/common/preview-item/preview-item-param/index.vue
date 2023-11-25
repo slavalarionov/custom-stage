@@ -17,33 +17,37 @@ const assetsList = computed(() => {
         props.paramList?.map((item) =>
             props.view === 1
                 ? {
-                      view:
-                          selectedWatchModel.value?.model_name === 'ultra-1-2'
-                              ? item.ultra_view_1
-                              : item.view_1,
+                      view: selectedWatchModel.value?.model_name
+                          .toLocaleLowerCase()
+                          .includes('ultra')
+                          ? item.ultra_view_1
+                          : item.view_1,
                       choosen: item.choosen
                   }
                 : props.view === 2
                 ? {
-                      view:
-                          selectedWatchModel.value?.model_name === 'ultra-1-2'
-                              ? item.ultra_view_2
-                              : item.view_2,
+                      view: selectedWatchModel.value?.model_name
+                          .toLocaleLowerCase()
+                          .includes('ultra')
+                          ? item.ultra_view_2
+                          : item.view_2,
                       choosen: item.choosen
                   }
                 : props.view === 3
                 ? {
-                      view:
-                          selectedWatchModel.value?.model_name === 'ultra-1-2'
-                              ? item.ultra_view_3
-                              : item.view_3,
+                      view: selectedWatchModel.value?.model_name
+                          .toLocaleLowerCase()
+                          .includes('ultra')
+                          ? item.ultra_view_3
+                          : item.view_3,
                       choosen: item.choosen
                   }
                 : {
-                      view:
-                          selectedWatchModel.value?.model_name === 'ultra-1-2'
-                              ? item.ultra_view_1
-                              : item.view_1,
+                      view: selectedWatchModel.value?.model_name
+                          .toLocaleLowerCase()
+                          .includes('ultra')
+                          ? item.ultra_view_1
+                          : item.view_1,
                       choosen: item.choosen
                   }
         ) || null
