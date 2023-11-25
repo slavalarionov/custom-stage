@@ -34,7 +34,6 @@ const onInputChange = () => {
 }
 const onInput = (e: InputEvent) => {
     searchValue.value = (e.target as HTMLInputElement).value
-    console.log(searchValue.value)
     clearTimeout(searchTimeout.value)
     searchTimeout.value = setTimeout(() => {
         emit('requestEnter', searchValue.value)

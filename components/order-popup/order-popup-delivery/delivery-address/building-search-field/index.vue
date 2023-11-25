@@ -36,7 +36,6 @@ const searchHandler = async (id: string, query: string) => {
     if (id !== null) {
         const res = await buildingSearchApi(id, query)
         if (res) {
-            console.log(res)
             searchMenuItems.value = res
             emit('streetFound')
         } else {
@@ -104,7 +103,6 @@ watch(
 watch(
     () => props.streetFiasId,
     (id) => {
-        console.log(id)
         if (id !== null) {
             searchHandler(id, state.building)
         }

@@ -126,7 +126,7 @@ const initMap = () => {
     mapInstance.value = new window.CDEKWidget({
         from: state.deliveryCity || defaultCity.value,
         root: 'delivery-map',
-        apiKey: 'e9a17bb6-c30c-4ba7-b016-4fb493cca7a4',
+        apiKey: config.public.YANDEX_API_KEY,
         servicePath: config.public.SERVICE_PATH,
         defaultLocation: defaultCity.value,
         tariffs: {
@@ -250,9 +250,7 @@ const onCitySelect = async ([lon, lat], item: deliveryCitiesListItemType) => {
     }
     deliveryPointsLoaded.value = true
 }
-const pointInfoClear = () => {}
 const onDeliveryAddressUpdate = (item: deliveryAddressInfoType) => {
-    console.log(item)
     emit('updateDeliveryAddressInfo', item)
 }
 const onPointSelect = (item: deliveryPointsListItemType) => {
@@ -334,8 +332,6 @@ watch(
             const currentItem = deliveryList.value.find((item) => {
                 return item.deliveryType === selectedTypeOfDelivery.value
             })
-            console.log(selectedTypeOfDelivery.value)
-            console.log(currentItem)
             if (!(currentItem && currentItem.available)) {
                 const availableItem = deliveryList.value.find((item) => {
                     return item.available

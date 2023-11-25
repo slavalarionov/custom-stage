@@ -229,8 +229,8 @@ const onPay = async () => {
     await v$.value.$validate()
     if (isFormDataCorrect.value) {
         const formData = fillFormData()
-        await sendEmailApi(formData)
-        // configuratorStore.pay()
+        sendEmailApi(formData)
+        configuratorStore.pay()
     }
 }
 onMounted(() => {

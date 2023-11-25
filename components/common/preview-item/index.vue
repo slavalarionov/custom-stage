@@ -59,12 +59,6 @@ const mainImage = computed(() => {
             : selectedStrap.value?.view_1?.main_image?.data?.attributes.url
     }
 })
-watch(
-    () => mainImage.value,
-    (value) => {
-        // console.log(value)
-    }
-)
 </script>
 
 <template>

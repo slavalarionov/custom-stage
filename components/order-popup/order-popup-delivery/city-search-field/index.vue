@@ -90,7 +90,6 @@ watch(
             popupLoadedOnce.value = true
             const res = await cdekCitiesApi(props.defaultCity)
             if (res) {
-                console.log(res)
                 if (res.length) {
                     citiesSearchMenuItems.value = res
                     emit(
