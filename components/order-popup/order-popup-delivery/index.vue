@@ -126,7 +126,7 @@ const initMap = () => {
     mapInstance.value = new window.CDEKWidget({
         from: state.deliveryCity || defaultCity.value,
         root: 'delivery-map',
-        apiKey: config.public.YANDEX_API_KEY,
+        apiKey: '4ba868cb-c419-408b-a67a-23de6ef99240',
         servicePath: config.public.SERVICE_PATH,
         defaultLocation: defaultCity.value,
         tariffs: {
