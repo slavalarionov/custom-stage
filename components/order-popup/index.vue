@@ -84,7 +84,7 @@ const closeOrderPopup = () => {
 }
 const fillFormData = () => {
     const formData = new FormData()
-    formData.append('1. Данные заказа:', '')
+    formData.append('1.Данные заказа:', '&nbsp;')
     formData.append(
         'Номер заказа',
         configuratorStore.orderNumber || generateOrderNumber(10)
@@ -143,11 +143,11 @@ const fillFormData = () => {
             ? `Да, (${finalStep.value.postCardText || 'Текст не набран'})`
             : 'Нет'
     )
-    formData.append('2. Данные клиента:', '')
+    formData.append('2.Данные клиента:', '&nbsp;')
     formData.append('ФИО', state.receiver)
     formData.append('Email', state.email)
     formData.append('Номер телефона', state.tel)
-    formData.append('3. Доставка:', '')
+    formData.append('3.Доставка:', '&nbsp;')
     formData.append('Город доставки', state.deliveryCity)
     formData.append('Способ доставки', deliveryItem.value?.deliveryType || '')
     if (
@@ -188,7 +188,7 @@ const fillFormData = () => {
     }
     !!state.deliveryComment &&
         formData.append('Комментарий к заказу', state.deliveryComment)
-    formData.append('4. Стоимость и оплата:', '')
+    formData.append('4.Стоимость и оплата:', '&nbsp;')
 
     formData.append('Стоимость товара', `${configuratorStore.amountPrice} руб`)
     formData.append(
