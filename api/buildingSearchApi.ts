@@ -14,13 +14,17 @@ export default async function (id: string, query: string) {
         })
     }
 
-    const response = await fetch(url, options)
-    if (response.ok) {
-        try {
-            const res: responseType = await response.json()
-            return res
-        } catch (err) {
-            console.log(err)
+    try {
+        const response = await fetch(url, options)
+        if (response.ok) {
+            try {
+                const res: responseType = await response.json()
+                return res
+            } catch (err) {
+                console.log(err)
+            }
         }
+    } catch (err) {
+        console.log(err)
     }
 }

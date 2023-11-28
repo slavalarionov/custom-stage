@@ -5,16 +5,21 @@ export default async function (formData: FormData) {
             formData
         }
         const config = useRuntimeConfig()
-        const response = await fetch(
-            `${config.public.BACKEND_BASE_ADDRESS}mail.php`,
-            {
-                method: 'POST',
-                body: payload.formData
+        try {
+            const response = await fetch(
+                `${config.public.BACKEND_BASE_ADDRESS}mail.php`,
+                {
+                    method: 'POST',
+                    body: payload.formData
+                }
+            )
+            if (response.ok) {
+                return 'success'
             }
-        )
-        if (response.ok) {
-            return 'success'
+            return null
+        } catch (err) {
+            console.log(err)
+            return err
         }
-        return null
     }
 }

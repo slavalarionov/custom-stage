@@ -14,13 +14,13 @@ export default async function (query: string, cityName: string = '') {
         })
     }
 
-    const response = await fetch(url, options)
-    if (response.ok) {
-        try {
+    try {
+        const response = await fetch(url, options)
+        if (response.ok) {
             const res: responseType = await response.json()
             return res
-        } catch (err) {
-            console.log(err)
         }
+    } catch (err) {
+        console.log(err)
     }
 }

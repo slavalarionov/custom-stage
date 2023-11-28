@@ -41,9 +41,13 @@ const rules = {
 }
 const v$ = useVuelidate(rules, state)
 const rememberFormData: Ref<boolean> = ref(false)
+const promoLoading: Ref<boolean> = ref(false)
+const promoResultTextVisible: Ref<boolean> = ref(false)
+const promoBtnVisible: Ref<boolean> = ref(false)
 const deliveryPoint: Ref<selectedDeliverypoint | null> = ref(null)
 const deliveryAddressInfo: Ref<deliveryAddressInfoType | null> = ref(null)
 const needValidate: Ref<boolean> = ref(false)
+const promoResultText: Ref<string> = ref('')
 const isFormDataCorrect: ComputedRef<boolean> = computed(() => {
     return v$.value.$dirty && !v$.value.$errors.length && !!deliveryItem.value
 })
@@ -63,6 +67,12 @@ const finalStep = computed(() => {
 const finalPrice = computed(() => {
     return configuratorStore.finalPrice
 })
+const finalPriceWithDiscount = computed(() => {
+    return configuratorStore.finalPriceWithDiscount
+})
+const usedPromo = computed(() => {
+    return configuratorStore.usedPromo
+})
 const onDeliveryTypeChoose = (item: deliveryListItemType) => {
     deliveryItem.value = item
 }
@@ -74,31 +84,24 @@ const closeOrderPopup = () => {
 }
 const fillFormData = () => {
     const formData = new FormData()
+    formData.append('1. Данные заказа:', '')
     formData.append(
         'Номер заказа',
         configuratorStore.orderNumber || generateOrderNumber(10)
     )
-    formData.append('Модель apple watch', modelStep.value.modelName || '')
     formData.append('Модель ремешка', strapStep.value.strapName || '')
     formData.append(
-        'Цвет корпуса apple watch',
-        modelStep.value.color.name || ''
+        'Цвет кожи',
+        designStep.value.leatherColor.name || 'Не выбран'
     )
+    formData.append('Модель apple watch', modelStep.value.modelName || '')
     formData.append(
         'Размер корпуса Apple Watch',
         modelStep.value.modelSize + 'мм' || 'Не выбран'
     )
     formData.append(
-        'Цвет кожи',
-        designStep.value.leatherColor.name || 'Не выбран'
-    )
-    formData.append(
-        'Цвет адаптеров (крепление к часам)',
-        designStep.value.adapterColor.title || 'Не выбран'
-    )
-    formData.append(
-        'цвет пряжки (застежки)',
-        designStep.value.buckleColor.title || 'Не выбран'
+        'Цвет корпуса apple watch',
+        modelStep.value.color.name || ''
     )
     formData.append(
         'Цвет строчки',
@@ -108,6 +111,22 @@ const fillFormData = () => {
         'Цвет края',
         designStep.value.edgeColor.title || 'Не выбран'
     )
+    formData.append(
+        'цвет пряжки (застежки)',
+        designStep.value.buckleColor.title || 'Не выбран'
+    )
+    formData.append(
+        'Цвет адаптеров (крепление к часам)',
+        designStep.value.adapterColor.title || 'Не выбран'
+    )
+    configuratorStore.selectedStrapModel?.attributes.watch_strap
+        .has_buckle_butterfly &&
+        formData.append(
+            'Вид пряжки',
+            designStep.value.buckleButterflyChoosen
+                ? 'Пряжка бабочка'
+                : 'Стандартная'
+        )
     formData.append(
         'Нужны инициалы?',
         finalStep.value.needInitials
@@ -124,8 +143,11 @@ const fillFormData = () => {
             ? `Да, (${finalStep.value.postCardText || 'Текст не набран'})`
             : 'Нет'
     )
+    formData.append('2. Данные клиента:', '')
+    formData.append('ФИО', state.receiver)
     formData.append('Email', state.email)
     formData.append('Номер телефона', state.tel)
+    formData.append('3. Доставка:', '')
     formData.append('Город доставки', state.deliveryCity)
     formData.append('Способ доставки', deliveryItem.value?.deliveryType || '')
     if (
@@ -164,17 +186,26 @@ const fillFormData = () => {
     ) {
         formData.append('Адрес', state.curierAddress || '')
     }
-    formData.append('Получатель', state.receiver)
-    state.deliveryComment &&
+    !!state.deliveryComment &&
         formData.append('Комментарий к заказу', state.deliveryComment)
-    state.deliveryPromoCode &&
-        formData.append('Использованный промокод', state.deliveryPromoCode)
+    formData.append('4. Стоимость и оплата:', '')
+
     formData.append('Стоимость товара', `${configuratorStore.amountPrice} руб`)
     formData.append(
         'Стоимость доставки',
         `${deliveryItem.value?.deliveryPrice || 0} руб`
     )
-    formData.append('Итоговая сумма', `${configuratorStore.finalPrice} руб`)
+    finalStep.value.promo.used &&
+        formData.append('Использованный промокод', finalStep.value.promo.code)
+    finalStep.value.promo.used &&
+        formData.append(
+            'Скидка по промокоду',
+            finalStep.value.promo.discountValueFull
+        )
+    formData.append(
+        'Итоговая сумма',
+        `${configuratorStore.finalPriceWithDiscount} руб`
+    )
     return formData
 }
 watch(
@@ -186,16 +217,53 @@ watch(
         deep: true
     }
 )
+const onPromoInputChange = () => {
+    // checkPromo()
+}
+const checkPromo = async () => {
+    if (!state.deliveryPromoCode) {
+        configuratorStore.promoUse(null)
+        return
+    }
+    promoLoading.value = true
+    const res = await promoCodeApi(state.deliveryPromoCode)
+    console.log(res)
+    promoLoading.value = false
+    if (!(res instanceof Error) && res?.promoFound) {
+        promoResultText.value = 'Промокод применен'
+        console.log(res)
+        configuratorStore.promoUse(res)
+    } else {
+        configuratorStore.promoUse(null)
+        promoResultText.value = 'Промокод отклонен'
+    }
+    promoBtnVisible.value = false
+    promoResultTextVisible.value = true
+}
 watch(
-    () => state.deliveryPromoCode,
-    (str: string) => {
-        promoCodeApi(str)
+    () => configuratorStore.promoCode,
+    (value) => {
+        if (value === configuratorStore.usedPromo?.code) {
+            promoResultText.value = 'Промокод применен'
+            configuratorStore.promoAccepted = true
+            promoResultTextVisible.value = true
+            promoBtnVisible.value = false
+        } else {
+            configuratorStore.promoAccepted = false
+            promoResultTextVisible.value = false
+            promoBtnVisible.value = true
+            state.deliveryPromoCode = value || ''
+        }
     }
 )
 watch(
     () => popupVisible.value,
     (boo: boolean) => {
         if (boo) {
+            if (!configuratorStore.promoAccepted) {
+                promoBtnVisible.value = true
+                promoResultTextVisible.value = false
+            }
             $lockScroll()
             configuratorStore.deliveryPrice =
                 deliveryItem.value?.deliveryPrice || 0
@@ -233,15 +301,15 @@ const onPay = async () => {
         configuratorStore.pay()
     }
 }
-onMounted(() => {
-    // cdekTarifsApi()
-    // cdekCitiesApi('Москва')
-})
 </script>
 
 <template>
     <transition name="fade">
-        <div v-show="popupVisible" :class="s.order">
+        <div
+            v-if="configuratorStore.steps.strapDesign.isChoosen"
+            v-show="popupVisible"
+            :class="s.order"
+        >
             <div :class="s.orderContent">
                 <button :class="s.closeOrderPopupBtn" @click="closeOrderPopup">
                     <cross-icon :class="s.closeOrderPopupBtnIcon" />
@@ -293,11 +361,51 @@ onMounted(() => {
                     placeholder="Например, обхват запястья"
                     :class="[s.inputField, s.orderCommentField]"
                 />
-                <input-field
-                    v-model="state.deliveryPromoCode"
-                    title="Промокод"
-                    :class="[s.inputField, s.orderPromoCodeField]"
-                />
+                <div :class="s.promoWrapper">
+                    <input-field
+                        v-model="state.deliveryPromoCode"
+                        title="Промокод"
+                        :class="[s.inputField, s.orderPromoCodeField]"
+                        @update:model-value="
+                            configuratorStore.updatePromoCodeValue
+                        "
+                        @change="onPromoInputChange"
+                    />
+                    <div :class="s.promoControls">
+                        <data-loader
+                            :visible="promoLoading"
+                            :class="s.promoLoader"
+                            :type="'small'"
+                        />
+                        <transition name="fade">
+                            <primary-btn
+                                v-if="
+                                    state.deliveryPromoCode && promoBtnVisible
+                                "
+                                :active="true"
+                                :class="s.promoUseBtn"
+                                @click="checkPromo"
+                                >Применить</primary-btn
+                            >
+                        </transition>
+                        <transition name="fade">
+                            <p
+                                v-if="promoResultText && promoResultTextVisible"
+                                :class="[
+                                    s.promoResultText,
+                                    {
+                                        [s.promoAccepted]:
+                                            configuratorStore.promoAccepted,
+                                        [s.promoDeclined]:
+                                            !configuratorStore.promoAccepted
+                                    }
+                                ]"
+                            >
+                                {{ promoResultText }}
+                            </p>
+                        </transition>
+                    </div>
+                </div>
                 <checkbox-button
                     v-model="rememberFormData"
                     name="remember-data"
@@ -317,7 +425,34 @@ onMounted(() => {
                 <order-popup-info :delivery-item="deliveryItem" />
                 <div :class="s.orderFinalPrice">
                     <p :class="s.orderFinalPriceTitle">Итого:</p>
-                    <p :class="s.orderFinalPriceValue">{{ finalPrice }} руб.</p>
+                    <p :class="s.orderFinalPriceValue">
+                        <span
+                            v-if="finalPriceWithDiscount !== finalPrice"
+                            :class="s.discountAmount"
+                        >
+                            {{
+                                `-${usedPromo?.discountValue}${
+                                    usedPromo?.type === 'percent' ? '%' : ' руб'
+                                }`
+                            }}
+                        </span>
+                        <span
+                            :class="[
+                                s.orderPriceDefault,
+                                {
+                                    [s.hasDiscount]:
+                                        finalPriceWithDiscount !== finalPrice
+                                }
+                            ]"
+                            >{{ finalPrice }}</span
+                        >
+                        <span
+                            v-if="finalPriceWithDiscount !== finalPrice"
+                            :class="s.orderPriceWithDiscount"
+                            >{{ finalPriceWithDiscount }}</span
+                        >
+                        руб.
+                    </p>
                 </div>
                 <div :class="s.orderDescription">
                     <p :class="s.orderDescriptionText">
@@ -337,7 +472,8 @@ onMounted(() => {
                 >
                 <p :class="s.orderPolicy">
                     Нажимая на “Оплатить заказ”, вы соглашаетесь с
-                    <a href="https://slavalarionov.com/policy"
+                    <a
+                        href="https://slavalarionov.com/slavalarionovstore/policy"
                         >политикой конфиденциальности</a
                     >.
                 </p>
@@ -503,5 +639,78 @@ onMounted(() => {
         font-size: 14px;
         line-height: normal;
     }
+}
+.promoWrapper {
+    position: relative;
+    margin-bottom: 35px;
+}
+.promoLoader {
+    // position: absolute;
+    // top: 50%;
+    // right: 140px;
+    // transform: translate(0, -50%);
+}
+.promoControls {
+    // position: relative;
+    width: fit-content;
+    min-width: 180px;
+    min-height: 50px;
+    position: absolute;
+    top: 0;
+    right: 0;
+    display: flex;
+    align-items: center;
+}
+.orderPromoCodeField {
+    margin-bottom: 0;
+}
+.promoUseBtn {
+    width: fit-content;
+    padding: 15px 20px;
+    margin-left: auto;
+}
+.promoResultText {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    font-size: 16px;
+    transform: translate(0, -50%);
+    line-height: normal;
+    &.promoAccepted {
+        color: rgb(0, 168, 0);
+    }
+    &.promoDeclined {
+        color: rgb(255, 49, 49);
+    }
+}
+.orderPriceDefault {
+    &.hasDiscount {
+        position: relative;
+        // color: $secondary-color;
+        &::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(20deg);
+            width: 120%;
+            height: 1px;
+            background: #7a7a7a;
+            // background: green;
+            z-index: 10;
+        }
+    }
+}
+.orderPriceWithDiscount {
+    margin-left: 7px;
+}
+.orderPriceDefault {
+}
+.hasDiscount {
+}
+.discountAmount {
+    color: $secondary-color;
+    color: rgb(255, 49, 49);
+    margin-right: 10px;
 }
 </style>

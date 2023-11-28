@@ -40,11 +40,6 @@ const deliveryTypesList: deliveryListType = [
         deliveryType: 'Самовывоз с производства в Санкт-Петербурге',
         value: 'self-pickup',
         available: true
-    },
-    {
-        deliveryType: 'Я покупаю подарочный сертификат',
-        value: 'gift-certificate',
-        available: true
     }
 ]
 

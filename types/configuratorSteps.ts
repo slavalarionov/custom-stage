@@ -34,6 +34,7 @@ type configuratorSteps = {
         buckleColor: designParamColor
         adapterColor: designParamColor
         price: number | null
+        buckleButterflyChoosen: boolean
     }
     final: {
         id: number
@@ -46,6 +47,12 @@ type configuratorSteps = {
         needPostcard: boolean
         initialsText: string | null
         postCardText: string | null
+        promo: {
+            code: string
+            used: boolean
+            discountValue: number
+            discountValueFull: string
+        }
     }
 }
 export type { configuratorSteps as default }

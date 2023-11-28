@@ -157,7 +157,11 @@ onMounted(() => {
             "
             :class="[
                 s.paramBuckleButterfly,
-                { [s.choosen]: configuratorStore.buckleButterfly?.choosen }
+                {
+                    [s.choosen]:
+                        configuratorStore.selectedStrapModel?.attributes
+                            .watch_strap.buckle_butterfly_choosen
+                }
             ]"
             @click="configuratorStore.chooseBuckleButterfly()"
         >

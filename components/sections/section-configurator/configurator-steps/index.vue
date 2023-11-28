@@ -80,6 +80,14 @@ watch(
     }
 )
 watch(
+    () =>
+        configuratorStore.selectedStrapModel?.attributes.watch_strap
+            .buckle_butterfly_choosen,
+    (boo) => {
+        configuratorStore.steps.strapDesign.buckleButterflyChoosen = !!boo
+    }
+)
+watch(
     () => configuratorStore.isStrapParamsSelected,
     (boo) => {
         configuratorStore.steps.strapDesign.isChoosen = boo
@@ -164,6 +172,26 @@ watch(
         )?.choosen,
     (boo) => {
         configuratorStore.steps.final.needPostcard = !!boo
+    }
+)
+watch(
+    () => configuratorStore.usedPromo,
+    (promo) => {
+        if (promo) {
+            configuratorStore.steps.final.promo.used = promo.promoFound
+            configuratorStore.steps.final.promo.discountValue =
+                promo.discountValue
+            configuratorStore.steps.final.promo.code = promo.code
+            configuratorStore.steps.final.promo.discountValueFull =
+                promo?.type === 'percent'
+                    ? promo.discountValue + '%'
+                    : promo.type === 'ruble'
+                    ? promo.discountValue + ' руб'
+                    : String(promo.discountValue)
+        }
+    },
+    {
+        deep: true
     }
 )
 const onFixedView = (value: boolean) => {

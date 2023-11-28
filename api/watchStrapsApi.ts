@@ -25,6 +25,7 @@ export default async function () {
                     }
                     item.choosen = false
                     item.dataFetched = false
+                    item.attributes.watch_strap.buckle_butterfly_choosen = false
                 })
                 resolve({ watchStraps: result })
             } else reject(new Error('result failed'))

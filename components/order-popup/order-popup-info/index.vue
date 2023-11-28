@@ -5,26 +5,36 @@ const props = defineProps<{
     deliveryItem: deliveryListItemType | null
 }>()
 const configuratorStore = useConfiguratorStore()
+const amountPrice = computed(() => {
+    return configuratorStore.amountPrice
+})
+const amountPriceWithDiscount = computed(() => {
+    return configuratorStore.amountPriceWithDiscount
+})
+const usedPromo = computed(() => {
+    return configuratorStore.usedPromo
+})
 </script>
 
 <template>
     <ul :class="s.orderPriceInfo">
         <li :class="s.orderPriceInfoItem">
             <span :class="s.orderPriceInfoItemKey">Сумма:</span>
-            <span :class="s.orderPriceInfoItemValue"
-                >{{ configuratorStore.amountPrice }} руб.</span
-            >
+            <p :class="[s.orderPriceInfoItemValue, s.orderPrice]">
+                <span :class="[s.orderPriceDefault]">{{ amountPrice }}</span>
+                руб.
+            </p>
         </li>
         <li
             v-if="props.deliveryItem?.deliveryPrice"
             :class="s.orderPriceInfoItem"
         >
-            <span :class="s.orderPriceInfoItemKey"
-                >{{ props.deliveryItem.deliveryType }}:</span
-            >
-            <span :class="s.orderPriceInfoItemValue"
-                >{{ props.deliveryItem.deliveryPrice }} руб.</span
-            >
+            <p :class="s.orderPriceInfoItemKey">
+                {{ props.deliveryItem.deliveryType }}:
+            </p>
+            <p :class="s.orderPriceInfoItemValue">
+                {{ props.deliveryItem.deliveryPrice }} руб.
+            </p>
         </li>
     </ul>
 </template>
@@ -60,5 +70,38 @@ const configuratorStore = useConfiguratorStore()
 }
 .orderPriceInfoItemValue {
     margin-left: 20px;
+}
+.orderPrice {
+    position: relative;
+}
+.orderPriceDefault {
+    &.hasDiscount {
+        position: relative;
+        // color: $secondary-color;
+        &::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(20deg);
+            width: 120%;
+            height: 1px;
+            background: #7a7a7a;
+            // background: green;
+            z-index: 10;
+        }
+    }
+}
+.orderPriceWithDiscount {
+    margin-left: 7px;
+}
+.orderPriceDefault {
+}
+.hasDiscount {
+}
+.discountAmount {
+    color: $secondary-color;
+    color: rgb(255, 49, 49);
+    margin-right: 10px;
 }
 </style>

@@ -19,20 +19,20 @@ export default async function (cityName: string) {
             type: 'cities-list',
             name: cityName
         }
-        const response = await fetch(
-            `${config.public.BACKEND_BASE_ADDRESS}cdek.php`,
-            {
-                method: 'POST',
-                body: JSON.stringify(payload)
-            }
-        )
-        if (response.ok) {
-            try {
+        try {
+            const response = await fetch(
+                `${config.public.BACKEND_BASE_ADDRESS}cdek.php`,
+                {
+                    method: 'POST',
+                    body: JSON.stringify(payload)
+                }
+            )
+            if (response.ok) {
                 const res: responseType = await response.json()
                 return res
-            } catch (err) {
-                console.log(err)
             }
+        } catch (err) {
+            console.log(err)
         }
         return null
     }

@@ -18,6 +18,12 @@ import type {
     strapColorParam
 } from 'types/watchStraps'
 import type finalImagesListType from '@/types/finalImages'
+type promoType = {
+    promoFound: boolean
+    type: 'percent' | 'ruble'
+    discountValue: number
+    code: string
+}
 interface state {
     isLoading: boolean | null
     watchModels: watchModelsType | null
@@ -34,6 +40,9 @@ interface state {
     deliveryPrice: number | null
     closestReadyDate: string
     orderNumber: string | null
+    promoCode: string | null
+    promoAccepted: boolean
+    usedPromo: promoType | null
 }
 export const useConfiguratorStore = defineStore('configuratorStore', {
     state(): state {
@@ -49,7 +58,7 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
                 model: {
                     id: 1,
                     title: 'Ваша модель часов',
-                    queryParam: 'model',
+                    queryParam: 'watch-model',
                     isChoosen: false,
                     modelName: null,
                     modelSize: null,
@@ -61,7 +70,7 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
                 strap: {
                     id: 2,
                     title: 'Выберите модель ремешка',
-                    queryParam: 'strap',
+                    queryParam: 'strap-model',
                     isChoosen: false,
                     strapName: null,
                     strapPrice: null
@@ -69,7 +78,7 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
                 strapDesign: {
                     id: 3,
                     title: 'Создайте уникальный дизайн',
-                    queryParam: 'design',
+                    queryParam: 'strap-design',
                     isChoosen: null,
                     leatherColor: {
                         title: '',
@@ -91,19 +100,26 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
                         title: '',
                         name: ''
                     },
+                    buckleButterflyChoosen: false,
                     price: null
                 },
                 final: {
                     id: 4,
                     title: 'Добавьте надпись на ремешок',
-                    queryParam: 'caption',
+                    queryParam: 'final',
                     isChoosen: null,
                     additionalOptionsPrice: 0,
                     needInitials: false,
                     needPresentBox: false,
                     needPostcard: false,
                     postCardText: null,
-                    initialsText: null
+                    initialsText: null,
+                    promo: {
+                        code: '',
+                        used: false,
+                        discountValue: 0,
+                        discountValueFull: ''
+                    }
                 }
             },
             finalImages: {
@@ -116,7 +132,10 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
             productAmount: 1,
             deliveryPrice: null,
             closestReadyDate: '',
-            orderNumber: null
+            orderNumber: null,
+            promoCode: null,
+            promoAccepted: false,
+            usedPromo: null
         }
     },
     actions: {
@@ -163,25 +182,32 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
                     // options
                     publicId: 'pk_b40386c631341a63812676ab67bb0', // id из личного кабинета
                     description: `Заказ ремешка ${this.steps.strap.strapName} для модели ${this.steps.model.modelName}`, // назначение
-                    amount: this.finalPrice, // сумма
+                    amount: this.finalPriceWithDiscount, // сумма
                     currency: 'RUB', // валюта
                     skin: 'mini', // дизайн виджета (необязательно)
                     configuration: {
                         common: {
-                            // successRedirectUrl: "https://{ваш сайт}/success", // адреса для перенаправления
-                            // failRedirectUrl: "https://{ваш сайт}/fail"        // при оплате по Tinkoff Pay
+                            /* successRedirectUrl:
+                                'https://slavalarionov.com/success', */
+                            // failRedirectUrl: 'https://slavalarionov.com/oh-no'
                         }
                     }
                 },
                 {
                     onSuccess: function (res: any) {
                         console.log(res)
-                        // success
+                        const a = document.createElement('a')
+                        a.href = 'https://slavalarionov.com/success'
+                        a.target = '_blank'
+                        a.click()
                         // действие при успешной оплате
                     },
                     onFail: function (res: any) {
                         console.log(res)
-                        // fail
+                        const a = document.createElement('a')
+                        a.href = 'https://slavalarionov.com/oh-no'
+                        a.target = '_blank'
+                        a.click()
                         // действие при неуспешной оплате
                     },
                     onComplete: function (res: any) {
@@ -355,7 +381,15 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
         },
         chooseBuckleButterfly() {
             if (this.buckleButterfly) {
-                this.buckleButterfly.choosen = !this.buckleButterfly.choosen
+                const strap = this.watchStraps?.find(
+                    (strap) =>
+                        strap.attributes.watch_strap.id ===
+                        this.selectedStrapModel?.attributes.watch_strap.id
+                )
+                if (strap) {
+                    strap.attributes.watch_strap.buckle_butterfly_choosen =
+                        !strap.attributes.watch_strap.buckle_butterfly_choosen
+                }
             }
         },
         chooseAdapterColor(title: string): void {
@@ -389,6 +423,14 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
         },
         setClosestReadyDate(str: string) {
             this.closestReadyDate = str
+        },
+        updatePromoCodeValue(str: string) {
+            console.log(str)
+            this.promoCode = str
+        },
+        promoUse(promo: promoType | null) {
+            this.promoAccepted = promo !== null
+            this.usedPromo = promo
         }
     },
     getters: {
@@ -721,6 +763,12 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
                 this.selectedStrapModel !== null &&
                 this.selectedAdditionalOptions
             ) {
+                const buckleButterflyPrice =
+                    Number(
+                        this.selectedStrapModel.attributes.watch_strap
+                            .buckle_butterfly_choosen &&
+                            this.buckleButterfly?.data.attributes.buckle_price
+                    ) || 0
                 const additionalOptionsSum =
                     this.selectedAdditionalOptions.reduce(
                         (acc, item) => acc + Number(item.option_price),
@@ -728,6 +776,7 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
                     )
                 return (
                     this.selectedStrapModel?.attributes.watch_strap.price +
+                    buckleButterflyPrice +
                     additionalOptionsSum
                 )
             }
@@ -736,8 +785,36 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
         amountPrice(): number {
             return this.totalPrice * this.productAmount
         },
+        /* amountPriceWithDiscount(): number {
+            const hasDiscount = this.promoAccepted && this.usedPromo
+            if (!hasDiscount) {
+                return this.amountPrice
+            } else {
+                const discount =
+                    this.usedPromo?.type === 'percent'
+                        ? this.totalPrice *
+                          this.productAmount *
+                          (this.usedPromo.discountValue / 100)
+                        : this.usedPromo?.discountValue || 0
+                return this.amountPrice - discount
+            }
+        }, */
         finalPrice(): number {
             return this.amountPrice + (this.deliveryPrice || 0)
+        },
+        finalPriceWithDiscount(): number {
+            const hasDiscount = this.promoAccepted && this.usedPromo
+            if (!hasDiscount) {
+                return this.finalPrice
+            } else {
+                const discount =
+                    this.usedPromo?.type === 'percent'
+                        ? this.finalPrice *
+                          this.productAmount *
+                          (this.usedPromo.discountValue / 100)
+                        : this.usedPromo?.discountValue || 0
+                return this.finalPrice - discount
+            }
         }
     }
 })

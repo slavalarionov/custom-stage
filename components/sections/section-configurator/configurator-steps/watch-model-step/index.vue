@@ -56,7 +56,7 @@ watch(
                             $config.public.API_BASE_URL +
                             model.main_image.data.attributes.url
                         "
-                        alt="watch-model"
+                        alt=""
                         :class="s.stepItemImage"
                     />
                     <div :class="s.stepItemInfo">

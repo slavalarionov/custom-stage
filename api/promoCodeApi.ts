@@ -1,39 +1,34 @@
-import cloneDeep from 'lodash/fp/cloneDeep.js'
-import promoCodeQuery from '@/apollo/query/promoCode.gql'
-import promoCodeType from '@/types/promoCode'
+import { useRuntimeConfig } from 'nuxt/app'
 interface response {
-    promo: promoCodeType
+    promoFound: boolean
+    type: 'percent' | 'ruble'
+    discountValue: number
+    code: string
 }
-let result: {
-    promoCode: promoCodeType
-} | null = null
-export default async function (code: string) {
-    const promise: Promise<{
-        promoCode: promoCodeType
-    }> = new Promise((resolve, reject) => {
-        const variables = {
-            eq: code
+export default async function (code: string): Promise<response | null | Error> {
+    const config = useRuntimeConfig()
+    if (code) {
+        const payload = {
+            code
         }
-        const { onResult, onError } = useQuery<response>(
-            promoCodeQuery,
-            variables
-        )
-        onError((error) => {
-            console.log(error)
-        })
-        onResult((e) => {
-            const result = cloneDeep(e.data)
-            console.log(result)
-            if (result) {
-                // const promoCode = result.delivery
-                // resolve({ promoCode })
-            } else {
-                reject(new Error('some-error'))
+        try {
+            const response = await fetch(
+                `${config.public.BACKEND_BASE_ADDRESS}promo.php`,
+                {
+                    method: 'POST',
+                    body: JSON.stringify(payload)
+                }
+            )
+            if (response.ok) {
+                const res: response = await response.json()
+                return res
             }
-        })
-    })
-    await promise.then((data) => {
-        result = data
-    })
-    return result
+            return null
+        } catch (err: any) {
+            console.log(err)
+            return err
+        }
+    } else {
+        return null
+    }
 }
