@@ -194,16 +194,15 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
                     }
                 },
                 {
-                    onSuccess: function (res: any) {
-                        console.log(res)
+                    onSuccess: function () {
                         const a = document.createElement('a')
                         a.href = 'https://slavalarionov.com/success'
                         a.target = '_blank'
                         a.click()
+                        this.closeOrderPopup()
                         // действие при успешной оплате
                     },
-                    onFail: function (res: any) {
-                        console.log(res)
+                    onFail: function () {
                         const a = document.createElement('a')
                         a.href = 'https://slavalarionov.com/oh-no'
                         a.target = '_blank'
@@ -785,20 +784,6 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
         amountPrice(): number {
             return this.totalPrice * this.productAmount
         },
-        /* amountPriceWithDiscount(): number {
-            const hasDiscount = this.promoAccepted && this.usedPromo
-            if (!hasDiscount) {
-                return this.amountPrice
-            } else {
-                const discount =
-                    this.usedPromo?.type === 'percent'
-                        ? this.totalPrice *
-                          this.productAmount *
-                          (this.usedPromo.discountValue / 100)
-                        : this.usedPromo?.discountValue || 0
-                return this.amountPrice - discount
-            }
-        }, */
         finalPrice(): number {
             return this.amountPrice + (this.deliveryPrice || 0)
         },
@@ -813,7 +798,9 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
                           this.productAmount *
                           (this.usedPromo.discountValue / 100)
                         : this.usedPromo?.discountValue || 0
-                return this.finalPrice - discount
+                return this.finalPrice - discount > 0
+                    ? this.finalPrice - discount
+                    : 0
             }
         }
     }

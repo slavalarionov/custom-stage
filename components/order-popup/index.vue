@@ -298,7 +298,15 @@ const onPay = async () => {
     if (isFormDataCorrect.value) {
         const formData = fillFormData()
         sendEmailApi(formData)
-        configuratorStore.pay()
+        if (finalPriceWithDiscount.value > 0) {
+            configuratorStore.pay()
+        } else {
+            const a = document.createElement('a')
+            a.href = 'https://slavalarionov.com/success'
+            a.target = '_blank'
+            a.click()
+            configuratorStore.closeOrderPopup()
+        }
     }
 }
 </script>
