@@ -9,8 +9,8 @@ import {
 import { useRoute } from 'vue-router'
 import designStepPreview from './design-preview/index.vue'
 import designStepParams from './design-params/index.vue'
-import { singleWatchModelType } from 'types/watchModels'
-import { singleWatchStrap, strapParamsType } from 'types/watchStraps'
+import type { singleWatchModelType } from 'types/watchModels'
+import type { singleWatchStrap, strapParamsType } from 'types/watchStraps'
 const props = defineProps<{
     selectedWatchModel: singleWatchModelType
     selectedStrapModel: singleWatchStrap
@@ -26,7 +26,7 @@ const strapParams: ComputedRef<strapParamsType | null> = computed(() => {
     }
     return null
 })
-configuratorStore.$subscribe((_mutation, state) => {
+/* configuratorStore.$subscribe((_mutation, state) => {
     const strap = configuratorStore.selectedStrapModel?.attributes.watch_strap
     if (strap && configuratorStore.selectedStrapModel.dataFetched) {
         state.steps.strapDesign.leatherColor =
@@ -45,7 +45,7 @@ configuratorStore.$subscribe((_mutation, state) => {
             strap.adapter_colors.find((color) => color.choosen)?.color_title ||
             null
     }
-})
+}) */
 const viewFixed: Ref<boolean> = ref(false)
 const stepRef = ref<HTMLElement>()
 const designStepPreviewRef = ref<InstanceType<

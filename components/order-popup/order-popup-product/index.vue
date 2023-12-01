@@ -4,29 +4,23 @@ import productAmount from './product-amount/index.vue'
 import { useConfiguratorStore } from '@/store/configuratorStore'
 import previewItem from '@/components/common/preview-item/index.vue'
 const configuratorStore = useConfiguratorStore()
-const selectedStrapModel = computed(() => {
-    return configuratorStore.selectedStrapModel?.attributes.watch_strap || null
-})
-const selectedLeatherColor = computed(() => {
-    return configuratorStore.selectedLeatherColor || null
-})
 const productTitle = computed(() => {
-    return `${selectedStrapModel.value?.strap_title} / ${selectedLeatherColor.value?.color_name}`
+    return `${strapStep.value.strapName} / ${designStep.value.leatherColor.name}`
 })
-const needInitials = computed(() => {
-    return configuratorStore.additionalOption?.data.attributes.additional_options.find(
-        (option) => option.option_name === 'initials'
-    )?.choosen
+const selectedStrapModel = computed(() => {
+    return configuratorStore.selectedStrapModel
 })
-const needPresentBox = computed(() => {
-    return configuratorStore.additionalOption?.data.attributes.additional_options.find(
-        (option) => option.option_name === 'present_box'
-    )?.choosen
+const modelStep = computed(() => {
+    return configuratorStore.steps.model
 })
-const needPostcard = computed(() => {
-    return configuratorStore.additionalOption?.data.attributes.additional_options.find(
-        (option) => option.option_name === 'postcard'
-    )?.choosen
+const strapStep = computed(() => {
+    return configuratorStore.steps.strap
+})
+const designStep = computed(() => {
+    return configuratorStore.steps.strapDesign
+})
+const finalStep = computed(() => {
+    return configuratorStore.steps.final
 })
 </script>
 
@@ -39,27 +33,38 @@ const needPostcard = computed(() => {
                 <ul :class="s.productInfoList">
                     <li :class="s.productInfoListItem">
                         Размер корпуса Apple Watch:
-                        {{
-                            configuratorStore.selectedWatchModelSize?.watch_size
-                        }}
+                        {{ modelStep.modelSize + 'mm' }}
                         мм
                     </li>
                     <li :class="s.productInfoListItem">
                         Цвет адаптеров (крепление к часам):
-                        {{
-                            configuratorStore.selectedAdapterColor?.color_title
-                        }}
+                        {{ designStep.adapterColor.title || 'Не выбран' }}
                     </li>
                     <li :class="s.productInfoListItem">
                         Цвет пряжки (застежки):
-                        {{ configuratorStore.selectedBuckleColor?.color_title }}
+                        {{ designStep.buckleColor.title || 'Не выбран' }}
+                    </li>
+                    <li
+                        v-if="
+                            selectedStrapModel?.attributes.watch_strap
+                                .has_buckle_butterfly
+                        "
+                        :class="s.productInfoListItem"
+                    >
+                        Вид пряжки:
+                        {{
+                            designStep.buckleButterflyChoosen
+                                ? 'Пряжка бабочка'
+                                : 'Стандартная'
+                        }}
                     </li>
                     <li :class="s.productInfoListItem">
                         Цвет строчки:
-                        {{
-                            configuratorStore.selectedStitchingColor
-                                ?.color_title || 'в тон'
-                        }}
+                        {{ designStep.stitchingColor.title || 'в тон' }}
+                    </li>
+                    <li :class="s.productInfoListItem">
+                        Цвет края:
+                        {{ designStep.edgeColor.title || 'в тон' }}
                     </li>
                     <li :class="s.productInfoListItem">
                         Цвет края:
@@ -70,15 +75,15 @@ const needPostcard = computed(() => {
                     </li>
                     <li :class="s.productInfoListItem">
                         Нанести инициалы?:
-                        {{ needInitials ? 'да' : 'нет' }}
+                        {{ finalStep.needInitials ? 'да' : 'нет' }}
                     </li>
                     <li :class="s.productInfoListItem">
                         Нужна подарочная упаковка?:
-                        {{ needPresentBox ? 'да' : 'нет' }}
+                        {{ finalStep.needPresentBox ? 'да' : 'нет' }}
                     </li>
                     <li :class="s.productInfoListItem">
                         Нужна открытка?:
-                        {{ needPostcard ? 'да' : 'нет' }}
+                        {{ finalStep.needPostcard ? 'да' : 'нет' }}
                     </li>
                 </ul>
             </div>

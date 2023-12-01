@@ -10,6 +10,8 @@ type singleWatchModelType = {
         data: {
             attributes: {
                 url: string
+                height: string
+                width: string
             }
         }
     }

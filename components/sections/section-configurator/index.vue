@@ -4,7 +4,8 @@ import configuratorControls from '@/components/sections/section-configurator/con
 import configuratorSteps from '@/components/sections/section-configurator/configurator-steps/index.vue'
 import ConfiguratorStepsProgress from '@/components/sections/section-configurator/configurator-steps-progress/index.vue'
 import orderPopup from '@/components/order-popup/index.vue'
-import watchModelsType, { singleWatchModelType } from '@/types/watchModels'
+import type watchModelsType from '@/types/watchModels'
+import type { singleWatchModelType } from '@/types/watchModels'
 const configuratorStore = useConfiguratorStore()
 const configuratorStepsArr = computed(() => {
     return configuratorStore.steps
@@ -49,7 +50,7 @@ watch(
             <h2 ref="titleRef" :class="s.configuratorTitle">
                 Создай уникальный ремешок для своих Apple Watch
             </h2>
-            <transition name="fade-up">
+            <transition name="fade">
                 <div :class="s.configuratorContent">
                     <configurator-steps-progress
                         :steps="configuratorStepsArr"

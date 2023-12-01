@@ -19,9 +19,6 @@ const view2Images = computed(() => {
 const view3Images = computed(() => {
     return configuratorStore.view3Images
 })
-const completeImage = computed(() => {
-    return configuratorStore.completeImage
-})
 const loadRender = () => {
     configuratorStore.isLoading = true
     Promise.allSettled([

@@ -1,3 +1,7 @@
+type designParamColor = {
+    title: string | ''
+    name: string | ''
+}
 type configuratorSteps = {
     model: {
         id: number
@@ -24,22 +28,31 @@ type configuratorSteps = {
         title: string
         queryParam: string
         isChoosen: boolean | null
-        leatherColor: string | null
-        stitchingColor: string | null
-        edgeColor: string | null
-        buckleColor: string | null
-        adapterColor: string | null
+        leatherColor: designParamColor
+        stitchingColor: designParamColor
+        edgeColor: designParamColor
+        buckleColor: designParamColor
+        adapterColor: designParamColor
         price: number | null
-    },
-    caption: {
+        buckleButterflyChoosen: boolean
+    }
+    final: {
         id: number
         title: string
         queryParam: string
-        captionText: string | null
         isChoosen: boolean | null
         additionalOptionsPrice: number | null
+        needInitials: boolean
+        needPresentBox: boolean
+        needPostcard: boolean
+        initialsText: string | null
+        postCardText: string | null
+        promo: {
+            code: string
+            used: boolean
+            discountValue: number
+            discountValueFull: string
+        }
     }
 }
-export type {
-    configuratorSteps as default
-}
+export type { configuratorSteps as default }

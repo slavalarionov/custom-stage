@@ -19,6 +19,7 @@ const onPay = () => {
         <final-step-total
             :total-price="totalPrice"
             :class="s.stepTotal"
+            :ready-date="configuratorStore.closestReadyDate"
             @pay="onPay"
         />
     </div>

@@ -1,4 +1,9 @@
-<script lang="ts" setup></script>
+<script lang="ts" setup>
+import { useHead } from '#imports'
+useHead({
+    title: 'slavalarionov'
+})
+</script>
 <template>
     <NuxtLayout>
         <NuxtPage />

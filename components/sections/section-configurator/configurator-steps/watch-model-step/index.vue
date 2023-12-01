@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import configuratorFrameColors from './configurator-frame-colors/index.vue'
-import watchModelsType from 'types/watchModels'
-import frameColorsType from '@/types/frameColors'
+import type watchModelsType from 'types/watchModels'
+import type frameColorsType from '@/types/frameColors'
 const props = defineProps<{
     watchModels: watchModelsType | null
 }>()
@@ -56,7 +56,7 @@ watch(
                             $config.public.API_BASE_URL +
                             model.main_image.data.attributes.url
                         "
-                        alt="watch-model"
+                        alt=""
                         :class="s.stepItemImage"
                     />
                     <div :class="s.stepItemInfo">

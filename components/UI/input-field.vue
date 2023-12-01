@@ -4,8 +4,11 @@ const props = defineProps<{
     modelValue?: string
     placeholder?: string
     mask?: string
+    readonly?: boolean
+    isValid?: boolean
+    errorMessage?: string
 }>()
-const emit = defineEmits(['update:modelValue'])
+const emit = defineEmits(['update:modelValue', 'focus', 'blur'])
 </script>
 
 <template>
@@ -19,12 +22,15 @@ const emit = defineEmits(['update:modelValue'])
             :class="s.input"
             :placeholder="props.placeholder"
             :value="props.modelValue"
+            :readonly="props.readonly"
             @input="
                 emit(
                     'update:modelValue',
                     ($event.target as HTMLInputElement).value
                 )
             "
+            @focus="emit('focus')"
+            @blur="emit('blur')"
         />
         <input
             v-else
@@ -32,13 +38,22 @@ const emit = defineEmits(['update:modelValue'])
             :class="s.input"
             :placeholder="props.placeholder"
             :value="props.modelValue"
+            :readonly="props.readonly"
             @input="
                 emit(
                     'update:modelValue',
                     ($event.target as HTMLInputElement).value
                 )
             "
+            @focus="emit('focus')"
+            @blur="emit('blur')"
         />
+        <p
+            v-if="props.errorMessage && props.isValid === false"
+            :class="s.errorMessage"
+        >
+            {{ props.errorMessage }}
+        </p>
     </label>
 </template>
 
@@ -78,5 +93,12 @@ const emit = defineEmits(['update:modelValue'])
     @media (max-width: 360px) {
         font-size: 12px;
     }
+}
+.errorMessage {
+    display: block;
+    font-size: 16px;
+    line-height: normal;
+    color: rgb(255, 47, 47);
+    margin-top: 10px;
 }
 </style>

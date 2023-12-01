@@ -4,19 +4,26 @@ import watchModelsApi from '@/api/watchModelsApi'
 import watchStrapsApi from '@/api/watchStrapsApi'
 import buckleButterflyApi from '@/api/buckleButterflyApi'
 import watchStrapParamsApi from '@/api/watchStrapParamsApi'
-import additionalOptionType, {
-    additionalOptionsType
-} from '@/types/additionalOption'
-import watchModelsType, { singleWatchModelType } from 'types/watchModels'
-import watchModelSizesType from 'types/watchModelSizes'
-import frameColorsType from 'types/frameColors'
-import configuratorSteps from 'types/configuratorSteps'
-import watchStrapsType, {
+import type additionalOptionType from '@/types/additionalOption'
+import type { additionalOptionsType } from '@/types/additionalOption'
+import type watchModelsType from 'types/watchModels'
+import type { singleWatchModelType } from 'types/watchModels'
+import type watchModelSizesType from 'types/watchModelSizes'
+import type frameColorsType from 'types/frameColors'
+import type configuratorSteps from 'types/configuratorSteps'
+import type watchStrapsType from 'types/watchStraps'
+import type {
     singleWatchStrap,
     strapParamsType,
     strapColorParam
 } from 'types/watchStraps'
-import finalImagesListType from '@/types/finalImages'
+import type finalImagesListType from '@/types/finalImages'
+type promoType = {
+    promoFound: boolean
+    type: 'percent' | 'ruble'
+    discountValue: number
+    code: string
+}
 interface state {
     isLoading: boolean | null
     watchModels: watchModelsType | null
@@ -31,6 +38,11 @@ interface state {
     orderPopupVisible: boolean
     productAmount: number
     deliveryPrice: number | null
+    closestReadyDate: string
+    orderNumber: string | null
+    promoCode: string | null
+    promoAccepted: boolean
+    usedPromo: promoType | null
 }
 export const useConfiguratorStore = defineStore('configuratorStore', {
     state(): state {
@@ -46,7 +58,7 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
                 model: {
                     id: 1,
                     title: 'Ваша модель часов',
-                    queryParam: 'model',
+                    queryParam: 'watch-model',
                     isChoosen: false,
                     modelName: null,
                     modelSize: null,
@@ -58,7 +70,7 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
                 strap: {
                     id: 2,
                     title: 'Выберите модель ремешка',
-                    queryParam: 'strap',
+                    queryParam: 'strap-model',
                     isChoosen: false,
                     strapName: null,
                     strapPrice: null
@@ -66,22 +78,48 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
                 strapDesign: {
                     id: 3,
                     title: 'Создайте уникальный дизайн',
-                    queryParam: 'design',
+                    queryParam: 'strap-design',
                     isChoosen: null,
-                    leatherColor: null,
-                    stitchingColor: null,
-                    edgeColor: null,
-                    buckleColor: null,
-                    adapterColor: null,
+                    leatherColor: {
+                        title: '',
+                        name: ''
+                    },
+                    stitchingColor: {
+                        title: '',
+                        name: ''
+                    },
+                    edgeColor: {
+                        title: '',
+                        name: ''
+                    },
+                    buckleColor: {
+                        title: '',
+                        name: ''
+                    },
+                    adapterColor: {
+                        title: '',
+                        name: ''
+                    },
+                    buckleButterflyChoosen: false,
                     price: null
                 },
-                caption: {
+                final: {
                     id: 4,
                     title: 'Добавьте надпись на ремешок',
-                    queryParam: 'caption',
+                    queryParam: 'final',
                     isChoosen: null,
                     additionalOptionsPrice: 0,
-                    captionText: null
+                    needInitials: false,
+                    needPresentBox: false,
+                    needPostcard: false,
+                    postCardText: null,
+                    initialsText: null,
+                    promo: {
+                        code: '',
+                        used: false,
+                        discountValue: 0,
+                        discountValueFull: ''
+                    }
                 }
             },
             finalImages: {
@@ -92,7 +130,12 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
             completeImage: null,
             orderPopupVisible: false,
             productAmount: 1,
-            deliveryPrice: null
+            deliveryPrice: null,
+            closestReadyDate: '',
+            orderNumber: null,
+            promoCode: null,
+            promoAccepted: false,
+            usedPromo: null
         }
     },
     actions: {
@@ -139,26 +182,35 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
                     // options
                     publicId: 'pk_b40386c631341a63812676ab67bb0', // id из личного кабинета
                     description: `Заказ ремешка ${this.steps.strap.strapName} для модели ${this.steps.model.modelName}`, // назначение
-                    amount: this.finalPrice, // сумма
+                    amount: this.finalPriceWithDiscount, // сумма
                     currency: 'RUB', // валюта
                     skin: 'mini', // дизайн виджета (необязательно)
                     configuration: {
                         common: {
-                            // successRedirectUrl: "https://{ваш сайт}/success", // адреса для перенаправления
-                            // failRedirectUrl: "https://{ваш сайт}/fail"        // при оплате по Tinkoff Pay
+                            /* successRedirectUrl:
+                                'https://slavalarionov.com/success', */
+                            // failRedirectUrl: 'https://slavalarionov.com/oh-no'
                         }
                     }
                 },
                 {
                     onSuccess: function () {
-                        // success
+                        const a = document.createElement('a')
+                        a.href = 'https://slavalarionov.com/success'
+                        a.target = '_blank'
+                        a.click()
+                        this.closeOrderPopup()
                         // действие при успешной оплате
                     },
                     onFail: function () {
-                        // fail
+                        const a = document.createElement('a')
+                        a.href = 'https://slavalarionov.com/oh-no'
+                        a.target = '_blank'
+                        a.click()
                         // действие при неуспешной оплате
                     },
-                    onComplete: function () {
+                    onComplete: function (res: any) {
+                        console.log(res)
                         // Вызывается как только виджет получает от api.cloudpayments ответ с результатом транзакции.
                         // например вызов вашей аналитики
                     }
@@ -176,7 +228,7 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
                         item.watch_sizes[sizeId].choosen = true
                         this.steps.model.modelSize =
                             item.watch_sizes[sizeId].watch_size
-                        this.steps.model.modelName = item.watch_model_name
+                        this.steps.model.modelName = item.model_name
                         if (!item.frame_colors.find((color) => color.choosen)) {
                             this.chooseFrameColor()
                         }
@@ -328,7 +380,15 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
         },
         chooseBuckleButterfly() {
             if (this.buckleButterfly) {
-                this.buckleButterfly.choosen = !this.buckleButterfly.choosen
+                const strap = this.watchStraps?.find(
+                    (strap) =>
+                        strap.attributes.watch_strap.id ===
+                        this.selectedStrapModel?.attributes.watch_strap.id
+                )
+                if (strap) {
+                    strap.attributes.watch_strap.buckle_butterfly_choosen =
+                        !strap.attributes.watch_strap.buckle_butterfly_choosen
+                }
             }
         },
         chooseAdapterColor(title: string): void {
@@ -359,6 +419,17 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
             if (this.productAmount > 1) {
                 this.productAmount--
             }
+        },
+        setClosestReadyDate(str: string) {
+            this.closestReadyDate = str
+        },
+        updatePromoCodeValue(str: string) {
+            console.log(str)
+            this.promoCode = str
+        },
+        promoUse(promo: promoType | null) {
+            this.promoAccepted = promo !== null
+            this.usedPromo = promo
         }
     },
     getters: {
@@ -369,11 +440,14 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
                         return model
                     }
                 }
-                this.steps.model.isChoosen = false
                 return null
             }
-            this.steps.model.isChoosen = false
             return null
+        },
+        isUltraModel(): boolean {
+            return !!this.selectedWatchModel?.model_name
+                .toLocaleLowerCase()
+                .includes('ultra')
         },
         selectedWatchModelAllSizes(): watchModelSizesType | null {
             if (this.selectedWatchModel) {
@@ -387,7 +461,6 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
                     this.selectedWatchModelAllSizes.find(
                         (size) => size.choosen
                     ) || null
-                this.steps.model.modelSize = size?.watch_size || ''
                 return size
             }
             return null
@@ -522,10 +595,8 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
         },
         isStrapParamsSelected(): boolean {
             if (this.selectedLeatherColor !== null) {
-                this.steps.strapDesign.isChoosen = true
                 return true
             }
-            this.steps.strapDesign.isChoosen = false
             return false
         },
         selectedAdditionalOptions(): additionalOptionsType | null {
@@ -552,22 +623,46 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
                 }
             }
             pushItem(
-                this.selectedStrapModel?.attributes.watch_strap.view_1
-                    ?.main_image?.data?.attributes?.url || ''
+                !this.isUltraModel
+                    ? this.selectedStrapModel?.attributes.watch_strap.view_1
+                          ?.main_image?.data?.attributes?.url || ''
+                    : this.selectedStrapModel?.attributes.watch_strap.view_1
+                          .ultra_main_image.data.attributes.url || ''
             )
             pushItem(this.selectedStrapFrameColorImages.view1)
             pushItem(
-                this.selectedLeatherColor?.view_1?.data?.attributes.url || ''
-            )
-            pushItem(this.selectedEdgeColor?.view_1?.data?.attributes.url || '')
-            pushItem(
-                this.selectedAdapterColor?.view_1?.data?.attributes.url || ''
-            )
-            pushItem(
-                this.selectedBuckleColor?.view_1?.data?.attributes.url || ''
+                !this.isUltraModel
+                    ? this.selectedLeatherColor?.view_1?.data?.attributes.url ||
+                          ''
+                    : this.selectedLeatherColor?.ultra_view_1.data.attributes
+                          .url || ''
             )
             pushItem(
-                this.selectedStitchingColor?.view_1?.data?.attributes.url || ''
+                !this.isUltraModel
+                    ? this.selectedEdgeColor?.view_1?.data?.attributes.url || ''
+                    : this.selectedEdgeColor?.ultra_view_1?.data?.attributes
+                          .url || ''
+            )
+            pushItem(
+                !this.isUltraModel
+                    ? this.selectedAdapterColor?.view_1?.data?.attributes.url ||
+                          ''
+                    : this.selectedAdapterColor?.ultra_view_1?.data?.attributes
+                          .url || ''
+            )
+            pushItem(
+                !this.isUltraModel
+                    ? this.selectedBuckleColor?.view_1?.data?.attributes.url ||
+                          ''
+                    : this.selectedBuckleColor?.ultra_view_1?.data?.attributes
+                          .url || ''
+            )
+            pushItem(
+                !this.isUltraModel
+                    ? this.selectedStitchingColor?.view_1?.data?.attributes
+                          .url || ''
+                    : this.selectedStitchingColor?.ultra_view_1?.data
+                          ?.attributes.url || ''
             )
             return arr
         },
@@ -583,21 +678,45 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
                 }
             }
             pushItem(
-                this.selectedStrapModel?.attributes.watch_strap.view_2
-                    ?.main_image?.data?.attributes?.url || ''
+                !this.isUltraModel
+                    ? this.selectedStrapModel?.attributes.watch_strap.view_2
+                          ?.main_image?.data?.attributes?.url || ''
+                    : this.selectedStrapModel?.attributes.watch_strap.view_2
+                          ?.ultra_main_image?.data?.attributes?.url || ''
             )
             pushItem(
-                this.selectedLeatherColor?.view_2?.data?.attributes.url || ''
-            )
-            pushItem(this.selectedEdgeColor?.view_2?.data?.attributes.url || '')
-            pushItem(
-                this.selectedAdapterColor?.view_2?.data?.attributes.url || ''
-            )
-            pushItem(
-                this.selectedBuckleColor?.view_2?.data?.attributes.url || ''
+                !this.isUltraModel
+                    ? this.selectedLeatherColor?.view_2?.data?.attributes.url ||
+                          ''
+                    : this.selectedLeatherColor?.ultra_view_2?.data?.attributes
+                          .url || ''
             )
             pushItem(
-                this.selectedStitchingColor?.view_2?.data?.attributes.url || ''
+                !this.isUltraModel
+                    ? this.selectedEdgeColor?.view_2?.data?.attributes.url || ''
+                    : this.selectedEdgeColor?.ultra_view_2?.data?.attributes
+                          .url || ''
+            )
+            pushItem(
+                !this.isUltraModel
+                    ? this.selectedAdapterColor?.view_2?.data?.attributes.url ||
+                          ''
+                    : this.selectedAdapterColor?.ultra_view_2?.data?.attributes
+                          .url || ''
+            )
+            pushItem(
+                !this.isUltraModel
+                    ? this.selectedBuckleColor?.view_2?.data?.attributes.url ||
+                          ''
+                    : this.selectedBuckleColor?.ultra_view_2?.data?.attributes
+                          .url || ''
+            )
+            pushItem(
+                !this.isUltraModel
+                    ? this.selectedStitchingColor?.view_2?.data?.attributes
+                          .url || ''
+                    : this.selectedStitchingColor?.ultra_view_2?.data
+                          ?.attributes.url || ''
             )
             return arr
         },
@@ -613,22 +732,46 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
                 }
             }
             pushItem(
-                this.selectedStrapModel?.attributes.watch_strap.view_3
-                    ?.main_image?.data?.attributes?.url || ''
+                !this.isUltraModel
+                    ? this.selectedStrapModel?.attributes.watch_strap.view_3
+                          ?.main_image?.data?.attributes?.url || ''
+                    : this.selectedStrapModel?.attributes.watch_strap.view_3
+                          ?.ultra_main_image?.data?.attributes?.url || ''
             )
             pushItem(this.selectedStrapFrameColorImages.view2)
             pushItem(
-                this.selectedLeatherColor?.view_3?.data?.attributes.url || ''
-            )
-            pushItem(this.selectedEdgeColor?.view_3?.data?.attributes.url || '')
-            pushItem(
-                this.selectedAdapterColor?.view_3?.data?.attributes.url || ''
-            )
-            pushItem(
-                this.selectedBuckleColor?.view_3?.data?.attributes.url || ''
+                !this.isUltraModel
+                    ? this.selectedLeatherColor?.view_3?.data?.attributes.url ||
+                          ''
+                    : this.selectedLeatherColor?.ultra_view_3?.data?.attributes
+                          .url || ''
             )
             pushItem(
-                this.selectedStitchingColor?.view_3?.data?.attributes.url || ''
+                !this.isUltraModel
+                    ? this.selectedEdgeColor?.view_3?.data?.attributes.url || ''
+                    : this.selectedEdgeColor?.ultra_view_3?.data?.attributes
+                          .url || ''
+            )
+            pushItem(
+                !this.isUltraModel
+                    ? this.selectedAdapterColor?.view_3?.data?.attributes.url ||
+                          ''
+                    : this.selectedAdapterColor?.ultra_view_3?.data?.attributes
+                          .url || ''
+            )
+            pushItem(
+                !this.isUltraModel
+                    ? this.selectedBuckleColor?.view_3?.data?.attributes.url ||
+                          ''
+                    : this.selectedBuckleColor?.ultra_view_3?.data?.attributes
+                          .url || ''
+            )
+            pushItem(
+                !this.isUltraModel
+                    ? this.selectedStitchingColor?.view_3?.data?.attributes
+                          .url || ''
+                    : this.selectedStitchingColor?.ultra_view_3?.data
+                          ?.attributes.url || ''
             )
             return arr
         },
@@ -696,6 +839,12 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
                 this.selectedStrapModel !== null &&
                 this.selectedAdditionalOptions
             ) {
+                const buckleButterflyPrice =
+                    Number(
+                        this.selectedStrapModel.attributes.watch_strap
+                            .buckle_butterfly_choosen &&
+                            this.buckleButterfly?.data.attributes.buckle_price
+                    ) || 0
                 const additionalOptionsSum =
                     this.selectedAdditionalOptions.reduce(
                         (acc, item) => acc + Number(item.option_price),
@@ -703,6 +852,7 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
                     )
                 return (
                     this.selectedStrapModel?.attributes.watch_strap.price +
+                    buckleButterflyPrice +
                     additionalOptionsSum
                 )
             }
@@ -713,6 +863,22 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
         },
         finalPrice(): number {
             return this.amountPrice + (this.deliveryPrice || 0)
+        },
+        finalPriceWithDiscount(): number {
+            const hasDiscount = this.promoAccepted && this.usedPromo
+            if (!hasDiscount) {
+                return this.finalPrice
+            } else {
+                const discount =
+                    this.usedPromo?.type === 'percent'
+                        ? this.finalPrice *
+                          this.productAmount *
+                          (this.usedPromo.discountValue / 100)
+                        : this.usedPromo?.discountValue || 0
+                return this.finalPrice - discount > 0
+                    ? this.finalPrice - discount
+                    : 0
+            }
         }
     }
 })

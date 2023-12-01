@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import frameColorsType from '@/types/frameColors'
+import type frameColorsType from '@/types/frameColors'
 const configuratorStore = useConfiguratorStore()
 const watchFrameColors: ComputedRef<frameColorsType | null> = computed(() => {
     return configuratorStore.selectedWatchModelFrameColors

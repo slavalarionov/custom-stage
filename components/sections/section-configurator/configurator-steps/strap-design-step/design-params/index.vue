@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, type ComputedRef } from 'vue'
 import designParamItem from './design-param-item/index.vue'
-import { strapParamsType, watchStrapDataType } from '@/types/watchStraps'
+import type { strapParamsType, watchStrapDataType } from '@/types/watchStraps'
 const props = defineProps<{
     params: strapParamsType | null
     selectedStrapModel: watchStrapDataType

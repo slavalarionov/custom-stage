@@ -30,7 +30,7 @@ const selectItem = (id: number) => {
                     watchStrap.attributes.watch_strap.preview_image?.data
                         .attributes.url
                 "
-                alt="strap-model"
+                alt=""
                 :class="s.itemImage"
             />
             <img

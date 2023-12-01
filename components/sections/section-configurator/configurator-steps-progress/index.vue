@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Swiper, SwiperSlide } from 'swiper/vue'
-import configuratorSteps from '@/types/configuratorSteps'
+import type configuratorSteps from '@/types/configuratorSteps'
 import 'swiper/css'
 const props = defineProps<{
     steps: configuratorSteps

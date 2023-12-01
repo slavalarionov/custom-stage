@@ -3,7 +3,8 @@ import watchModelStep from './watch-model-step/index.vue'
 import strapModelStep from './strap-model-step/index.vue'
 import strapDesignStep from './strap-design-step/index.vue'
 import finalStep from './final-step/index.vue'
-import watchModelsType, { singleWatchModelType } from 'types/watchModels'
+import type watchModelsType from 'types/watchModels'
+import type { singleWatchModelType } from 'types/watchModels'
 const configuratorStore = useConfiguratorStore()
 const watchModels: ComputedRef<watchModelsType | null> = computed(() => {
     return configuratorStore.watchModels
@@ -66,6 +67,133 @@ const animationArr = ref([
         name: 'fade-left-static'
     }
 ])
+watch(
+    () => configuratorStore.selectedWatchModel,
+    (model) => {
+        configuratorStore.steps.model.isChoosen = !!model
+    }
+)
+watch(
+    () => configuratorStore.selectedWatchModelSize,
+    (size) => {
+        configuratorStore.steps.model.modelSize = size?.watch_size || ''
+    }
+)
+watch(
+    () =>
+        configuratorStore.selectedStrapModel?.attributes.watch_strap
+            .buckle_butterfly_choosen,
+    (boo) => {
+        configuratorStore.steps.strapDesign.buckleButterflyChoosen = !!boo
+    }
+)
+watch(
+    () => configuratorStore.isStrapParamsSelected,
+    (boo) => {
+        configuratorStore.steps.strapDesign.isChoosen = boo
+    }
+)
+watch(
+    () => configuratorStore.selectedLeatherColor,
+    (color) => {
+        configuratorStore.steps.strapDesign.leatherColor.title =
+            color?.color_title || ''
+        configuratorStore.steps.strapDesign.leatherColor.name =
+            color?.color_name || ''
+    }
+)
+watch(
+    () => configuratorStore.selectedLeatherColor,
+    (color) => {
+        configuratorStore.steps.strapDesign.leatherColor.title =
+            color?.color_title || ''
+        configuratorStore.steps.strapDesign.leatherColor.name =
+            color?.color_name || ''
+    }
+)
+watch(
+    () => configuratorStore.selectedEdgeColor,
+    (color) => {
+        configuratorStore.steps.strapDesign.edgeColor.title =
+            color?.color_title || ''
+        configuratorStore.steps.strapDesign.edgeColor.name =
+            color?.color_name || ''
+    }
+)
+watch(
+    () => configuratorStore.selectedStitchingColor,
+    (color) => {
+        configuratorStore.steps.strapDesign.stitchingColor.title =
+            color?.color_title || ''
+        configuratorStore.steps.strapDesign.stitchingColor.name =
+            color?.color_name || ''
+    }
+)
+watch(
+    () => configuratorStore.selectedBuckleColor,
+    (color) => {
+        configuratorStore.steps.strapDesign.buckleColor.title =
+            color?.color_title || ''
+        configuratorStore.steps.strapDesign.buckleColor.name =
+            color?.color_name || ''
+    }
+)
+watch(
+    () => configuratorStore.selectedAdapterColor,
+    (color) => {
+        configuratorStore.steps.strapDesign.adapterColor.title =
+            color?.color_title || ''
+        configuratorStore.steps.strapDesign.adapterColor.name =
+            color?.color_name || ''
+    }
+)
+watch(
+    () =>
+        configuratorStore.additionalOption?.data.attributes.additional_options.find(
+            (option) => option.option_name === 'initials'
+        )?.choosen,
+    (boo) => {
+        configuratorStore.steps.final.needInitials = !!boo
+    }
+)
+watch(
+    () =>
+        configuratorStore.additionalOption?.data.attributes.additional_options.find(
+            (option) => option.option_name === 'present_box'
+        )?.choosen,
+    (boo) => {
+        configuratorStore.steps.final.needPresentBox = !!boo
+    }
+)
+watch(
+    () =>
+        configuratorStore.additionalOption?.data.attributes.additional_options.find(
+            (option) => option.option_name === 'postcard'
+        )?.choosen,
+    (boo) => {
+        configuratorStore.steps.final.needPostcard = !!boo
+    }
+)
+watch(
+    () => configuratorStore.usedPromo,
+    (promo) => {
+        if (promo) {
+            configuratorStore.steps.final.promo.used = promo.promoFound
+            configuratorStore.steps.final.promo.discountValue =
+                promo.discountValue
+            configuratorStore.steps.final.promo.code = promo.code
+            configuratorStore.steps.final.promo.discountValueFull =
+                promo?.type === 'percent'
+                    ? promo.discountValue + '%'
+                    : promo.type === 'ruble'
+                    ? promo.discountValue + ' руб'
+                    : String(promo.discountValue)
+        }
+    },
+    {
+        deep: true
+    }
+)
 const onFixedView = (value: boolean) => {
     emit('fixedView', value)
 }

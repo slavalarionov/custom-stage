@@ -1,8 +1,18 @@
 <script setup lang="ts">
+import { computed, ref, watch } from 'vue'
+import type { Ref } from 'vue'
 const configuratorStore = useConfiguratorStore()
 const additionalOptions = computed(() => {
     return configuratorStore.additionalOption?.data.attributes
         .additional_options
+})
+const initialsText: Ref<string> = ref('')
+const postCardText: Ref<string> = ref('')
+watch(initialsText, (val: string) => {
+    configuratorStore.steps.final.initialsText = val
+})
+watch(postCardText, (val: string) => {
+    configuratorStore.steps.final.postCardText = val
 })
 </script>
 
@@ -15,7 +25,9 @@ const additionalOptions = computed(() => {
                 s.additionalOption,
                 {
                     [s.choosen]: option.choosen,
-                    [s.initialsOption]: option.option_name === 'initials'
+                    [s.captionOption]:
+                        option.option_name === 'initials' ||
+                        option.option_name === 'postcard'
                 }
             ]"
         >
@@ -33,11 +45,19 @@ const additionalOptions = computed(() => {
                 </div>
                 <input
                     v-if="option.option_name === 'initials'"
-                    :class="s.initialsOptionInput"
+                    v-model="initialsText"
+                    :class="s.captionOptionInput"
                     placeholder="А.А."
                     :maxlength="4"
                     @click.prevent.stop
                 />
+                <textarea
+                    v-else-if="option.option_name === 'postcard'"
+                    v-model="postCardText"
+                    :class="[s.captionOptionInput, s.postCardInput]"
+                    placeholder="Надпись"
+                    @click.prevent.stop
+                ></textarea>
                 <div :class="s.additionalOptionPlus">+</div>
             </div>
             <div :class="s.additionalOptionImageInner">
@@ -82,12 +102,12 @@ const additionalOptions = computed(() => {
             color: $secondary-color;
         }
     }
-    &.initialsOption {
+    &.captionOption {
         &.choosen {
             & .additionalOptionInner {
                 display: none;
             }
-            & .initialsOptionInput {
+            & .captionOptionInput {
                 display: block;
             }
         }
@@ -143,7 +163,7 @@ const additionalOptions = computed(() => {
         line-height: 20px;
     }
 }
-.initialsOptionInput {
+.captionOptionInput {
     width: 100%;
     max-width: 120px;
     font-size: 16px;
@@ -153,6 +173,11 @@ const additionalOptions = computed(() => {
     border: 1px dashed #a9a9a9;
     box-shadow: 0px 0px 2px 0px rgba(0, 0, 0, 0.1) inset;
     display: none;
+}
+.postCardInput {
+    resize: none;
+    width: 100%;
+    max-width: 220px;
 }
 .additionalOptionPlus {
     font-size: 34px;
