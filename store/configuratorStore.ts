@@ -444,6 +444,11 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
             }
             return null
         },
+        isUltraModel(): boolean {
+            return !!this.selectedWatchModel?.model_name
+                .toLocaleLowerCase()
+                .includes('ultra')
+        },
         selectedWatchModelAllSizes(): watchModelSizesType | null {
             if (this.selectedWatchModel) {
                 return this.selectedWatchModel.watch_sizes
@@ -618,22 +623,46 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
                 }
             }
             pushItem(
-                this.selectedStrapModel?.attributes.watch_strap.view_1
-                    ?.main_image?.data?.attributes?.url || ''
+                !this.isUltraModel
+                    ? this.selectedStrapModel?.attributes.watch_strap.view_1
+                          ?.main_image?.data?.attributes?.url || ''
+                    : this.selectedStrapModel?.attributes.watch_strap.view_1
+                          .ultra_main_image.data.attributes.url || ''
             )
             pushItem(this.selectedStrapFrameColorImages.view1)
             pushItem(
-                this.selectedLeatherColor?.view_1?.data?.attributes.url || ''
-            )
-            pushItem(this.selectedEdgeColor?.view_1?.data?.attributes.url || '')
-            pushItem(
-                this.selectedAdapterColor?.view_1?.data?.attributes.url || ''
-            )
-            pushItem(
-                this.selectedBuckleColor?.view_1?.data?.attributes.url || ''
+                !this.isUltraModel
+                    ? this.selectedLeatherColor?.view_1?.data?.attributes.url ||
+                          ''
+                    : this.selectedLeatherColor?.ultra_view_1.data.attributes
+                          .url || ''
             )
             pushItem(
-                this.selectedStitchingColor?.view_1?.data?.attributes.url || ''
+                !this.isUltraModel
+                    ? this.selectedEdgeColor?.view_1?.data?.attributes.url || ''
+                    : this.selectedEdgeColor?.ultra_view_1?.data?.attributes
+                          .url || ''
+            )
+            pushItem(
+                !this.isUltraModel
+                    ? this.selectedAdapterColor?.view_1?.data?.attributes.url ||
+                          ''
+                    : this.selectedAdapterColor?.ultra_view_1?.data?.attributes
+                          .url || ''
+            )
+            pushItem(
+                !this.isUltraModel
+                    ? this.selectedBuckleColor?.view_1?.data?.attributes.url ||
+                          ''
+                    : this.selectedBuckleColor?.ultra_view_1?.data?.attributes
+                          .url || ''
+            )
+            pushItem(
+                !this.isUltraModel
+                    ? this.selectedStitchingColor?.view_1?.data?.attributes
+                          .url || ''
+                    : this.selectedStitchingColor?.ultra_view_1?.data
+                          ?.attributes.url || ''
             )
             return arr
         },
@@ -649,21 +678,45 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
                 }
             }
             pushItem(
-                this.selectedStrapModel?.attributes.watch_strap.view_2
-                    ?.main_image?.data?.attributes?.url || ''
+                !this.isUltraModel
+                    ? this.selectedStrapModel?.attributes.watch_strap.view_2
+                          ?.main_image?.data?.attributes?.url || ''
+                    : this.selectedStrapModel?.attributes.watch_strap.view_2
+                          ?.ultra_main_image?.data?.attributes?.url || ''
             )
             pushItem(
-                this.selectedLeatherColor?.view_2?.data?.attributes.url || ''
-            )
-            pushItem(this.selectedEdgeColor?.view_2?.data?.attributes.url || '')
-            pushItem(
-                this.selectedAdapterColor?.view_2?.data?.attributes.url || ''
-            )
-            pushItem(
-                this.selectedBuckleColor?.view_2?.data?.attributes.url || ''
+                !this.isUltraModel
+                    ? this.selectedLeatherColor?.view_2?.data?.attributes.url ||
+                          ''
+                    : this.selectedLeatherColor?.ultra_view_2?.data?.attributes
+                          .url || ''
             )
             pushItem(
-                this.selectedStitchingColor?.view_2?.data?.attributes.url || ''
+                !this.isUltraModel
+                    ? this.selectedEdgeColor?.view_2?.data?.attributes.url || ''
+                    : this.selectedEdgeColor?.ultra_view_2?.data?.attributes
+                          .url || ''
+            )
+            pushItem(
+                !this.isUltraModel
+                    ? this.selectedAdapterColor?.view_2?.data?.attributes.url ||
+                          ''
+                    : this.selectedAdapterColor?.ultra_view_2?.data?.attributes
+                          .url || ''
+            )
+            pushItem(
+                !this.isUltraModel
+                    ? this.selectedBuckleColor?.view_2?.data?.attributes.url ||
+                          ''
+                    : this.selectedBuckleColor?.ultra_view_2?.data?.attributes
+                          .url || ''
+            )
+            pushItem(
+                !this.isUltraModel
+                    ? this.selectedStitchingColor?.view_2?.data?.attributes
+                          .url || ''
+                    : this.selectedStitchingColor?.ultra_view_2?.data
+                          ?.attributes.url || ''
             )
             return arr
         },
@@ -679,22 +732,46 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
                 }
             }
             pushItem(
-                this.selectedStrapModel?.attributes.watch_strap.view_3
-                    ?.main_image?.data?.attributes?.url || ''
+                !this.isUltraModel
+                    ? this.selectedStrapModel?.attributes.watch_strap.view_3
+                          ?.main_image?.data?.attributes?.url || ''
+                    : this.selectedStrapModel?.attributes.watch_strap.view_3
+                          ?.ultra_main_image?.data?.attributes?.url || ''
             )
             pushItem(this.selectedStrapFrameColorImages.view2)
             pushItem(
-                this.selectedLeatherColor?.view_3?.data?.attributes.url || ''
-            )
-            pushItem(this.selectedEdgeColor?.view_3?.data?.attributes.url || '')
-            pushItem(
-                this.selectedAdapterColor?.view_3?.data?.attributes.url || ''
-            )
-            pushItem(
-                this.selectedBuckleColor?.view_3?.data?.attributes.url || ''
+                !this.isUltraModel
+                    ? this.selectedLeatherColor?.view_3?.data?.attributes.url ||
+                          ''
+                    : this.selectedLeatherColor?.ultra_view_3?.data?.attributes
+                          .url || ''
             )
             pushItem(
-                this.selectedStitchingColor?.view_3?.data?.attributes.url || ''
+                !this.isUltraModel
+                    ? this.selectedEdgeColor?.view_3?.data?.attributes.url || ''
+                    : this.selectedEdgeColor?.ultra_view_3?.data?.attributes
+                          .url || ''
+            )
+            pushItem(
+                !this.isUltraModel
+                    ? this.selectedAdapterColor?.view_3?.data?.attributes.url ||
+                          ''
+                    : this.selectedAdapterColor?.ultra_view_3?.data?.attributes
+                          .url || ''
+            )
+            pushItem(
+                !this.isUltraModel
+                    ? this.selectedBuckleColor?.view_3?.data?.attributes.url ||
+                          ''
+                    : this.selectedBuckleColor?.ultra_view_3?.data?.attributes
+                          .url || ''
+            )
+            pushItem(
+                !this.isUltraModel
+                    ? this.selectedStitchingColor?.view_3?.data?.attributes
+                          .url || ''
+                    : this.selectedStitchingColor?.ultra_view_3?.data
+                          ?.attributes.url || ''
             )
             return arr
         },
