@@ -53,6 +53,7 @@ type configuratorSteps = {
             discountValue: number
             discountValueFull: string
         }
+        email: string
     }
 }
 export type { configuratorSteps as default }

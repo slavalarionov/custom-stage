@@ -119,7 +119,8 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
                         used: false,
                         discountValue: 0,
                         discountValueFull: ''
-                    }
+                    },
+                    email: ''
                 }
             },
             finalImages: {
@@ -177,21 +178,23 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
         pay() {
             const widget = new cp.CloudPayments()
             widget.pay(
-                'auth', // или 'charge'
+                'charge', // или 'charge'
                 {
                     // options
                     publicId: 'pk_b40386c631341a63812676ab67bb0', // id из личного кабинета
                     description: `Заказ ремешка ${this.steps.strap.strapName} для модели ${this.steps.model.modelName}`, // назначение
                     amount: this.finalPriceWithDiscount, // сумма
                     currency: 'RUB', // валюта
-                    skin: 'mini', // дизайн виджета (необязательно)
+                    skin: 'mini', // дизайн виджета (необязательно),
+                    email: this.steps.final.email,
                     configuration: {
                         common: {
                             /* successRedirectUrl:
                                 'https://slavalarionov.com/success', */
                             // failRedirectUrl: 'https://slavalarionov.com/oh-no'
                         }
-                    }
+                    },
+                    requireEmail: true
                 },
                 {
                     onSuccess: function () {

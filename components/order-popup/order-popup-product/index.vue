@@ -67,13 +67,6 @@ const finalStep = computed(() => {
                         {{ designStep.edgeColor.title || 'в тон' }}
                     </li>
                     <li :class="s.productInfoListItem">
-                        Цвет края:
-                        {{
-                            configuratorStore.selectedEdgeColor?.color_title ||
-                            'в тон'
-                        }}
-                    </li>
-                    <li :class="s.productInfoListItem">
                         Нанести инициалы?:
                         {{ finalStep.needInitials ? 'да' : 'нет' }}
                     </li>

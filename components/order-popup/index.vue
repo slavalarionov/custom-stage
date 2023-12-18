@@ -272,6 +272,12 @@ watch(
         }
     }
 )
+watch(
+    () => state.email,
+    (value) => {
+        configuratorStore.steps.final.email = value
+    }
+)
 const onDeliveryStateUpdate = (delState: deliveryStateType) => {
     state.deliveryCity = delState.deliveryCity
     state.curierAddress = delState.curierAddress
