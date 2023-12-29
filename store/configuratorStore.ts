@@ -4,6 +4,7 @@ import watchModelsApi from '@/api/watchModelsApi'
 import watchStrapsApi from '@/api/watchStrapsApi'
 import buckleButterflyApi from '@/api/buckleButterflyApi'
 import watchStrapParamsApi from '@/api/watchStrapParamsApi'
+import dolyameCreateApi from '@/api/dolyameCreateApi'
 import type additionalOptionType from '@/types/additionalOption'
 import type { additionalOptionsType } from '@/types/additionalOption'
 import type watchModelsType from 'types/watchModels'
@@ -175,7 +176,7 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
                 }
             }
         },
-        pay() {
+        cardPay() {
             const widget = new cp.CloudPayments()
             widget.pay(
                 'charge', // или 'charge'
@@ -188,11 +189,7 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
                     skin: 'mini', // дизайн виджета (необязательно),
                     email: this.steps.final.email,
                     configuration: {
-                        common: {
-                            /* successRedirectUrl:
-                                'https://slavalarionov.com/success', */
-                            // failRedirectUrl: 'https://slavalarionov.com/oh-no'
-                        }
+                        common: {}
                     },
                     requireEmail: true
                 },
@@ -203,22 +200,57 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
                         a.target = '_blank'
                         a.click()
                         this.closeOrderPopup()
-                        // действие при успешной оплате
                     },
                     onFail: function () {
                         const a = document.createElement('a')
                         a.href = 'https://slavalarionov.com/oh-no'
                         a.target = '_blank'
                         a.click()
-                        // действие при неуспешной оплате
                     },
                     onComplete: function (res: any) {
                         console.log(res)
-                        // Вызывается как только виджет получает от api.cloudpayments ответ с результатом транзакции.
-                        // например вызов вашей аналитики
                     }
                 }
             )
+        },
+        dolyamePay(deliveryOptions: {
+            deliveryType: string
+            deliveryPrice: number
+        }) {
+            const orderItems = [
+                {
+                    name: `Ремешок ${this.steps.strap.strapName} для модели ${this.steps.model.modelName}`,
+                    quantity: 1,
+                    price: this.selectedStrapPrice
+                }
+            ]
+            this.additionalOption?.data.attributes.additional_options.forEach(
+                (option) => {
+                    option.choosen &&
+                        orderItems.push({
+                            name: option.option_title,
+                            quantity: 1,
+                            price: Number(option.option_price)
+                        })
+                }
+            )
+            if (
+                deliveryOptions.deliveryType !== '' &&
+                deliveryOptions.deliveryPrice !== 0
+            ) {
+                orderItems.push({
+                    name: deliveryOptions.deliveryType,
+                    quantity: 1,
+                    price: Number(deliveryOptions.deliveryPrice)
+                })
+            }
+            const orderData = {
+                orderId: this.orderNumber,
+                amount: this.finalPriceWithDiscount,
+                items: orderItems
+            }
+            console.log(orderData)
+            dolyameCreateApi(orderData)
         },
         chooseWatchModel(modelId: number, sizeId: number = 0): void {
             if (this.watchModels) {
@@ -837,27 +869,33 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
             }
             return 0
         },
-        totalPrice(): number {
-            if (
-                this.selectedStrapModel !== null &&
-                this.selectedAdditionalOptions
-            ) {
+        selectedStrapPrice(): number {
+            if (this.selectedStrapModel?.attributes) {
                 const buckleButterflyPrice =
                     Number(
                         this.selectedStrapModel.attributes.watch_strap
                             .buckle_butterfly_choosen &&
                             this.buckleButterfly?.data.attributes.buckle_price
                     ) || 0
+                return (
+                    buckleButterflyPrice +
+                        this.selectedStrapModel?.attributes.watch_strap.price ||
+                    0
+                )
+            }
+            return 0
+        },
+        totalPrice(): number {
+            if (
+                this.selectedStrapModel !== null &&
+                this.selectedAdditionalOptions
+            ) {
                 const additionalOptionsSum =
                     this.selectedAdditionalOptions.reduce(
                         (acc, item) => acc + Number(item.option_price),
                         0
                     )
-                return (
-                    this.selectedStrapModel?.attributes.watch_strap.price +
-                    buckleButterflyPrice +
-                    additionalOptionsSum
-                )
+                return this.selectedStrapPrice + additionalOptionsSum
             }
             return 0
         },

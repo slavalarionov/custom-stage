@@ -1,8 +1,13 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import productAmount from './product-amount/index.vue'
 import { useConfiguratorStore } from '@/store/configuratorStore'
 import previewItem from '@/components/common/preview-item/index.vue'
+import { additionalOptionsItemType } from 'types/additionalOption'
+
+const props = defineProps<{
+    type: 'main' | 'additional'
+    additionalOptionData?: additionalOptionsItemType | null | undefined
+}>()
 const configuratorStore = useConfiguratorStore()
 const productTitle = computed(() => {
     return `${strapStep.value.strapName} / ${designStep.value.leatherColor.name}`
@@ -25,7 +30,7 @@ const finalStep = computed(() => {
 </script>
 
 <template>
-    <div :class="s.product">
+    <div v-if="type === 'main'" :class="s.product">
         <div :class="s.productMain">
             <preview-item :class="s.previewItem" :view="1" />
             <div :class="s.productInfo">
@@ -82,11 +87,25 @@ const finalStep = computed(() => {
             </div>
         </div>
         <div :class="s.productAmountInfo">
-            <product-amount :class="s.productAmount" />
             <div :class="s.productTotalPrice">
-                {{ configuratorStore.amountPrice }} руб.
+                {{ configuratorStore.selectedStrapPrice }} руб.
             </div>
         </div>
+    </div>
+    <div
+        v-else-if="
+            type === 'additional' &&
+            additionalOptionData &&
+            additionalOptionData?.choosen
+        "
+        :class="s.product"
+    >
+        <p :class="s.additionalProductName">
+            {{ props.additionalOptionData?.option_title }}
+        </p>
+        <p :class="[s.additionalProductPrice, s.productTotalPrice]">
+            {{ props.additionalOptionData?.option_price }} руб.
+        </p>
     </div>
 </template>
 
@@ -96,9 +115,10 @@ const finalStep = computed(() => {
     align-items: center;
     flex-wrap: wrap;
     justify-content: space-between;
-    margin-top: 20px;
     border-top: 1px solid #ccc;
-    border-bottom: 1px solid #ccc;
+    &:last-child {
+        border-bottom: 1px solid #ccc;
+    }
     padding: 20px 0;
 }
 .previewItem {

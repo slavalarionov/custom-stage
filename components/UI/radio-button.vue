@@ -11,8 +11,9 @@ const isChecked = computed(() => {
 })
 const onChange = (e: Event) => {
     emit('update:modelValue', (e.target as HTMLInputElement).value)
+    emit('valueChange', (e.target as HTMLInputElement).value)
 }
-const emit = defineEmits(['update:modelValue'])
+const emit = defineEmits(['update:modelValue', 'valueChange'])
 </script>
 
 <template>

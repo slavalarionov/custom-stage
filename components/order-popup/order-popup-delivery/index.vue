@@ -21,7 +21,6 @@ import type deliveryAddressInfoType from '@/types/deliveryAddressInfo'
 const props = defineProps<{
     visible: boolean
     needValidate: boolean
-    // deliveryCity: string
 }>()
 const emit = defineEmits([
     'chooseDeliveryType',

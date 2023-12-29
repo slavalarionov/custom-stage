@@ -1,4 +1,4 @@
-type additionalOptionsType = {
+type additionalOptionsItemType = {
     option_name: string
     option_title: string
     option_price: string
@@ -10,7 +10,8 @@ type additionalOptionsType = {
             }
         }
     }
-}[]
+}
+type additionalOptionsType = additionalOptionsItemType[]
 interface additionalOption {
     data: {
         attributes: {
@@ -20,4 +21,8 @@ interface additionalOption {
         }
     }
 }
-export type { additionalOption as default, additionalOptionsType }
+export type {
+    additionalOption as default,
+    additionalOptionsType,
+    additionalOptionsItemType
+}

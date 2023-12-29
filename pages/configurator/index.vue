@@ -7,6 +7,17 @@ useHead({
         {
             src: 'https://cdn.jsdelivr.net/gh/cdek-it/widget@latest/dist/cdek-widget.umd.js',
             type: 'text/javascript'
+        },
+        {
+            innerHTML: `
+                var digiScript = document.createElement ('script');
+                digiScript.src = '//aq.dolyame.ru/4983/client.js?ts=' + Date.now();
+                digiScript.defer = true;
+                digiScript.async = true;
+                document.body.appendChild (digiScript);
+            `,
+            type: 'text/javascript',
+            tagPosition: 'bodyClose'
         }
     ]
 })

@@ -1,18 +1,27 @@
 <script setup lang="ts">
+import sharesTinkoffImage from '@/assets/img/shares.jpg'
 type paymentListType = {
     type: string
     image?: string
 }[]
+const props = defineProps<{
+    modelValue: string
+    defaultValue: string
+}>()
 const paymentTypeList: Ref<paymentListType> = ref([
     {
         type: 'Банковской картой'
-    }
-    /* {
+    },
+    {
         type: 'Долями от Тинькофф',
         image: sharesTinkoffImage
-    } */
+    }
 ])
-const selectedTypeOfPayment: Ref<string> = ref(paymentTypeList.value[0].type)
+const selectedTypeOfPayment = ref(props.defaultValue || props.modelValue)
+const onChange = (value: string) => {
+    emit('update:modelValue', value)
+}
+const emit = defineEmits(['update:modelValue'])
 </script>
 
 <template>
@@ -28,6 +37,7 @@ const selectedTypeOfPayment: Ref<string> = ref(paymentTypeList.value[0].type)
                     v-model="selectedTypeOfPayment"
                     name="payment-type"
                     :value="item.type"
+                    @value-change="onChange"
                 >
                     <p :class="s.paymentTypeListItemType">
                         {{ item.type }}

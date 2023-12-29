@@ -33,7 +33,8 @@ const state = reactive({
     mailAddress: '',
     curierAddress: '',
     deliveryComment: '',
-    deliveryPromoCode: ''
+    deliveryPromoCode: '',
+    selectedTypeOfPayment: ''
 })
 const rules = {
     email: { required, email },
@@ -50,6 +51,12 @@ const needValidate: Ref<boolean> = ref(false)
 const promoResultText: Ref<string> = ref('')
 const isFormDataCorrect: ComputedRef<boolean> = computed(() => {
     return v$.value.$dirty && !v$.value.$errors.length && !!deliveryItem.value
+})
+const additionalOptions = computed(() => {
+    return (
+        configuratorStore.additionalOption?.data.attributes
+            .additional_options || null
+    )
 })
 const deliveryItem: Ref<deliveryListItemType | null> = ref(null)
 const modelStep = computed(() => {
@@ -295,25 +302,33 @@ function generateOrderNumber(length: number) {
     for (let i = 0; i < length; ++i) {
         res += Math.floor(Math.random() * 10)
     }
-    configuratorStore.orderNumber = '№' + res
+    configuratorStore.orderNumber = res
     return '№' + res
 }
 const onPay = async () => {
     needValidate.value = true
     await v$.value.$validate()
-    if (isFormDataCorrect.value) {
-        const formData = fillFormData()
-        sendEmailApi(formData)
-        if (finalPriceWithDiscount.value > 0) {
-            configuratorStore.pay()
+    // if (isFormDataCorrect.value) {
+    const formData = fillFormData()
+    // sendEmailApi(formData)
+    console.log(finalPriceWithDiscount.value)
+    if (finalPriceWithDiscount.value > 0) {
+        if (state.selectedTypeOfPayment === 'Долями от Тинькофф') {
+            configuratorStore.dolyamePay({
+                deliveryType: deliveryItem.value?.deliveryType || '',
+                deliveryPrice: deliveryItem.value?.deliveryPrice || 0
+            })
         } else {
-            const a = document.createElement('a')
-            a.href = 'https://slavalarionov.com/success'
-            a.target = '_blank'
-            a.click()
-            configuratorStore.closeOrderPopup()
+            configuratorStore.cardPay()
         }
+    } else {
+        const a = document.createElement('a')
+        a.href = 'https://slavalarionov.com/success'
+        a.target = '_blank'
+        a.click()
+        configuratorStore.closeOrderPopup()
     }
+    // }
 }
 </script>
 
@@ -329,7 +344,15 @@ const onPay = async () => {
                     <cross-icon :class="s.closeOrderPopupBtnIcon" />
                 </button>
                 <h3 :class="s.orderTitle">Ваш заказ:</h3>
-                <order-popup-product />
+                <div :class="s.orderProducts">
+                    <order-popup-product type="main" />
+                    <order-popup-product
+                        v-for="(additionalOption, idx) in additionalOptions"
+                        :key="idx"
+                        :additional-option-data="additionalOption || null"
+                        type="additional"
+                    />
+                </div>
                 <p :class="s.orderProductsSum">
                     Сумма: {{ configuratorStore.amountPrice }} руб.
                 </p>
@@ -429,7 +452,10 @@ const onPay = async () => {
                         Запомнить эти контакты в браузере для повторной покупки
                     </p>
                 </checkbox-button>
-                <order-popup-payment-type />
+                <order-popup-payment-type
+                    v-model="state.selectedTypeOfPayment"
+                    default-value="Банковской картой"
+                />
                 <p
                     v-if="!isFormDataCorrect && v$.$dirty"
                     :class="s.orderErrorMessage"
@@ -565,6 +591,9 @@ const onPay = async () => {
     @media (max-width: 360px) {
         font-size: 18px;
     }
+}
+.orderProducts {
+    margin-top: 20px;
 }
 .orderProductsSum {
     padding-top: 23px;
