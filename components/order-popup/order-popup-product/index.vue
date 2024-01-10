@@ -2,12 +2,7 @@
 import { computed } from 'vue'
 import { useConfiguratorStore } from '@/store/configuratorStore'
 import previewItem from '@/components/common/preview-item/index.vue'
-import { additionalOptionsItemType } from 'types/additionalOption'
 
-const props = defineProps<{
-    type: 'main' | 'additional'
-    additionalOptionData?: additionalOptionsItemType | null | undefined
-}>()
 const configuratorStore = useConfiguratorStore()
 const productTitle = computed(() => {
     return `${strapStep.value.strapName} / ${designStep.value.leatherColor.name}`
@@ -30,7 +25,7 @@ const finalStep = computed(() => {
 </script>
 
 <template>
-    <div v-if="type === 'main'" :class="s.product">
+    <div :class="s.product">
         <div :class="s.productMain">
             <preview-item :class="s.previewItem" :view="1" />
             <div :class="s.productInfo">
@@ -39,7 +34,6 @@ const finalStep = computed(() => {
                     <li :class="s.productInfoListItem">
                         Размер корпуса Apple Watch:
                         {{ modelStep.modelSize + 'mm' }}
-                        мм
                     </li>
                     <li :class="s.productInfoListItem">
                         Цвет адаптеров (крепление к часам):
@@ -73,39 +67,36 @@ const finalStep = computed(() => {
                     </li>
                     <li :class="s.productInfoListItem">
                         Нанести инициалы?:
-                        {{ finalStep.needInitials ? 'да' : 'нет' }}
+                        {{
+                            finalStep.additionalOptions.initials.choosen
+                                ? `да (+${finalStep.additionalOptions.initials.price}р)`
+                                : 'нет'
+                        }}
                     </li>
                     <li :class="s.productInfoListItem">
                         Нужна подарочная упаковка?:
-                        {{ finalStep.needPresentBox ? 'да' : 'нет' }}
+                        {{
+                            finalStep.additionalOptions.presentBox.choosen
+                                ? `да (+${finalStep.additionalOptions.presentBox.price}р)`
+                                : 'нет'
+                        }}
                     </li>
                     <li :class="s.productInfoListItem">
                         Нужна открытка?:
-                        {{ finalStep.needPostcard ? 'да' : 'нет' }}
+                        {{
+                            finalStep.additionalOptions.postCard.choosen
+                                ? `да (+${finalStep.additionalOptions.postCard.price}р)`
+                                : 'нет'
+                        }}
                     </li>
                 </ul>
             </div>
         </div>
         <div :class="s.productAmountInfo">
             <div :class="s.productTotalPrice">
-                {{ configuratorStore.selectedStrapPrice }} руб.
+                {{ configuratorStore.productsPrice }} руб.
             </div>
         </div>
-    </div>
-    <div
-        v-else-if="
-            type === 'additional' &&
-            additionalOptionData &&
-            additionalOptionData?.choosen
-        "
-        :class="s.product"
-    >
-        <p :class="s.additionalProductName">
-            {{ props.additionalOptionData?.option_title }}
-        </p>
-        <p :class="[s.additionalProductPrice, s.productTotalPrice]">
-            {{ props.additionalOptionData?.option_price }} руб.
-        </p>
     </div>
 </template>
 
@@ -120,6 +111,9 @@ const finalStep = computed(() => {
         border-bottom: 1px solid #ccc;
     }
     padding: 20px 0;
+    &.productAdditional {
+        padding: 16px 0;
+    }
 }
 .previewItem {
     width: 100%;

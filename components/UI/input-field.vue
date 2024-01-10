@@ -4,6 +4,7 @@ const props = defineProps<{
     modelValue?: string
     placeholder?: string
     mask?: string
+    maskTokens?: string
     readonly?: boolean
     isValid?: boolean
     errorMessage?: string
@@ -18,6 +19,7 @@ const emit = defineEmits(['update:modelValue', 'focus', 'blur'])
             v-if="props.mask"
             v-maska
             :data-maska="props.mask"
+            :data-maska-tokens="maskTokens"
             type="text"
             :class="s.input"
             :placeholder="props.placeholder"

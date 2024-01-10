@@ -41,12 +41,23 @@ type configuratorSteps = {
         title: string
         queryParam: string
         isChoosen: boolean | null
-        additionalOptionsPrice: number | null
-        needInitials: boolean
-        needPresentBox: boolean
-        needPostcard: boolean
-        initialsText: string | null
-        postCardText: string | null
+        additionalOptions: {
+            totalPrice: number | null
+            initials: {
+                choosen: boolean
+                price: number | null
+                text: string | null
+            }
+            presentBox: {
+                choosen: boolean
+                price: number | null
+            }
+            postCard: {
+                choosen: boolean
+                price: number | null
+                text: string | null
+            }
+        }
         promo: {
             code: string
             used: boolean
@@ -54,6 +65,12 @@ type configuratorSteps = {
             discountValueFull: string
         }
         email: string
+        phone: string
+        name: {
+            firstName: string
+            lastName: string
+            middleName: string
+        }
     }
 }
 export type { configuratorSteps as default }

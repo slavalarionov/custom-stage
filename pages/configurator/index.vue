@@ -6,7 +6,8 @@ useHead({
         { src: 'https://widget.cloudpayments.ru/bundles/cloudpayments.js' },
         {
             src: 'https://cdn.jsdelivr.net/gh/cdek-it/widget@latest/dist/cdek-widget.umd.js',
-            type: 'text/javascript'
+            type: 'text/javascript',
+            defer: true
         },
         {
             innerHTML: `
@@ -17,7 +18,8 @@ useHead({
                 document.body.appendChild (digiScript);
             `,
             type: 'text/javascript',
-            tagPosition: 'bodyClose'
+            tagPosition: 'bodyClose',
+            defer: true
         }
     ]
 })

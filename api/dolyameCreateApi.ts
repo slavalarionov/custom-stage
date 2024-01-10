@@ -1,6 +1,13 @@
 import { useRuntimeConfig } from 'nuxt/app'
 interface payloadType {
     orderId: string | null
+    phone: string
+    email: string
+    name: {
+        firstName: string
+        lastName: string
+        middleName: string
+    }
     amount: number
     items: {
         name: string
@@ -8,24 +15,36 @@ interface payloadType {
         price: number
     }[]
 }
-export default async function (payload: payloadType) {
+interface resType {
+    status: string
+    amount: number
+    link: string
+    xCorrelationId: string
+    orderId: string
+}
+export default async function (
+    payload: payloadType
+): Promise<resType | null | Error> {
     if (payload.orderId) {
         const config = useRuntimeConfig()
+        console.log(payload)
         try {
             const response = await fetch(
-                `${config.public.BACKEND_BASE_ADDRESS}dolyame.php`,
+                `${config.public.BACKEND_BASE_ADDRESS}dolyame-create.php`,
                 {
                     method: 'POST',
                     body: JSON.stringify(payload)
                 }
             )
             if (response.ok) {
-                return 'success'
+                const res: resType = await response.json()
+                return res
             }
             return null
-        } catch (err) {
+        } catch (err: any) {
             console.log(err)
             return err
         }
     }
+    return null
 }

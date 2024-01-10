@@ -153,7 +153,7 @@ watch(
             (option) => option.option_name === 'initials'
         )?.choosen,
     (boo) => {
-        configuratorStore.steps.final.needInitials = !!boo
+        configuratorStore.steps.final.additionalOptions.initials.choosen = !!boo
     }
 )
 watch(
@@ -162,7 +162,8 @@ watch(
             (option) => option.option_name === 'present_box'
         )?.choosen,
     (boo) => {
-        configuratorStore.steps.final.needPresentBox = !!boo
+        configuratorStore.steps.final.additionalOptions.presentBox.choosen =
+            !!boo
     }
 )
 watch(
@@ -171,7 +172,7 @@ watch(
             (option) => option.option_name === 'postcard'
         )?.choosen,
     (boo) => {
-        configuratorStore.steps.final.needPostcard = !!boo
+        configuratorStore.steps.final.additionalOptions.postCard.choosen = !!boo
     }
 )
 watch(

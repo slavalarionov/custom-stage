@@ -5,6 +5,7 @@ import watchStrapsApi from '@/api/watchStrapsApi'
 import buckleButterflyApi from '@/api/buckleButterflyApi'
 import watchStrapParamsApi from '@/api/watchStrapParamsApi'
 import dolyameCreateApi from '@/api/dolyameCreateApi'
+import dolyameInfoApi from '@/api/dolyameInfoApi'
 import type additionalOptionType from '@/types/additionalOption'
 import type { additionalOptionsType } from '@/types/additionalOption'
 import type watchModelsType from 'types/watchModels'
@@ -109,19 +110,36 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
                     title: 'Добавьте надпись на ремешок',
                     queryParam: 'final',
                     isChoosen: null,
-                    additionalOptionsPrice: 0,
-                    needInitials: false,
-                    needPresentBox: false,
-                    needPostcard: false,
-                    postCardText: null,
-                    initialsText: null,
+                    additionalOptions: {
+                        totalPrice: 0,
+                        initials: {
+                            choosen: false,
+                            price: null,
+                            text: null
+                        },
+                        presentBox: {
+                            choosen: false,
+                            price: null
+                        },
+                        postCard: {
+                            choosen: false,
+                            price: null,
+                            text: null
+                        }
+                    },
                     promo: {
                         code: '',
                         used: false,
                         discountValue: 0,
                         discountValueFull: ''
                     },
-                    email: ''
+                    email: '',
+                    phone: '',
+                    name: {
+                        firstName: '',
+                        lastName: '',
+                        middleName: ''
+                    }
                 }
             },
             finalImages: {
@@ -149,6 +167,21 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
                 this.additionalOption = data?.additionalOption
                     ? data.additionalOption
                     : null
+                this.steps.final.additionalOptions.initials.price =
+                    Number(
+                        this.additionalOption?.data.attributes
+                            .additional_options[0].option_price
+                    ) || null
+                this.steps.final.additionalOptions.presentBox.price =
+                    Number(
+                        this.additionalOption?.data.attributes
+                            .additional_options[1].option_price
+                    ) || null
+                this.steps.final.additionalOptions.postCard.price =
+                    Number(
+                        this.additionalOption?.data.attributes
+                            .additional_options[2].option_price
+                    ) || null
                 this.isLoading = false
                 return data?.watchModels ? data.watchModels : null
             }
@@ -184,7 +217,7 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
                     // options
                     publicId: 'pk_b40386c631341a63812676ab67bb0', // id из личного кабинета
                     description: `Заказ ремешка ${this.steps.strap.strapName} для модели ${this.steps.model.modelName}`, // назначение
-                    amount: this.finalPriceWithDiscount, // сумма
+                    amount: this.totalPriceWithDiscount, // сумма
                     currency: 'RUB', // валюта
                     skin: 'mini', // дизайн виджета (необязательно),
                     email: this.steps.final.email,
@@ -213,7 +246,7 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
                 }
             )
         },
-        dolyamePay(deliveryOptions: {
+        async dolyamePay(deliveryOptions: {
             deliveryType: string
             deliveryPrice: number
         }) {
@@ -246,11 +279,20 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
             }
             const orderData = {
                 orderId: this.orderNumber,
-                amount: this.finalPriceWithDiscount,
+                phone: this.steps.final.phone,
+                email: this.steps.final.email,
+                name: this.steps.final.name,
+                amount: this.totalPriceWithDiscount,
                 items: orderItems
             }
             console.log(orderData)
-            dolyameCreateApi(orderData)
+            const res = await dolyameCreateApi(orderData)
+            if (res && !(res instanceof Error)) {
+                const a = document.createElement('a')
+                a.href = res.link
+                a.target = '_blank'
+                a.click()
+            }
         },
         chooseWatchModel(modelId: number, sizeId: number = 0): void {
             if (this.watchModels) {
@@ -459,7 +501,6 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
             this.closestReadyDate = str
         },
         updatePromoCodeValue(str: string) {
-            console.log(str)
             this.promoCode = str
         },
         promoUse(promo: promoType | null) {
@@ -885,40 +926,69 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
             }
             return 0
         },
-        totalPrice(): number {
+        selectedStrapPriceWithDiscount(): number {
+            const hasDiscount = this.promoAccepted && this.usedPromo
+            if (!hasDiscount) {
+                return this.selectedStrapPrice
+            } else {
+                const discount =
+                    this.usedPromo?.type === 'percent'
+                        ? this.selectedStrapPrice *
+                          this.productAmount *
+                          (this.usedPromo.discountValue / 100)
+                        : this.usedPromo?.discountValue || 0
+                return this.selectedStrapPrice - discount > 0
+                    ? this.selectedStrapPrice - discount
+                    : 0
+            }
+        },
+        additionalOptionsSum(): number {
+            if (this.selectedAdditionalOptions) {
+                return this.selectedAdditionalOptions.reduce(
+                    (acc, item) => acc + Number(item.option_price),
+                    0
+                )
+            }
+            return 0
+        },
+        productsPrice(): number {
             if (
                 this.selectedStrapModel !== null &&
                 this.selectedAdditionalOptions
             ) {
-                const additionalOptionsSum =
-                    this.selectedAdditionalOptions.reduce(
-                        (acc, item) => acc + Number(item.option_price),
-                        0
-                    )
-                return this.selectedStrapPrice + additionalOptionsSum
+                return this.selectedStrapPrice + this.additionalOptionsSum
             }
             return 0
         },
-        amountPrice(): number {
-            return this.totalPrice * this.productAmount
+        productsPriceWithDiscount(): number {
+            if (
+                this.selectedStrapModel !== null &&
+                this.selectedAdditionalOptions
+            ) {
+                return (
+                    this.selectedStrapPriceWithDiscount +
+                    this.additionalOptionsSum
+                )
+            }
+            return 0
         },
-        finalPrice(): number {
-            return this.amountPrice + (this.deliveryPrice || 0)
+        totalPrice(): number {
+            return (
+                this.selectedStrapPrice +
+                this.additionalOptionsSum +
+                (this.deliveryPrice || 0)
+            )
         },
-        finalPriceWithDiscount(): number {
+        totalPriceWithDiscount(): number {
             const hasDiscount = this.promoAccepted && this.usedPromo
             if (!hasDiscount) {
-                return this.finalPrice
+                return this.totalPrice
             } else {
-                const discount =
-                    this.usedPromo?.type === 'percent'
-                        ? this.finalPrice *
-                          this.productAmount *
-                          (this.usedPromo.discountValue / 100)
-                        : this.usedPromo?.discountValue || 0
-                return this.finalPrice - discount > 0
-                    ? this.finalPrice - discount
-                    : 0
+                return (
+                    this.selectedStrapPriceWithDiscount +
+                    this.additionalOptionsSum +
+                    (this.deliveryPrice || 0)
+                )
             }
         }
     }

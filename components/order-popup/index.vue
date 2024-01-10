@@ -6,6 +6,7 @@ import type deliveryStateType from './deliveryState'
 import orderPopupProduct from './order-popup-product/index.vue'
 import orderPopupInfo from './order-popup-info/index.vue'
 import orderPopupPaymentType from './order-popup-payment-type/index.vue'
+import fillFormData from './fillFormData'
 import { useConfiguratorStore } from '@/store/configuratorStore'
 import { ComputedRef, useNuxtApp } from '#imports'
 import inputField from '@/components/UI/input-field.vue'
@@ -15,7 +16,7 @@ import primaryBtn from '@/components/UI/primary-btn.vue'
 import promoCodeApi from '@/api/promoCodeApi'
 import sendEmailApi from '@/api/sendEmailApi'
 import type { deliveryListItemType } from '@/types/deliveryTypes'
-import type selectedDeliverypoint from '@/types/selectedDeliveryPoint'
+import type selectedDeliveryPoint from '@/types/selectedDeliveryPoint'
 import type deliveryAddressInfoType from '@/types/deliveryAddressInfo'
 const configuratorStore = useConfiguratorStore()
 const { $lockScroll, $unlockScroll } = useNuxtApp()
@@ -34,7 +35,7 @@ const state = reactive({
     curierAddress: '',
     deliveryComment: '',
     deliveryPromoCode: '',
-    selectedTypeOfPayment: ''
+    selectedTypeOfPayment: 'Банковской картой'
 })
 const rules = {
     email: { required, email },
@@ -45,7 +46,7 @@ const rememberFormData: Ref<boolean> = ref(false)
 const promoLoading: Ref<boolean> = ref(false)
 const promoResultTextVisible: Ref<boolean> = ref(false)
 const promoBtnVisible: Ref<boolean> = ref(false)
-const deliveryPoint: Ref<selectedDeliverypoint | null> = ref(null)
+const deliveryPoint: Ref<selectedDeliveryPoint | null> = ref(null)
 const deliveryAddressInfo: Ref<deliveryAddressInfoType | null> = ref(null)
 const needValidate: Ref<boolean> = ref(false)
 const promoResultText: Ref<string> = ref('')
@@ -71,14 +72,11 @@ const designStep = computed(() => {
 const finalStep = computed(() => {
     return configuratorStore.steps.final
 })
-const finalPrice = computed(() => {
-    return configuratorStore.finalPrice
+const totalPrice = computed(() => {
+    return configuratorStore.totalPrice
 })
-const finalPriceWithDiscount = computed(() => {
-    return configuratorStore.finalPriceWithDiscount
-})
-const usedPromo = computed(() => {
-    return configuratorStore.usedPromo
+const totalPriceWithDiscount = computed(() => {
+    return configuratorStore.totalPriceWithDiscount
 })
 const onDeliveryTypeChoose = (item: deliveryListItemType) => {
     deliveryItem.value = item
@@ -88,132 +86,6 @@ const onDeliveryTypeClear = () => {
 }
 const closeOrderPopup = () => {
     configuratorStore.closeOrderPopup()
-}
-const fillFormData = () => {
-    const formData = new FormData()
-    formData.append('1.Данные заказа:', '&nbsp;')
-    formData.append(
-        'Номер заказа',
-        configuratorStore.orderNumber || generateOrderNumber(10)
-    )
-    formData.append('Модель ремешка', strapStep.value.strapName || '')
-    formData.append(
-        'Цвет кожи',
-        designStep.value.leatherColor.name || 'Не выбран'
-    )
-    formData.append('Модель apple watch', modelStep.value.modelName || '')
-    formData.append(
-        'Размер корпуса Apple Watch',
-        modelStep.value.modelSize + 'мм' || 'Не выбран'
-    )
-    formData.append(
-        'Цвет корпуса apple watch',
-        modelStep.value.color.name || ''
-    )
-    formData.append(
-        'Цвет строчки',
-        designStep.value.stitchingColor.title || 'Не выбран'
-    )
-    formData.append(
-        'Цвет края',
-        designStep.value.edgeColor.title || 'Не выбран'
-    )
-    formData.append(
-        'цвет пряжки (застежки)',
-        designStep.value.buckleColor.title || 'Не выбран'
-    )
-    formData.append(
-        'Цвет адаптеров (крепление к часам)',
-        designStep.value.adapterColor.title || 'Не выбран'
-    )
-    configuratorStore.selectedStrapModel?.attributes.watch_strap
-        .has_buckle_butterfly &&
-        formData.append(
-            'Вид пряжки',
-            designStep.value.buckleButterflyChoosen
-                ? 'Пряжка бабочка'
-                : 'Стандартная'
-        )
-    formData.append(
-        'Нужны инициалы?',
-        finalStep.value.needInitials
-            ? `Да, (${finalStep.value.initialsText || 'Текст не набран'})`
-            : 'Нет'
-    )
-    formData.append(
-        'Нужна подарочная упаковка?',
-        finalStep.value.needPresentBox ? 'Да' : 'Нет'
-    )
-    formData.append(
-        'Нужна открытка?',
-        finalStep.value.needPostcard
-            ? `Да, (${finalStep.value.postCardText || 'Текст не набран'})`
-            : 'Нет'
-    )
-    formData.append('2.Данные клиента:', '&nbsp;')
-    formData.append('ФИО', state.receiver)
-    formData.append('Email', state.email)
-    formData.append('Номер телефона', state.tel)
-    formData.append('3.Доставка:', '&nbsp;')
-    formData.append('Город доставки', state.deliveryCity)
-    formData.append('Способ доставки', deliveryItem.value?.deliveryType || '')
-    if (
-        (deliveryItem.value?.deliveryType === 'СДЭК до пункта выдачи' ||
-            deliveryItem.value?.deliveryType === 'Постамат OmniCDEK') &&
-        deliveryPoint.value
-    ) {
-        formData.append(
-            'Название пункта выдачи',
-            deliveryPoint.value.name || ''
-        )
-        formData.append(
-            'Адрес пункта выдачи',
-            deliveryPoint.value.address || ''
-        )
-        formData.append(
-            'Время работы пункта выдачи',
-            deliveryPoint.value.workTime || ''
-        )
-        formData.append(
-            'Телефон пункта выдачи',
-            deliveryPoint.value.phone || ''
-        )
-    } else if (
-        deliveryItem.value?.deliveryType === 'СДЭК курьером до двери' &&
-        deliveryAddressInfo.value
-    ) {
-        formData.append('Улица', deliveryAddressInfo.value.street || '')
-        formData.append('Дом', deliveryAddressInfo.value.building || '')
-        formData.append('Квартира', deliveryAddressInfo.value.appartament || '')
-    } else if (deliveryItem.value?.deliveryType === 'Почта России 1 класс') {
-        formData.append('Адрес', state.mailAddress || '')
-    } else if (
-        deliveryItem.value?.deliveryType ===
-        'Доставка курьером по Санкт-Петербургу'
-    ) {
-        formData.append('Адрес', state.curierAddress || '')
-    }
-    !!state.deliveryComment &&
-        formData.append('Комментарий к заказу', state.deliveryComment)
-    formData.append('4.Стоимость и оплата:', '&nbsp;')
-
-    formData.append('Стоимость товара', `${configuratorStore.amountPrice} руб`)
-    formData.append(
-        'Стоимость доставки',
-        `${deliveryItem.value?.deliveryPrice || 0} руб`
-    )
-    finalStep.value.promo.used &&
-        formData.append('Использованный промокод', finalStep.value.promo.code)
-    finalStep.value.promo.used &&
-        formData.append(
-            'Скидка по промокоду',
-            finalStep.value.promo.discountValueFull
-        )
-    formData.append(
-        'Итоговая сумма',
-        `${configuratorStore.finalPriceWithDiscount} руб`
-    )
-    return formData
 }
 watch(
     () => deliveryItem.value,
@@ -228,6 +100,7 @@ const onPromoInputChange = () => {
     // checkPromo()
 }
 const checkPromo = async () => {
+    console.log('check promo')
     if (!state.deliveryPromoCode) {
         configuratorStore.promoUse(null)
         return
@@ -250,17 +123,10 @@ const checkPromo = async () => {
 watch(
     () => configuratorStore.promoCode,
     (value) => {
-        if (value === configuratorStore.usedPromo?.code) {
-            promoResultText.value = 'Промокод применен'
-            configuratorStore.promoAccepted = true
-            promoResultTextVisible.value = true
-            promoBtnVisible.value = false
-        } else {
-            configuratorStore.promoAccepted = false
-            promoResultTextVisible.value = false
-            promoBtnVisible.value = true
-            state.deliveryPromoCode = value || ''
-        }
+        configuratorStore.promoAccepted = false
+        promoResultTextVisible.value = false
+        promoBtnVisible.value = true
+        state.deliveryPromoCode = value || ''
     }
 )
 watch(
@@ -285,13 +151,29 @@ watch(
         configuratorStore.steps.final.email = value
     }
 )
+watch(
+    () => state.tel,
+    (value) => {
+        configuratorStore.steps.final.phone = '+' + value.replace(/\D/g, '')
+    }
+)
+watch(
+    () => state.receiver,
+    (value) => {
+        configuratorStore.steps.final.name = {
+            lastName: value.split(' ')[0] || '',
+            firstName: value.split(' ')[1] || '',
+            middleName: value.split(' ')[2] || ''
+        }
+    }
+)
 const onDeliveryStateUpdate = (delState: deliveryStateType) => {
     state.deliveryCity = delState.deliveryCity
     state.curierAddress = delState.curierAddress
     state.mailAddress = delState.mailAddress
     state.receiver = delState.receiver
 }
-const onDeliveryPointUpdate = (point: selectedDeliverypoint) => {
+const onDeliveryPointUpdate = (point: selectedDeliveryPoint) => {
     deliveryPoint.value = point
 }
 const onDeliveryAddressUpdate = (info: deliveryAddressInfoType) => {
@@ -303,32 +185,79 @@ function generateOrderNumber(length: number) {
         res += Math.floor(Math.random() * 10)
     }
     configuratorStore.orderNumber = res
-    return '№' + res
+    return res
 }
 const onPay = async () => {
     needValidate.value = true
     await v$.value.$validate()
-    // if (isFormDataCorrect.value) {
-    const formData = fillFormData()
-    // sendEmailApi(formData)
-    console.log(finalPriceWithDiscount.value)
-    if (finalPriceWithDiscount.value > 0) {
-        if (state.selectedTypeOfPayment === 'Долями от Тинькофф') {
-            configuratorStore.dolyamePay({
-                deliveryType: deliveryItem.value?.deliveryType || '',
-                deliveryPrice: deliveryItem.value?.deliveryPrice || 0
-            })
-        } else {
-            configuratorStore.cardPay()
+    if (isFormDataCorrect.value) {
+        const options = {
+            orderNumber: generateOrderNumber(10),
+            strapModel: strapStep.value.strapName || '',
+            strapLeatherColor:
+                designStep.value.leatherColor.name || 'Не выбран',
+            appleWatchModel: modelStep.value.modelName || '',
+            appleWatchModelSize: modelStep.value.modelSize + 'мм' || '',
+            appleWatchModelColor: modelStep.value.color.name || 'Не выбран',
+            stitchingColor:
+                designStep.value.stitchingColor.title || 'Не выбран',
+            edgeColor: designStep.value.edgeColor.title || 'Не выбран',
+            buckleColor: designStep.value.buckleColor.title || 'Не выбран',
+            adapterColor: designStep.value.adapterColor.title || 'Не выбран',
+            initials: {
+                choosen: finalStep.value.additionalOptions.initials.choosen,
+                text: finalStep.value.additionalOptions.initials.text
+            },
+            presentBox: {
+                choosen: finalStep.value.additionalOptions.presentBox.choosen
+            },
+            postCard: {
+                choosen: finalStep.value.additionalOptions.postCard.choosen,
+                text: finalStep.value.additionalOptions.postCard.text
+            },
+            buckleButterfly: {
+                available:
+                    !!configuratorStore.selectedStrapModel?.attributes
+                        .watch_strap.has_buckle_butterfly,
+                choosen: designStep.value.buckleButterflyChoosen
+            },
+            receiverFullname: state.receiver,
+            email: state.email,
+            tel: state.tel,
+            deliveryCity: state.deliveryCity,
+            deliveryType: deliveryItem.value?.deliveryType || '',
+            deliveryPoint: deliveryPoint.value,
+            deliveryAddressInfo: deliveryAddressInfo.value,
+            mailAddress: state.mailAddress,
+            curierAddress: state.curierAddress,
+            deliveryComment: state.deliveryComment,
+            productsPrice: configuratorStore.selectedStrapPrice,
+            additionalOptionsPrice: configuratorStore.additionalOptionsSum,
+            deliveryPrice: deliveryItem.value?.deliveryPrice,
+            promo: finalStep.value.promo,
+            totalPrice: configuratorStore.totalPriceWithDiscount,
+            paymentType: state.selectedTypeOfPayment
         }
-    } else {
-        const a = document.createElement('a')
-        a.href = 'https://slavalarionov.com/success'
-        a.target = '_blank'
-        a.click()
-        configuratorStore.closeOrderPopup()
+        const formData = fillFormData(options)
+        sendEmailApi(formData)
+        console.log(totalPriceWithDiscount.value)
+        if (totalPriceWithDiscount.value > 0) {
+            if (state.selectedTypeOfPayment === 'Долями от Тинькофф') {
+                configuratorStore.dolyamePay({
+                    deliveryType: deliveryItem.value?.deliveryType || '',
+                    deliveryPrice: deliveryItem.value?.deliveryPrice || 0
+                })
+            } else {
+                configuratorStore.cardPay()
+            }
+        } else {
+            const a = document.createElement('a')
+            a.href = 'https://slavalarionov.com/success'
+            a.target = '_blank'
+            a.click()
+            configuratorStore.closeOrderPopup()
+        }
     }
-    // }
 }
 </script>
 
@@ -345,16 +274,10 @@ const onPay = async () => {
                 </button>
                 <h3 :class="s.orderTitle">Ваш заказ:</h3>
                 <div :class="s.orderProducts">
-                    <order-popup-product type="main" />
-                    <order-popup-product
-                        v-for="(additionalOption, idx) in additionalOptions"
-                        :key="idx"
-                        :additional-option-data="additionalOption || null"
-                        type="additional"
-                    />
+                    <order-popup-product />
                 </div>
                 <p :class="s.orderProductsSum">
-                    Сумма: {{ configuratorStore.amountPrice }} руб.
+                    Сумма: {{ configuratorStore.productsPrice }} руб.
                 </p>
                 <div :class="s.orderContacts">
                     <input-field
@@ -463,33 +386,23 @@ const onPay = async () => {
                     Пожалуйста, заполните все обязательные поля
                 </p>
                 <order-popup-info :delivery-item="deliveryItem" />
-                <div :class="s.orderFinalPrice">
-                    <p :class="s.orderFinalPriceTitle">Итого:</p>
-                    <p :class="s.orderFinalPriceValue">
-                        <span
-                            v-if="finalPriceWithDiscount !== finalPrice"
-                            :class="s.discountAmount"
-                        >
-                            {{
-                                `-${usedPromo?.discountValue}${
-                                    usedPromo?.type === 'percent' ? '%' : ' руб'
-                                }`
-                            }}
-                        </span>
+                <div :class="s.ordertotalPrice">
+                    <p :class="s.ordertotalPriceTitle">Итого:</p>
+                    <p :class="s.ordertotalPriceValue">
                         <span
                             :class="[
                                 s.orderPriceDefault,
                                 {
                                     [s.hasDiscount]:
-                                        finalPriceWithDiscount !== finalPrice
+                                        totalPriceWithDiscount !== totalPrice
                                 }
                             ]"
-                            >{{ finalPrice }}</span
+                            >{{ totalPrice }}</span
                         >
                         <span
-                            v-if="finalPriceWithDiscount !== finalPrice"
+                            v-if="totalPriceWithDiscount !== totalPrice"
                             :class="s.orderPriceWithDiscount"
-                            >{{ finalPriceWithDiscount }}</span
+                            >{{ totalPriceWithDiscount }}</span
                         >
                         руб.
                     </p>
@@ -633,7 +546,7 @@ const onPay = async () => {
     margin-top: 45px;
     border-radius: 12px;
 }
-.orderFinalPrice {
+.ordertotalPrice {
     display: flex;
     align-items: center;
     justify-content: space-between;

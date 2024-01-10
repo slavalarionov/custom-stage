@@ -5,11 +5,11 @@ const props = defineProps<{
     deliveryItem: deliveryListItemType | null
 }>()
 const configuratorStore = useConfiguratorStore()
-const amountPrice = computed(() => {
-    return configuratorStore.amountPrice
+const selectedStrapPrice = computed(() => {
+    return configuratorStore.selectedStrapPrice
 })
-const amountPriceWithDiscount = computed(() => {
-    return configuratorStore.amountPriceWithDiscount
+const selectedStrapPriceWithDiscount = computed(() => {
+    return configuratorStore.selectedStrapPriceWithDiscount
 })
 const usedPromo = computed(() => {
     return configuratorStore.usedPromo
@@ -19,9 +19,48 @@ const usedPromo = computed(() => {
 <template>
     <ul :class="s.orderPriceInfo">
         <li :class="s.orderPriceInfoItem">
-            <span :class="s.orderPriceInfoItemKey">Сумма:</span>
+            <span :class="s.orderPriceInfoItemKey"
+                >Ремешок {{ configuratorStore.steps.strap.strapName }}:</span
+            >
+            <p :class="s.ordertotalPriceValue">
+                <span
+                    v-if="selectedStrapPrice !== selectedStrapPriceWithDiscount"
+                    :class="s.discountAmount"
+                >
+                    {{
+                        `-${usedPromo?.discountValue}${
+                            usedPromo?.type === 'percent' ? '%' : ' руб'
+                        }`
+                    }}
+                </span>
+                <span
+                    :class="[
+                        s.orderPriceDefault,
+                        {
+                            [s.hasDiscount]:
+                                selectedStrapPriceWithDiscount !==
+                                selectedStrapPrice
+                        }
+                    ]"
+                    >{{ selectedStrapPrice }}</span
+                >
+                <span
+                    v-if="selectedStrapPriceWithDiscount !== selectedStrapPrice"
+                    :class="s.orderPriceWithDiscount"
+                    >{{ selectedStrapPriceWithDiscount }}</span
+                >
+                руб.
+            </p>
+        </li>
+        <li
+            v-if="configuratorStore.additionalOptionsSum"
+            :class="s.orderPriceInfoItem"
+        >
+            <span :class="s.orderPriceInfoItemKey">Доп опции:</span>
             <p :class="[s.orderPriceInfoItemValue, s.orderPrice]">
-                <span :class="[s.orderPriceDefault]">{{ amountPrice }}</span>
+                <span :class="[s.orderPriceDefault]">{{
+                    configuratorStore.additionalOptionsSum
+                }}</span>
                 руб.
             </p>
         </li>
@@ -73,6 +112,36 @@ const usedPromo = computed(() => {
 }
 .orderPrice {
     position: relative;
+}
+.orderPriceDefault {
+    &.hasDiscount {
+        position: relative;
+        // color: $secondary-color;
+        &::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(20deg);
+            width: 120%;
+            height: 1px;
+            background: #7a7a7a;
+            // background: green;
+            z-index: 10;
+        }
+    }
+}
+.orderPriceWithDiscount {
+    margin-left: 7px;
+}
+.orderPriceDefault {
+}
+.hasDiscount {
+}
+.discountAmount {
+    color: $secondary-color;
+    color: rgb(255, 49, 49);
+    margin-right: 10px;
 }
 .orderPriceDefault {
     &.hasDiscount {

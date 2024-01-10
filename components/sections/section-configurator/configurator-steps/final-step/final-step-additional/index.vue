@@ -9,10 +9,10 @@ const additionalOptions = computed(() => {
 const initialsText: Ref<string> = ref('')
 const postCardText: Ref<string> = ref('')
 watch(initialsText, (val: string) => {
-    configuratorStore.steps.final.initialsText = val
+    configuratorStore.steps.final.additionalOptions.initials.text = val
 })
 watch(postCardText, (val: string) => {
-    configuratorStore.steps.final.postCardText = val
+    configuratorStore.steps.final.additionalOptions.postCard.text = val
 })
 </script>
 
