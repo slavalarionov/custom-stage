@@ -2,7 +2,34 @@
 import { onMounted } from 'vue'
 import deliveryInfoApi from '@/api/deliveryInfoApi'
 import { useConfiguratorStore } from '@/store/configuratorStore'
-
+useHead({
+    script: [
+        {
+            src: 'https://widget.cloudpayments.ru/bundles/cloudpayments.js',
+            type: 'text/javascript',
+            defer: true,
+            tagPosition: 'bodyClose'
+        },
+        {
+            src: 'https://cdn.jsdelivr.net/gh/cdek-it/widget@latest/dist/cdek-widget.umd.js',
+            type: 'text/javascript',
+            defer: true,
+            tagPosition: 'bodyClose'
+        },
+        {
+            innerHTML: `
+                var digiScript = document.createElement ('script');
+                digiScript.src = '//aq.dolyame.ru/4983/client.js?ts=' + Date.now();
+                digiScript.defer = true;
+                digiScript.async = true;
+                document.body.appendChild (digiScript);
+            `,
+            type: 'text/javascript',
+            tagPosition: 'bodyClose',
+            defer: true
+        }
+    ]
+})
 const breadcrumbs = [
     {
         path: '/',
@@ -56,34 +83,6 @@ const isLoading = computed(() => {
     return configuratorStore.isLoading
 })
 onMounted(async () => {
-    useHead({
-        script: [
-            {
-                src: 'https://widget.cloudpayments.ru/bundles/cloudpayments.js',
-                type: 'text/javascript',
-                defer: true,
-                tagPosition: 'head'
-            },
-            {
-                src: 'https://cdn.jsdelivr.net/gh/cdek-it/widget@latest/dist/cdek-widget.umd.js',
-                type: 'text/javascript',
-                defer: true,
-                tagPosition: 'head'
-            },
-            {
-                innerHTML: `
-                var digiScript = document.createElement ('script');
-                digiScript.src = '//aq.dolyame.ru/4983/client.js?ts=' + Date.now();
-                digiScript.defer = true;
-                digiScript.async = true;
-                document.body.appendChild (digiScript);
-            `,
-                type: 'text/javascript',
-                tagPosition: 'bodyClose',
-                defer: true
-            }
-        ]
-    })
     if (!configuratorStore.watchModels) {
         router.push({
             query: { step: configuratorStore.steps.model.queryParam }
