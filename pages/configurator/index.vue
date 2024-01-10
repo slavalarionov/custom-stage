@@ -3,7 +3,11 @@ import deliveryInfoApi from '@/api/deliveryInfoApi'
 import { useConfiguratorStore } from '@/store/configuratorStore'
 useHead({
     script: [
-        { src: 'https://widget.cloudpayments.ru/bundles/cloudpayments.js' },
+        {
+            src: 'https://widget.cloudpayments.ru/bundles/cloudpayments.js',
+            type: 'text/javascript',
+            defer: true
+        },
         {
             src: 'https://cdn.jsdelivr.net/gh/cdek-it/widget@latest/dist/cdek-widget.umd.js',
             type: 'text/javascript',
