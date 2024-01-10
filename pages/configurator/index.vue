@@ -7,14 +7,14 @@ useHead({
         {
             src: 'https://widget.cloudpayments.ru/bundles/cloudpayments.js',
             type: 'text/javascript',
-            defer: true,
-            tagPosition: 'bodyOpen'
+            tagPosition: 'head',
+            defer: true
         },
         {
             src: 'https://cdn.jsdelivr.net/gh/cdek-it/widget@latest/dist/cdek-widget.umd.js',
             type: 'text/javascript',
-            defer: true,
-            tagPosition: 'bodyOpen'
+            tagPosition: 'head',
+            defer: true
         },
         {
             innerHTML: `
