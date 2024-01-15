@@ -15,18 +15,6 @@ useHead({
             type: 'text/javascript',
             tagPosition: 'head',
             defer: true
-        },
-        {
-            innerHTML: `
-                var digiScript = document.createElement ('script');
-                digiScript.src = '//aq.dolyame.ru/4983/client.js?ts=' + Date.now();
-                digiScript.defer = true;
-                digiScript.async = true;
-                document.body.appendChild (digiScript);
-            `,
-            type: 'text/javascript',
-            tagPosition: 'bodyClose',
-            defer: true
         }
     ]
 })
