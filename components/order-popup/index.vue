@@ -239,7 +239,7 @@ const onPay = async () => {
             paymentType: state.selectedTypeOfPayment
         }
         const formData = fillFormData(options)
-        // sendEmailApi(formData)
+        sendEmailApi(formData)
         console.log(totalPriceWithDiscount.value)
         if (totalPriceWithDiscount.value > 0) {
             if (state.selectedTypeOfPayment === 'Долями от Тинькофф') {
