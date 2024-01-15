@@ -152,7 +152,7 @@ import pinterestIcon from '@/components/icons/pinterest-icon.vue'
             </div>
             <div :class="s.footerBottom">
                 <p :class="s.footerOwner">
-                    ©2023 ИП Ларионов Вячеслав Владимирович
+                    ©2024 ИП Ларионов Вячеслав Владимирович
                 </p>
                 <div :class="s.footerBottomInner">
                     <div :class="s.footerBottomCol">
