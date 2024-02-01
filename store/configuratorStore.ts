@@ -292,6 +292,11 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
                 a.href = res.link
                 a.target = '_blank'
                 a.click()
+            } else {
+                const a = document.createElement('a')
+                a.href = 'https://slavalarionov.com/oh-no'
+                a.target = '_blank'
+                a.click()
             }
         },
         chooseWatchModel(modelId: number, sizeId: number = 0): void {
