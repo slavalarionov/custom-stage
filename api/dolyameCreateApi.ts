@@ -27,7 +27,6 @@ export default async function (
 ): Promise<resType | null | Error> {
     if (payload.orderId) {
         const config = useRuntimeConfig()
-        console.log(payload)
         try {
             const response = await fetch(
                 `${config.public.BACKEND_BASE_ADDRESS}dolyame-create.php`,

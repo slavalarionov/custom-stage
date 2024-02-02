@@ -53,12 +53,6 @@ const promoResultText: Ref<string> = ref('')
 const isFormDataCorrect: ComputedRef<boolean> = computed(() => {
     return v$.value.$dirty && !v$.value.$errors.length && !!deliveryItem.value
 })
-const additionalOptions = computed(() => {
-    return (
-        configuratorStore.additionalOption?.data.attributes
-            .additional_options || null
-    )
-})
 const deliveryItem: Ref<deliveryListItemType | null> = ref(null)
 const modelStep = computed(() => {
     return configuratorStore.steps.model
@@ -96,22 +90,16 @@ watch(
         deep: true
     }
 )
-const onPromoInputChange = () => {
-    // checkPromo()
-}
 const checkPromo = async () => {
-    console.log('check promo')
     if (!state.deliveryPromoCode) {
         configuratorStore.promoUse(null)
         return
     }
     promoLoading.value = true
     const res = await promoCodeApi(state.deliveryPromoCode)
-    console.log(res)
     promoLoading.value = false
     if (!(res instanceof Error) && res?.promoFound) {
         promoResultText.value = 'Промокод применен'
-        console.log(res)
         configuratorStore.promoUse(res)
     } else {
         configuratorStore.promoUse(null)
@@ -239,8 +227,7 @@ const onPay = async () => {
             paymentType: state.selectedTypeOfPayment
         }
         const formData = fillFormData(options)
-        // sendEmailApi(formData)
-        console.log(totalPriceWithDiscount.value)
+        sendEmailApi(formData)
         if (totalPriceWithDiscount.value > 0) {
             if (state.selectedTypeOfPayment === 'Долями от Тинькофф') {
                 configuratorStore.dolyamePay({
@@ -251,10 +238,7 @@ const onPay = async () => {
                 configuratorStore.cardPay()
             }
         } else {
-            const a = document.createElement('a')
-            a.href = 'https://slavalarionov.com/success'
-            a.target = '_blank'
-            a.click()
+            window.open('https://slavalarionov.com/success', '_blank')
             configuratorStore.closeOrderPopup()
         }
     }
@@ -329,7 +313,6 @@ const onPay = async () => {
                         @update:model-value="
                             configuratorStore.updatePromoCodeValue
                         "
-                        @change="onPromoInputChange"
                     />
                     <div :class="s.promoControls">
                         <data-loader
@@ -417,7 +400,6 @@ const onPay = async () => {
                         вашего ремешка.
                     </p>
                 </div>
-                {{ state.selectedTypeOfPayment === 'Долями от Тинькофф' }}
                 <primary-btn
                     :class="s.orderPayBtn"
                     :active="true"

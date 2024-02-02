@@ -5,7 +5,6 @@ import watchStrapsApi from '@/api/watchStrapsApi'
 import buckleButterflyApi from '@/api/buckleButterflyApi'
 import watchStrapParamsApi from '@/api/watchStrapParamsApi'
 import dolyameCreateApi from '@/api/dolyameCreateApi'
-import dolyameInfoApi from '@/api/dolyameInfoApi'
 import type additionalOptionType from '@/types/additionalOption'
 import type { additionalOptionsType } from '@/types/additionalOption'
 import type watchModelsType from 'types/watchModels'
@@ -228,17 +227,14 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
                 },
                 {
                     onSuccess: function () {
-                        const a = document.createElement('a')
-                        a.href = 'https://slavalarionov.com/success'
-                        a.target = '_blank'
-                        a.click()
+                        window.open(
+                            'https://slavalarionov.com/success',
+                            '_blank'
+                        )
                         this.closeOrderPopup()
                     },
                     onFail: function () {
-                        const a = document.createElement('a')
-                        a.href = 'https://slavalarionov.com/oh-no'
-                        a.target = '_blank'
-                        a.click()
+                        window.open('https://slavalarionov.com/oh-no', '_blank')
                     },
                     onComplete: function (res: any) {
                         console.log(res)
@@ -246,10 +242,11 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
                 }
             )
         },
-        async dolyamePay(deliveryOptions: {
+        dolyamePay(deliveryOptions: {
             deliveryType: string
             deliveryPrice: number
         }) {
+            this.resLink = 'await'
             const orderItems = [
                 {
                     name: `Ремешок ${this.steps.strap.strapName} для модели ${this.steps.model.modelName}`,
@@ -267,6 +264,11 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
                         })
                 }
             )
+            this.resLink =
+                deliveryOptions.deliveryType !== '' &&
+                deliveryOptions.deliveryPrice !== 0
+                    ? 'ttt'
+                    : 'fff'
             if (
                 deliveryOptions.deliveryType !== '' &&
                 deliveryOptions.deliveryPrice !== 0
@@ -285,19 +287,17 @@ export const useConfiguratorStore = defineStore('configuratorStore', {
                 amount: this.totalPriceWithDiscount,
                 items: orderItems
             }
-            console.log(orderData)
-            const res = await dolyameCreateApi(orderData)
-            if (res && !(res instanceof Error)) {
-                const a = document.createElement('a')
-                a.href = res.link
-                a.target = '_blank'
-                a.click()
-            } else {
-                const a = document.createElement('a')
-                a.href = 'https://slavalarionov.com/oh-no'
-                a.target = '_blank'
-                a.click()
-            }
+            const popupWindow = window.open()
+            dolyameCreateApi(orderData).then((res) => {
+                if (res && !(res instanceof Error)) {
+                    this.completed = true
+                    if (popupWindow) {
+                        popupWindow.location = res.link
+                    }
+                } else if (popupWindow) {
+                    popupWindow.location = 'https://slavalarionov.com/oh-no'
+                }
+            })
         },
         chooseWatchModel(modelId: number, sizeId: number = 0): void {
             if (this.watchModels) {
